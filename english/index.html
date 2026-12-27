@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0f766e">
 <meta name="description" content="意図が伝わる英語を学ぶ日常英会話アプリ。学校式の返答と、実際に伝わる返答の2つを比べて学べます。音声入力・発音再生・復習クイズ対応。端末内保存・ログイン不要・無料。">
 <title>つたわる英語 - 意図が伝わる日常英会話</title>
@@ -17,461 +18,503 @@
 <meta name="apple-mobile-web-app-title" content="つたわる英語">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
+<!-- 文字のデザインは後から読み込む（通信が遅くても、画面はすぐに出す） -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<style id="appStyle">
   :root{
     --bg1:#f0fdfa; --bg2:#eef2ff; --bg3:#fdf2f8;
-    --ink:#0f172a; --sub:#64748b; --sub2:#94a3b8; --line:#e7ebf1;
-    --brand:#0f766e; --brand2:#4f46e5; --brand3:#0891b2;
-    --brand-grad:linear-gradient(135deg,#0f766e,#0891b2 55%,#4f46e5);
+    --ink:#0f172a; --sub:#475569; --sub2:#52607a; --line:#dfe5ee;
+    --brand:#0f766e; --brand2:#4f46e5; --brand3:#0e7490;
+    --brand-grad:linear-gradient(135deg,#0f766e,#0e7490 55%,#4f46e5);
     --brand-soft:#e0f7f5; --brand-soft2:#eef0ff;
-    --school:#b45309; --school-line:#f5c66b; --school-soft:#fef6e2; --school-soft2:#fdecc4;
-    --natural:#047857; --natural-line:#7fe0b7; --natural-soft:#e7fbf2; --natural-soft2:#c9f5e0;
+    --school:#92400e; --school-line:#f5c66b; --school-soft:#fef6e2; --school-soft2:#fdecc4;
+    --natural:#065f46; --natural-line:#6ad3a6; --natural-soft:#e7fbf2; --natural-soft2:#c9f5e0;
     --card:#ffffff;
     --shadow:0 20px 40px -18px rgba(15,23,42,.22), 0 3px 10px rgba(15,23,42,.05);
     --shadow-sm:0 8px 20px -10px rgba(15,23,42,.18);
     --glow-brand:0 10px 24px -8px rgba(15,118,110,.4);
     --radius:24px; --radius-sm:15px; --radius-xs:11px;
     --font-jp:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;
-    --font-en:'Poppins','Zen Kaku Gothic New',sans-serif;
+    --font-en:'Poppins','Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',sans-serif;
+    --tabbar:64px;                 /* 下のメニューの高さ（実測して上書きする） */
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  [hidden]{display:none !important;}
+  html{ font-size:100%; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  html[data-fs="l"]{ font-size:112.5%; }
+  html[data-fs="xl"]{ font-size:127%; }
   html,body{margin:0; padding:0;}
   body{
     font-family:var(--font-jp);
-    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-    color:var(--ink);
-    background:linear-gradient(160deg,var(--bg1),var(--bg2) 52%,var(--bg3));
-    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    color:var(--ink); background:#f3f8fc;
     position:relative; overflow-x:hidden;
     min-height:100vh;
-    padding-bottom:calc(90px + env(safe-area-inset-bottom));
-    line-height:1.65;
+    padding-bottom:calc(var(--tabbar) + 16px);
+    line-height:1.65; overflow-wrap:anywhere;
   }
-  /* ふんわりした装飾ブロブ（背景の奥行き） */
-  body::before,body::after{
-    content:""; position:fixed; border-radius:50%; filter:blur(70px);
-    z-index:0; pointer-events:none; opacity:.55;
+  /* 背景の色あい（スクロールしても重くならないよう、ぼかし効果は使わない） */
+  body::before{
+    content:""; position:fixed; top:0; right:0; bottom:0; left:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(260px 260px at calc(100% - 40px) 30px, rgba(94,234,212,.42), transparent 72%),
+      radial-gradient(320px 320px at 20px calc(100% - 140px), rgba(196,181,253,.38), transparent 72%),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 52%,var(--bg3));
   }
-  body::before{ width:300px; height:300px; top:-90px; right:-70px; background:radial-gradient(circle,#5eead4,transparent 72%); }
-  body::after{ width:340px; height:340px; bottom:40px; left:-110px; background:radial-gradient(circle,#c4b5fd,transparent 72%); }
-  .wrap{max-width:640px; margin:0 auto; padding:18px 16px; position:relative; z-index:1;}
+  button,select,textarea{ font-family:inherit; color:inherit; }
+  button{ touch-action:manipulation; }
+  :focus-visible{ outline:3px solid var(--brand2); outline-offset:2px; }
+  h1,h2,h3{ margin:0; font-weight:900; line-height:1.4; }
+  h2:focus,h2:focus-visible{ outline:none; }   /* 読み上げ用に移すだけのフォーカスは枠を出さない */
+  .wrap{max-width:640px; margin:0 auto; padding:10px 14px 0;}
 
-  header.app{ text-align:center; padding:18px 12px 8px; }
-  header.app .eyebrow{
-    font-family:var(--font-en); font-size:.62rem; font-weight:600; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--brand3); opacity:.8; margin-bottom:8px;
+  header.app{ display:flex; align-items:center; gap:10px; padding:4px 2px 12px; }
+  header.app .mark{
+    width:42px;height:42px;border-radius:14px; flex-shrink:0;
+    background:var(--brand-grad); color:#fff; display:grid; place-items:center; font-size:21px;
+    box-shadow:var(--glow-brand);
   }
-  header.app .logo{
-    display:inline-flex; align-items:center; gap:10px;
-    font-family:var(--font-jp); font-size:1.7rem; font-weight:900;
-    letter-spacing:.01em;
+  header.app .ttl{ min-width:0; flex:1; }
+  header.app h1{
+    font-size:1.3rem; letter-spacing:.01em; line-height:1.25;
     background:var(--brand-grad); -webkit-background-clip:text; background-clip:text; color:transparent;
   }
-  header.app .logo .mark{
-    width:46px;height:46px;border-radius:16px;
-    background:var(--brand-grad);
-    color:#fff; display:grid; place-items:center; font-size:1.35rem;
-    box-shadow:var(--glow-brand);
-    -webkit-text-fill-color:#fff;
+  header.app .tag{ margin:1px 0 0; color:var(--sub); font-size:.78rem; line-height:1.4; }
+  .font-btn{
+    flex-shrink:0; min-width:58px; min-height:46px; padding:4px 10px; border-radius:14px; cursor:pointer;
+    border:1.5px solid var(--line); background:#fff; color:var(--brand); font-weight:700; font-size:12px; line-height:1.3;
   }
-  header.app p.tag{margin:10px 0 0; color:var(--sub); font-size:.85rem;}
-  header.app p.tag b{color:var(--brand); font-weight:700;}
+  .font-btn b{ display:block; font-size:14px; }
 
   /* ==== パネル切替 ==== */
-  .panel{display:none; animation:fade .3s cubic-bezier(.2,.7,.3,1);}
-  .panel.active{display:block;}
-  @keyframes fade{from{opacity:0; transform:translateY(10px);}to{opacity:1; transform:none;}}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .22s ease-out;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
 
   /* ==== 入力エリア ==== */
   .searchbox{
     background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
-    padding:16px; margin-bottom:16px; border:1px solid rgba(15,23,42,.04);
+    padding:15px 15px 14px; margin-bottom:14px; border:1px solid rgba(15,23,42,.04);
   }
-  .searchbox textarea{
-    width:100%; border:2px solid var(--line); border-radius:var(--radius-sm);
-    padding:13px 15px; font-size:1rem; resize:none; font-family:inherit;
-    color:var(--ink); background:#f8fafc; min-height:58px;
-    transition:border-color .2s, box-shadow .2s, background .2s;
+  .q-label{ display:block; font-weight:700; font-size:.95rem; margin:0 2px 8px; }
+  .q-field{ position:relative; }
+  .q-field textarea{
+    display:block; width:100%; border:2px solid #b9c5d6; border-radius:var(--radius-sm);
+    padding:12px 50px 12px 14px; font-size:1.06rem; line-height:1.5; resize:none;
+    color:var(--ink); background:#f8fafc; min-height:74px; transition:border-color .2s, box-shadow .2s;
   }
-  .searchbox textarea::placeholder{ color:var(--sub2); }
-  .searchbox textarea:focus{
-    outline:none; border-color:var(--brand3); background:#fff;
-    box-shadow:0 0 0 4px rgba(8,145,178,.12);
+  .q-field textarea::placeholder{ color:#5b6b82; opacity:1; }
+  .q-field textarea:focus{ outline:none; border-color:var(--brand3); background:#fff; box-shadow:0 0 0 4px rgba(14,116,144,.16); }
+  .q-clear{
+    position:absolute; top:4px; right:4px; width:44px; height:44px; border:none; background:transparent; cursor:pointer;
+    display:grid; place-items:center;
   }
-  .controls{display:flex; gap:7px; align-items:center; margin-top:12px; flex-wrap:wrap;}
-  .seg{display:inline-flex; background:#f1f5f9; border-radius:999px; padding:3px;}
-  .seg button{
-    border:none; background:transparent; padding:6px 11px; border-radius:999px;
-    font-size:.78rem; color:var(--sub); cursor:pointer; font-weight:600; transition:.2s; white-space:nowrap;
-  }
-  .seg button.on{background:#fff; color:var(--brand); box-shadow:0 2px 6px rgba(15,23,42,.1);}
+  .q-clear span{ width:26px; height:26px; border-radius:50%; background:#e2e8f0; color:#334155; font-size:13px; font-weight:700; display:grid; place-items:center; }
+  .q-actions{ display:flex; gap:10px; margin-top:12px; }
   .btn{
-    border:none; cursor:pointer; font-family:inherit; font-weight:700; white-space:nowrap;
-    border-radius:var(--radius-sm); padding:11px 14px; font-size:.92rem;
-    transition:transform .12s ease, box-shadow .2s ease, filter .2s ease;
+    border:none; cursor:pointer; font-weight:700;
+    border-radius:var(--radius-sm); padding:11px 16px; font-size:1rem; min-height:50px; line-height:1.35;
+    transition:transform .12s ease, filter .2s ease;
   }
-  .btn:active{transform:scale(.96);}
-  .btn-primary{
-    background:var(--brand-grad); background-size:160% 160%; color:#fff;
-    box-shadow:var(--glow-brand); flex:1;
+  .btn:active{transform:scale(.97);}
+  .btn-primary{ background:var(--brand-grad); color:#fff; box-shadow:var(--glow-brand); }
+  .btn-plain{ background:#fff; color:var(--brand); border:1.5px solid #a9d6d1; }
+  .q-actions .btn-primary{ flex:1; }
+  .btn-mic{ background:#fff; color:var(--brand); border:2px solid #a9d6d1; white-space:nowrap; padding:10px 14px; }
+  .btn-mic.rec{ background:#dc2626; color:#fff; border-color:#dc2626; animation:pulse 1.1s infinite; }
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5);}70%{box-shadow:0 0 0 12px rgba(220,38,38,0);}100%{box-shadow:0 0 0 0 rgba(220,38,38,0);}}
+  .q-lang{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; margin-top:11px; font-size:.82rem; color:var(--sub); }
+  .seg{display:inline-flex; background:#eaeff5; border-radius:999px; padding:3px;}
+  .seg button{
+    border:none; background:transparent; padding:6px 14px; min-height:40px; border-radius:999px;
+    font-size:.86rem; color:var(--sub); cursor:pointer; font-weight:700; white-space:nowrap;
   }
-  .btn-primary:active{ filter:brightness(.96); }
-  .btn-mic{
-    background:#fff; color:var(--brand); border:2px solid var(--brand-soft);
-    width:46px; height:46px; border-radius:50%; font-size:1.2rem; display:grid; place-items:center; padding:0;
-    box-shadow:var(--shadow-sm); flex-shrink:0;
-  }
-  .btn-mic.rec{background:linear-gradient(135deg,#f43f5e,#ef4444); color:#fff; border-color:transparent; animation:pulse 1.1s infinite;}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}70%{box-shadow:0 0 0 14px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
-  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .seg button.on{background:#fff; color:var(--brand); box-shadow:0 2px 6px rgba(15,23,42,.14);}
+  .mic-status{ margin-top:11px; padding:10px 13px; border-radius:var(--radius-xs); background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:.9rem; font-weight:700; }
+  .ex-lbl{ margin:15px 2px 8px; font-size:.86rem; font-weight:700; color:var(--sub); }
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
   .chip{
-    background:#fff; border:1.5px solid var(--line); border-radius:999px;
-    padding:7px 13px; font-size:.8rem; color:var(--brand); cursor:pointer; font-weight:600;
-    transition:.15s;
+    background:#fff; border:1.5px solid #c3dedb; border-radius:20px;
+    padding:8px 14px; min-height:42px; font-size:.9rem; line-height:1.35; color:var(--brand); cursor:pointer; font-weight:700; text-align:left;
   }
-  .chip:active{background:var(--brand-soft); border-color:var(--brand-soft); transform:scale(.97);}
-  .hint{font-size:.75rem; color:var(--sub2); margin-top:10px; line-height:1.6;}
+  .chip:active{background:var(--brand-soft);}
 
-  /* ==== 結果カード ==== */
-  .notice{
-    background:linear-gradient(135deg,#fff7ed,#fff1e6); border:1px solid #fed7aa; color:#9a3412;
-    border-radius:var(--radius-sm); padding:12px 15px; font-size:.82rem; margin-bottom:14px;
-    box-shadow:var(--shadow-sm);
+  /* 最初の画面：ほかの使いかた */
+  .more-ways{ display:grid; gap:9px; }
+  .way{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer; min-height:62px;
+    background:var(--card); border:1px solid rgba(15,23,42,.05); border-radius:18px; box-shadow:var(--shadow-sm); padding:10px 14px;
   }
-  .empty{ text-align:center; color:var(--sub); padding:40px 16px; font-size:.9rem; }
-  .empty .big,.list-empty .big{
-    font-size:2rem; display:flex; align-items:center; justify-content:center;
-    width:76px; height:76px; margin:0 auto 14px; border-radius:50%;
+  .way:active{ transform:scale(.985); }
+  .way .txt{ flex:1; min-width:0; }
+  .way b{ display:block; font-size:.98rem; font-weight:900; line-height:1.4; }
+  .way .sm{ display:block; font-size:.82rem; color:var(--sub); line-height:1.45; }
+  .ico{
+    font-size:21px; width:44px; height:44px; border-radius:14px; flex-shrink:0; display:grid; place-items:center;
     background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2));
   }
+  .go{ flex-shrink:0; color:var(--sub2); font-size:1.2rem; font-weight:700; line-height:1; }
+
+  /* ==== 画面上部に残るバー（戻る・検索した言葉） ==== */
+  .bar{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px; margin:0 -14px 12px; padding:6px 14px;
+    background:#f6fafd; border-bottom:1px solid var(--line); min-height:56px;
+  }
+  .bar .grow{ flex:1; min-width:0; }
+  .bar .rb-q{ font-weight:700; font-size:1rem; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .bar-btn{
+    flex-shrink:0; min-height:44px; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap;
+    background:#fff; border:1.5px solid #a9d6d1; color:var(--brand); font-weight:700; font-size:.88rem;
+  }
+  .bar-num{ flex-shrink:0; font-weight:700; font-size:.88rem; color:var(--sub); white-space:nowrap; }
+
+  /* ==== 結果 ==== */
+  #talkResult.has{ min-height:calc(100vh - var(--tabbar) - 24px); }
+  .result-head{ font-size:1.12rem; margin:0 4px 10px; }
+  .sub-head{ font-size:1rem; margin:20px 4px 10px; }
+  .notice{
+    background:#fff7ed; border:1px solid #fed7aa; color:#8a2f0d;
+    border-radius:var(--radius-sm); padding:11px 14px; font-size:.88rem; margin-bottom:13px;
+  }
+  .empty{ text-align:center; color:var(--sub); padding:28px 14px; font-size:.95rem; }
+  .empty .big{
+    font-size:32px; display:grid; place-items:center; width:72px; height:72px; margin:0 auto 12px; border-radius:50%;
+    background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2));
+  }
+  .empty .btn{ margin-top:14px; }
+  .tips{ text-align:left; background:#fff; border-radius:var(--radius-sm); box-shadow:var(--shadow-sm); padding:13px 16px 13px 34px; margin:0 0 6px; font-size:.92rem; }
+  .tips li{ margin:3px 0; }
 
   .card{
     background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
-    padding:20px 18px 18px; margin-bottom:16px; overflow:hidden; position:relative;
-    border:1px solid rgba(15,23,42,.04);
+    padding:19px 15px 15px; margin-bottom:14px; overflow:hidden; position:relative; border:1px solid rgba(15,23,42,.04);
   }
-  .card::before{
-    content:""; position:absolute; top:0; left:0; right:0; height:5px;
-    background:var(--brand-grad);
+  .card::before{ content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--brand-grad); }
+  .cat{
+    display:inline-block; font-size:.76rem; font-weight:700; color:var(--brand); line-height:1.5;
+    background:var(--brand-soft); padding:3px 11px; border-radius:999px; margin-bottom:9px;
   }
-  .card .cat{
-    display:inline-block; font-size:.68rem; font-weight:700; color:var(--brand);
-    background:var(--brand-soft); padding:4px 12px; border-radius:999px; margin-bottom:10px;
-    letter-spacing:.02em;
+  .p-lbl{ font-size:.82rem; font-weight:700; color:var(--sub); margin-bottom:2px; }
+  .prompt-row{ display:flex; align-items:flex-start; gap:10px; }
+  .prompt-row > div{ flex:1; min-width:0; }
+  .prompt-en{ font-family:var(--font-en); font-size:1.2rem; font-weight:700; line-height:1.4; letter-spacing:-.005em; }
+  .prompt-ja{ font-size:.95rem; color:var(--sub); margin-top:2px; }
+  .prompt-ja.main{ font-size:1.22rem; font-weight:900; color:var(--ink); line-height:1.45; }
+  .situation{
+    font-size:.86rem; color:#115e59; background:#effcf9; border:1px solid #cdeee7;
+    border-radius:var(--radius-xs); padding:8px 12px; margin:10px 0 12px;
   }
-  .card .prompt-en{
-    font-family:var(--font-en); font-size:1.2rem; font-weight:700; color:var(--ink); margin:4px 0 2px;
-    letter-spacing:-.01em;
-  }
-  .card .prompt-ja{font-size:.86rem; color:var(--sub); margin:0 0 10px;}
-  .card .situation{
-    font-size:.82rem; color:#0f766e; background:linear-gradient(135deg,#f0fdfa,#ecfeff);
-    border-radius:var(--radius-xs); padding:10px 13px; margin:8px 0 14px;
-    border:1px solid #d3f5ee;
-  }
-  .answer{
-    border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:12px; position:relative;
-    border-left:4px solid transparent;
-  }
+  .answer{ border-radius:var(--radius-sm); padding:12px 13px; margin-bottom:11px; border-left:4px solid transparent; }
   .answer.school{background:linear-gradient(135deg,var(--school-soft),var(--school-soft2)); border-left-color:var(--school-line);}
   .answer.natural{background:linear-gradient(135deg,var(--natural-soft),var(--natural-soft2)); border-left-color:var(--natural-line);}
-  .answer .lbl{
-    font-size:.7rem; font-weight:800; letter-spacing:.04em; margin-bottom:6px;
-    display:flex; align-items:center; gap:6px; text-transform:uppercase;
-  }
+  .answer .lbl{ font-size:.82rem; font-weight:700; margin-bottom:5px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; line-height:1.4; }
   .answer.school .lbl{color:var(--school);}
   .answer.natural .lbl{color:var(--natural);}
-  .answer .en{font-family:var(--font-en); font-size:1.08rem; font-weight:600; color:var(--ink); padding-right:4px;}
-  .answer .ja{font-size:.83rem; color:var(--sub); margin-top:3px;}
-  .answer .tools{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+  .answer .lbl .reco{ background:#047857; color:#fff; border-radius:999px; padding:1px 9px; font-size:.75rem; }
+  .answer .en{font-family:var(--font-en); font-size:1.12rem; font-weight:600; line-height:1.45;}
+  .answer .en.jp{ font-family:var(--font-jp); font-weight:700; }
+  .answer .ja{font-size:.9rem; color:#3f4d61; margin-top:2px;}
+  .answer .or{ font-size:.78rem; font-weight:700; color:var(--sub); margin:7px 0 3px; }
+  .answer .tools{display:flex; gap:7px; margin-top:10px; flex-wrap:wrap;}
   .mini{
-    border:none; cursor:pointer; font-family:inherit; font-weight:700; font-size:.76rem;
-    background:rgba(255,255,255,.65); border:1px solid rgba(15,23,42,.06); color:var(--ink);
-    padding:7px 11px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;
-    backdrop-filter:blur(4px); transition:.15s;
+    cursor:pointer; font-weight:700; font-size:.86rem; background:rgba(255,255,255,.82); border:1px solid rgba(15,23,42,.14); color:var(--ink);
+    padding:7px 12px; min-height:42px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
   }
-  .mini:active{transform:scale(.94); background:#fff;}
+  .mini:active{ background:#fff; transform:scale(.96); }
+  .mini:disabled{ opacity:.5; cursor:default; }
+  .mini.icon{ width:44px; height:44px; padding:0; font-size:18px; flex-shrink:0; background:#fff; }
+  .mini.playing,.mini.playing:active{ background:var(--brand); color:#fff; border-color:var(--brand); }
+  .mini.rec{ background:#dc2626; color:#fff; border-color:#dc2626; }
   .point{
     background:linear-gradient(135deg,#eff6ff,#f5f3ff); border-left:4px solid #6366f1; border-radius:var(--radius-xs);
-    padding:12px 14px; font-size:.83rem; color:#312e81; margin-top:8px;
+    padding:11px 13px; font-size:.9rem; color:#312e81; margin-top:4px;
   }
-  .point b{color:#4338ca;}
-  .card .card-foot{display:flex; justify-content:flex-end; align-items:center; margin-top:12px;}
+  .point b{color:#3730a3;}
+  .card-foot{ margin-top:12px; }
   .fav-btn{
-    border:1.5px solid var(--line); background:#fff; cursor:pointer; font-size:.8rem; font-weight:700;
-    color:var(--sub2); padding:7px 15px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;
-    transition:.15s;
+    width:100%; border:1.5px solid var(--line); background:#fff; cursor:pointer; font-size:.92rem; font-weight:700;
+    color:var(--sub); padding:9px 15px; min-height:46px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:7px;
   }
-  .fav-btn .st{font-size:1.05rem; line-height:1;}
-  .fav-btn:active{transform:scale(.96);}
-  .fav-btn.on{color:#b45309; border-color:#fde68a; background:#fffbeb;}
+  .fav-btn .st{font-size:1.1rem; line-height:1;}
+  .fav-btn:active{transform:scale(.98);}
+  .fav-btn.on{color:var(--school); border-color:#f3cf7a; background:#fffbeb;}
 
-  .related{margin-top:6px;}
-  .related .related-lbl{font-size:.78rem; color:var(--sub); margin-bottom:8px; font-weight:600;}
+  /* ==== 折りたたみの例文（一覧・近い言い方・お気に入り） ==== */
+  .card.item{ padding:0; border-radius:18px; box-shadow:var(--shadow-sm); margin-bottom:9px; overflow:visible; }
+  .card.item::before{ display:none; }
+  .accordion-head{
+    width:100%; display:flex; align-items:center; gap:10px; text-align:left; cursor:pointer; min-height:60px;
+    background:transparent; border:none; border-radius:18px; padding:11px 12px 11px 14px;
+  }
+  .accordion-head .txt{ flex:1; min-width:0; }
+  .accordion-head .a-ja{ display:block; font-weight:700; font-size:1rem; line-height:1.45; }
+  .accordion-head .a-en{ display:block; font-family:var(--font-en); font-size:.86rem; color:var(--sub); line-height:1.45; margin-top:1px; }
+  .accordion-head .arrow{ flex-shrink:0; width:28px; height:28px; display:grid; place-items:center; color:var(--brand); font-size:1.25rem; font-weight:700; transition:transform .18s; }
+  .card.open .accordion-head .arrow{ transform:rotate(90deg); }
+  .card.open .accordion-head .a-en{ display:none; }
+  .accordion-body{ display:none; padding:0 13px 14px; }
+  .card.open .accordion-body{ display:block; }
 
-  /* 折りたたみ（場面別） */
-  .accordion-head{ cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
-  .accordion-head .arrow{transition:transform .2s; color:var(--sub2); font-size:1.1rem;}
-  .card.open .accordion-head .arrow{transform:rotate(90deg); color:var(--brand);}
-  .accordion-body{display:none; margin-top:14px;}
-  .card.open .accordion-body{display:block;}
+  .section-title{ font-size:1.18rem; margin:4px 4px 4px; }
+  .section-sub{ font-size:.88rem; color:var(--sub); margin:0 4px 14px; }
 
-  /* セクション見出し */
-  .section-title{font-family:var(--font-jp); font-size:1.15rem; font-weight:900; color:var(--ink); margin:8px 4px 12px;}
-  .section-sub{font-size:.82rem; color:var(--sub); margin:-8px 4px 16px;}
-
+  /* ==== 場面の一覧 ==== */
+  .tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(calc(5.6rem + 69px),1fr)); gap:9px; }   /* 文字を大きくしたときは自動で1列に */
   .cat-tile{
-    background:var(--card); border-radius:18px; box-shadow:var(--shadow-sm);
-    padding:15px 16px; margin-bottom:11px; cursor:pointer; display:flex; align-items:center; gap:14px;
-    border:1px solid rgba(15,23,42,.04); transition:transform .12s, box-shadow .2s;
+    background:var(--card); border-radius:18px; box-shadow:var(--shadow-sm); border:1px solid rgba(15,23,42,.05);
+    padding:11px 10px; cursor:pointer; display:flex; align-items:center; gap:9px; text-align:left; min-height:72px;
   }
-  .cat-tile:active{transform:scale(.985); box-shadow:var(--shadow);}
-  .cat-tile .ico{
-    font-size:1.4rem; width:48px; height:48px; border-radius:15px; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2));
-  }
-  .cat-tile .txt b{display:block; font-size:1rem; font-weight:800;}
-  .cat-tile .txt span{font-size:.78rem; color:var(--sub);}
-  .cat-tile .count{margin-left:auto; font-size:.76rem; color:var(--brand); font-weight:700; white-space:nowrap;}
+  .cat-tile:active{ transform:scale(.98); }
+  .cat-tile .ico{ width:40px; height:40px; font-size:20px; border-radius:13px; }
+  .cat-tile .txt{ min-width:0; }
+  .cat-tile .txt b{ display:block; font-size:.9rem; font-weight:700; line-height:1.35; word-break:auto-phrase; }
+  .cat-tile .count{ font-size:.78rem; color:var(--sub); }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .btn-row .btn{ flex:1 1 150px; }
 
-  /* クイズ */
-  .quiz-card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px 20px; text-align:center; border:1px solid rgba(15,23,42,.04);}
-  .quiz-card .q-ja{font-family:var(--font-jp); font-size:1.3rem; font-weight:900; margin:12px 0 6px;}
-  .quiz-card .q-sit{font-size:.83rem; color:var(--sub); margin-bottom:18px;}
-  .quiz-reveal{margin-top:16px; text-align:left;}
-  .quiz-progress{margin-bottom:14px;}
-  .quiz-progress-num{font-size:.78rem; color:var(--sub); font-weight:700;}
-  .quiz-progress-tag{
-    font-size:.68rem; color:var(--brand); background:var(--brand-soft); padding:2px 9px;
-    border-radius:999px; margin-left:8px; font-weight:700;
+  /* ==== クイズ ==== */
+  .quiz-top{ display:flex; align-items:center; gap:8px 10px; margin:0 2px 12px; flex-wrap:wrap; }
+  .quiz-top label{ font-size:.9rem; font-weight:700; color:var(--sub); }
+  .quiz-top select{
+    flex:1 1 180px; min-width:0; min-height:46px; font-size:1rem; font-weight:700; padding:6px 34px 6px 13px; border-radius:var(--radius-xs);
+    border:1.5px solid #b9c5d6; color:var(--ink); -webkit-appearance:none; appearance:none;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230f766e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center;
   }
-  .quiz-progress-track{height:6px; border-radius:999px; background:#eef2f7; margin-top:8px; overflow:hidden;}
-  .quiz-progress-fill{height:100%; border-radius:999px; background:var(--brand-grad); transition:width .3s ease;}
-  .quiz-done-emoji{font-size:2.6rem; margin-bottom:6px;}
+  .quiz-card{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px 15px; border:1px solid rgba(15,23,42,.04);}
+  .quiz-card.done{ text-align:center; padding:24px 18px; margin-bottom:14px; }
+  .quiz-progress{ display:flex; align-items:center; gap:12px; margin-bottom:13px; }
+  .quiz-progress-num{ font-size:.92rem; color:var(--sub); font-weight:700; white-space:nowrap; }
+  .quiz-progress-track{ flex:1; height:8px; border-radius:999px; background:#e6ecf3; overflow:hidden; }
+  .quiz-progress-fill{height:100%; border-radius:999px; background:var(--brand-grad);}
+  .q-ja{ font-size:1.25rem; font-weight:900; line-height:1.5; margin-top:3px; }
+  .q-ja.small{ font-size:1rem; font-weight:700; color:var(--sub); }
+  .q-ask{ margin:4px 0 2px; font-weight:900; font-size:1.05rem; color:var(--brand); }
+  .quiz-reveal:not(:empty){ margin-top:13px; }
+  .quiz-bar{ position:sticky; bottom:calc(var(--tabbar) + 6px); z-index:15; margin-top:12px; padding:9px; border-radius:20px; background:rgba(255,255,255,.95); box-shadow:0 6px 22px rgba(15,23,42,.18); }
+  .quiz-bar > .btn{ width:100%; }
+  .quiz-grade{ display:flex; gap:10px; }
+  .quiz-grade .btn{ flex:1; padding:10px 8px; }
+  .btn-ok{ background:linear-gradient(135deg,#047857,#0f766e); color:#fff; }
+  .btn-ng{ background:#e8edf3; color:#334155; }
+  .quiz-done-emoji{ font-size:42px; line-height:1.2; }
   .score-badge{
-    display:inline-flex; align-items:baseline; gap:6px; margin-top:6px;
+    display:inline-flex; align-items:baseline; gap:6px; margin-top:8px; padding:9px 22px; border-radius:999px;
     background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2));
-    padding:10px 22px; border-radius:999px;
   }
-  .score-badge b{font-family:var(--font-en); font-size:1.6rem; color:var(--brand); font-weight:800;}
-  .score-badge span{font-size:.85rem; color:var(--sub); font-weight:600;}
-  .quiz-grade{display:flex; gap:10px; margin-top:16px;}
-  .quiz-grade .btn{flex:1;}
-  .btn-ok{background:linear-gradient(135deg,#059669,#10b981); color:#fff; box-shadow:0 8px 18px -6px rgba(5,150,105,.45);}
-  .btn-ng{background:#f1f5f9; color:#475569;}
+  .score-badge b{ font-family:var(--font-en); font-size:1.7rem; color:var(--brand); font-weight:800; line-height:1.2; }
+  .score-badge span{ font-size:.95rem; color:var(--sub); font-weight:700; }
 
-  /* トースト */
-  .toast{
-    position:fixed; left:50%; bottom:calc(100px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
-    background:rgba(15,23,42,.94); backdrop-filter:blur(8px); color:#fff; padding:11px 20px; border-radius:999px; font-size:.85rem;
-    opacity:0; pointer-events:none; transition:.25s; z-index:60; box-shadow:var(--shadow); font-weight:500;
-  }
-  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-
-  /* ボトムナビ */
-  nav.tabbar{
-    position:fixed; left:0; right:0; bottom:0; z-index:50;
-    background:rgba(255,255,255,.85); backdrop-filter:blur(16px) saturate(160%);
-    border-top:1px solid var(--line);
-    box-shadow:0 -8px 24px rgba(15,23,42,.06);
-    display:flex; padding:7px 4px calc(7px + env(safe-area-inset-bottom));
-  }
-  nav.tabbar button{
-    flex:1; border:none; background:transparent; cursor:pointer; color:var(--sub2);
-    font-family:var(--font-jp); font-size:.66rem; font-weight:700; padding:4px 2px;
-    display:flex; flex-direction:column; align-items:center; gap:3px;
-  }
-  nav.tabbar .i-wrap{
-    width:42px; height:28px; border-radius:14px; display:flex; align-items:center; justify-content:center;
-    transition:background .2s;
-  }
-  nav.tabbar button.on .i-wrap{background:var(--brand-soft);}
-  nav.tabbar button .i{font-size:1.2rem; line-height:1;}
-  nav.tabbar button.on{color:var(--brand);}
-  nav.tabbar button .badge{
-    position:absolute; transform:translate(14px,-6px); background:#ef4444; color:#fff;
-    font-size:.6rem; min-width:16px; height:16px; border-radius:8px; padding:0 4px; line-height:16px;
-  }
-
-  .list-empty{text-align:center; color:var(--sub); padding:44px 16px;}
-
+  /* ==== 履歴 ==== */
   .row-item{
-    background:var(--card); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm);
-    padding:13px 15px; margin-bottom:9px; display:flex; align-items:center; gap:10px; cursor:pointer;
-    border:1px solid rgba(15,23,42,.04); transition:transform .12s;
+    background:var(--card); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm); margin-bottom:9px;
+    display:flex; align-items:stretch; border:1px solid rgba(15,23,42,.05);
   }
-  .row-item:active{transform:scale(.985);}
-  .row-item .r-txt{flex:1; min-width:0;}
-  .row-item .r-txt b{display:block; font-size:.95rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .row-item .r-txt span{font-size:.76rem; color:var(--sub);}
-  .row-item .r-del{border:none; background:transparent; color:var(--sub2); font-size:1.1rem; cursor:pointer; padding:4px;}
+  .row-item .r-txt{ flex:1; min-width:0; text-align:left; background:transparent; border:none; cursor:pointer; padding:10px 4px 10px 14px; border-radius:var(--radius-sm); }
+  .row-item .r-txt b{ display:block; font-size:1rem; font-weight:700; line-height:1.45; }
+  .row-item .r-txt .r-ans{ display:block; font-size:.88rem; color:var(--natural); line-height:1.45; }
+  .row-item .r-txt .r-time{ display:block; font-size:.76rem; color:var(--sub2); }
+  .row-item .r-del{ flex-shrink:0; width:52px; border:none; background:transparent; color:var(--sub2); font-size:1.05rem; cursor:pointer; border-radius:var(--radius-sm); }
+  .link-btn{ background:transparent; border:none; color:var(--brand); font-weight:700; font-size:.92rem; cursor:pointer; min-height:44px; padding:8px 10px; text-decoration:underline; text-underline-offset:3px; }
+  .head-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 
-  .toolbar{display:flex; justify-content:flex-end; margin-bottom:10px;}
-  .link-btn{background:transparent; border:none; color:var(--brand); font-weight:700; font-size:.8rem; cursor:pointer;}
+  /* ==== 発音練習 ==== */
+  .rec-box{background:#fff; border:1px solid #f3bcd8; border-radius:var(--radius-xs); padding:11px 12px; margin-top:10px;}
+  .rec-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .rec-status{font-size:.86rem; color:var(--sub); margin-top:8px;}
 
-  /* 発音練習 */
-  .rec-box{background:linear-gradient(135deg,#fff7fb,#fdf2f8); border:1px solid #fbcfe8; border-radius:var(--radius-xs); padding:11px 13px; margin-top:10px;}
-  .rec-box .rec-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
-  .rec-box .rec-status{font-size:.76rem; color:var(--sub); margin-top:7px;}
-
-  footer.app{text-align:center; color:var(--sub2); font-size:.72rem; padding:20px 12px 6px;}
+  footer.app{text-align:center; color:var(--sub2); font-size:.78rem; padding:22px 12px 8px;}
 
   /* ==== キャラと話す ==== */
   .char-card{
-    background:var(--card); border-radius:18px; box-shadow:var(--shadow-sm);
-    padding:16px; margin-bottom:12px; cursor:pointer; display:flex; align-items:center; gap:14px;
-    border:1px solid rgba(15,23,42,.04); border-left:4px solid var(--char-accent,var(--brand));
-    transition:transform .12s, box-shadow .2s;
+    width:100%; text-align:left; background:var(--card); border-radius:18px; box-shadow:var(--shadow-sm);
+    padding:13px 14px; margin-bottom:11px; cursor:pointer; display:flex; align-items:center; gap:13px;
+    border:1px solid rgba(15,23,42,.05); border-left:4px solid var(--char-accent,var(--brand));
   }
-  .char-card:active{transform:scale(.985); box-shadow:var(--shadow);}
+  .char-card:active{transform:scale(.985);}
   .char-avatar{
-    font-size:1.8rem; width:56px; height:56px; border-radius:50%; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
+    font-size:28px; width:54px; height:54px; border-radius:50%; flex-shrink:0; display:grid; place-items:center;
     background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2));
   }
-  .char-avatar.sm{width:34px; height:34px; font-size:1.2rem;}
-  .char-txt{display:flex; flex-direction:column; gap:2px; min-width:0;}
-  .char-txt b{font-size:1.02rem; font-weight:800;}
-  .char-role{font-size:.76rem; color:var(--char-accent,var(--brand)); font-weight:700;}
-  .char-desc{font-size:.78rem; color:var(--sub); line-height:1.5;}
-  .char-arrow{margin-left:auto; color:var(--sub2); font-size:1.2rem; flex-shrink:0;}
-
-  .chat-topbar{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:var(--card); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm);
-    padding:10px 14px; margin-bottom:14px; border-left:4px solid var(--char-accent,var(--brand));
-    flex-wrap:wrap;
-  }
-  .chat-who{display:flex; align-items:center; gap:8px; font-size:.9rem;}
-  .chat-who .char-role{font-size:.72rem;}
+  .char-avatar.sm{width:36px; height:36px; font-size:20px;}
+  .char-txt{ flex:1; min-width:0; }
+  .char-txt b{ font-size:1.05rem; font-weight:900; margin-right:7px; }
+  .char-role{ font-size:.84rem; color:var(--char-accent,var(--brand)); font-weight:700; }
+  .char-desc{ display:block; font-size:.86rem; color:var(--sub); line-height:1.5; margin-top:2px; }
+  .char-resume{ display:inline-block; margin-top:6px; background:var(--brand); color:#fff; border-radius:999px; font-size:.8rem; font-weight:700; padding:2px 11px; }
+  .chat-who{ display:flex; align-items:center; gap:8px; }
+  .chat-who b{ font-size:.98rem; line-height:1.3; }
+  .switch{ display:flex; align-items:center; gap:10px; min-height:44px; margin:0 4px 6px; font-size:.9rem; font-weight:700; color:var(--sub); cursor:pointer; }
+  .switch input{ width:22px; height:22px; accent-color:var(--brand); flex-shrink:0; margin:0; }
 
   .chat-log{display:flex; flex-direction:column; gap:10px;}
-  .chat-bubble{
-    max-width:84%; padding:11px 14px; border-radius:16px; box-shadow:var(--shadow-sm);
-    display:flex; align-items:flex-start; gap:8px;
-  }
+  .chat-bubble{ max-width:88%; padding:10px 12px; border-radius:16px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:9px; }
   .chat-bubble.npc{ align-self:flex-start; background:#fff; border-bottom-left-radius:4px;}
-  .chat-bubble.you{ align-self:flex-end; background:linear-gradient(135deg,var(--brand-soft),var(--brand-soft2)); border-bottom-right-radius:4px;}
-  .chat-bubble .bubble-body{min-width:0;}
-  .chat-bubble .bubble-en{font-family:var(--font-en); font-weight:600; font-size:.98rem; color:var(--ink);}
-  .chat-bubble .bubble-ja{font-size:.78rem; color:var(--sub); margin-top:3px;}
-  .chat-bubble .bubble-speak{
-    flex-shrink:0; padding:4px 7px; font-size:.8rem; margin-top:1px;
-  }
-  .chat-point.point{align-self:flex-end; max-width:84%; margin-top:-2px;}
-
-  .chat-choices{display:flex; flex-direction:column; gap:8px; margin-top:2px;}
-  .chat-choice{
-    border-radius:var(--radius-sm); padding:11px 14px; cursor:pointer;
-    border:1.5px solid var(--line); background:#fff; transition:transform .12s, box-shadow .2s;
-  }
-  .chat-choice:active{transform:scale(.98);}
-  .chat-choice .lbl{font-size:.68rem; font-weight:800; letter-spacing:.03em; margin-bottom:4px; text-transform:uppercase;}
-  .chat-choice .en{font-family:var(--font-en); font-weight:600; font-size:.95rem; color:var(--ink);}
-  .chat-choice .ja{font-size:.78rem; color:var(--sub); margin-top:2px;}
+  .chat-bubble.you{ align-self:flex-end; background:linear-gradient(135deg,#d3f3ef,#e2e6ff); border-bottom-right-radius:4px;}
+  .bubble-body{ min-width:0; }
+  .bubble-en{ font-family:var(--font-en); font-weight:600; font-size:1.05rem; line-height:1.45; }
+  .bubble-ja{ font-size:.88rem; color:var(--sub); margin-top:2px; }
+  .chat-point.point{ align-self:flex-end; max-width:92%; margin-top:-2px; }
+  .chat-point .better{ font-family:var(--font-en); font-weight:600; color:var(--ink); }
+  .chat-choices{ display:flex; flex-direction:column; gap:9px; margin-top:4px; }
+  .chat-ask{ font-size:.9rem; font-weight:700; color:var(--sub); margin:2px 4px 0; }
+  .chat-choice{ display:block; width:100%; text-align:left; border-radius:var(--radius-sm); padding:10px 13px; cursor:pointer; border:2px solid var(--line); background:#fff; }
+  .chat-choice:active{transform:scale(.985);}
+  .chat-choice .lbl{ display:block; font-size:.8rem; font-weight:700; margin-bottom:2px; }
+  .chat-choice .en{ display:block; font-family:var(--font-en); font-weight:600; font-size:1.02rem; line-height:1.45; }
+  .chat-choice .ja{ display:block; font-size:.86rem; color:var(--sub); margin-top:1px; }
   .chat-choice.school{border-color:var(--school-line); background:linear-gradient(135deg,var(--school-soft),#fff);}
   .chat-choice.school .lbl{color:var(--school);}
   .chat-choice.natural{border-color:var(--natural-line); background:linear-gradient(135deg,var(--natural-soft),#fff);}
   .chat-choice.natural .lbl{color:var(--natural);}
+  .chat-end{ text-align:center; padding:22px 16px; color:var(--sub); background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow-sm); }
+  .chat-end b{ color:var(--ink); font-size:1.1rem; }
+  .chat-end-emoji{ font-size:36px; line-height:1.3; }
 
-  .chat-end{
-    text-align:center; padding:30px 16px; color:var(--sub); background:var(--card);
-    border-radius:var(--radius); box-shadow:var(--shadow-sm); font-weight:600;
-  }
-  .chat-end-emoji{font-size:2.2rem; margin-bottom:8px;}
+  /* ==== 文の形・語句ごとの英語 ==== */
+  .pat-item{ background:#fff; border:1px solid var(--line); border-left:4px solid var(--brand2); border-radius:14px; box-shadow:var(--shadow-sm); padding:10px 14px; margin-bottom:9px; }
+  .pat-item .pat-ja{ font-weight:900; font-size:1rem; }
+  .w-line{ display:flex; align-items:baseline; gap:6px; font-family:var(--font-en); font-weight:600; line-height:1.45; }
+  .w-line .m{ flex-shrink:0; font-size:.86em; }
+  .w-line.nat{ color:var(--natural); }
+  .hint{ font-size:.86rem; color:var(--sub); margin:0 4px 6px; }
+  .word-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr)); gap:9px; }
+  .word-item{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:9px 9px 9px 13px; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:8px; }
+  .word-item .w-body{ flex:1; min-width:0; }
+  .w-ja{ font-size:.9rem; font-weight:700; color:var(--sub); }
+  .w-note{ font-size:.82rem; color:var(--sub2); margin-top:2px; line-height:1.5; }
+  details.word-break{ margin-top:4px; }
+  details.word-break > summary{ cursor:pointer; min-height:46px; display:flex; align-items:center; gap:6px; font-weight:700; color:var(--brand); padding:4px 6px; border-radius:10px; list-style:none; }
+  details.word-break > summary::-webkit-details-marker{ display:none; }
+  details.word-break > summary::after{ content:"▾"; }
+  details.word-break[open] > summary::after{ content:"▴"; }
 
-  /* ==== 語句ごとの英語 ==== */
-  .word-break{margin-top:18px;}
-  .word-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:9px; margin-top:8px;}
-  .word-item{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:11px 13px; position:relative; box-shadow:var(--shadow-sm);
+  /* ==== お知らせ（トースト） ==== */
+  .toast{
+    position:fixed; left:12px; right:12px; bottom:calc(var(--tabbar) + 12px); z-index:60; margin:0 auto; width:fit-content; max-width:min(560px,calc(100% - 24px));
+    background:rgba(15,23,42,.95); color:#fff; padding:11px 18px; border-radius:18px; font-size:.94rem; line-height:1.5; font-weight:500;
+    display:flex; align-items:center; gap:12px; opacity:0; visibility:hidden; transform:translateY(14px); transition:opacity .2s, transform .2s, visibility .2s; pointer-events:none; box-shadow:var(--shadow);
   }
-  .word-item .w-ja{font-size:.76rem; color:var(--sub); margin-bottom:3px;}
-  .word-item .w-en{font-family:var(--font-en); font-weight:700; font-size:.96rem; color:var(--ink); padding-right:26px; line-height:1.35;}
-  .word-item .w-nat{font-size:.8rem; color:var(--natural); font-weight:600; margin-top:3px;}
-  .word-item .w-note{font-size:.71rem; color:var(--sub2); margin-top:4px; line-height:1.45;}
-  .word-item .w-speak{position:absolute; top:9px; right:9px; padding:3px 6px; font-size:.72rem;}
+  .toast.show{ opacity:1; visibility:visible; transform:none; }
+  .toast button{ flex-shrink:0; min-height:40px; padding:6px 12px; border-radius:999px; border:1.5px solid #7dd3c8; background:transparent; color:#a7f3e8; font-weight:700; font-size:.92rem; cursor:pointer; white-space:nowrap; }
+  .toast.act.show{ pointer-events:auto; }
+
+  /* ==== 下のメニュー ==== */
+  nav.tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; padding:4px 2px calc(4px + env(safe-area-inset-bottom));
+    background:#fff; border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(15,23,42,.06);
+  }
+  nav.tabbar button{
+    flex:1 1 0; min-width:0; min-height:54px; border:none; background:transparent; cursor:pointer; color:var(--sub2); padding:3px 0;
+    font-size:clamp(10px,3.05vw,12.5px); font-weight:700; line-height:1.3; white-space:nowrap;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:12px;
+  }
+  nav.tabbar .i-wrap{ width:42px; height:28px; border-radius:14px; display:grid; place-items:center; font-size:19px; line-height:1; }
+  nav.tabbar button.on{ color:var(--brand); }
+  nav.tabbar button.on .i-wrap{ background:#c9f0eb; }
+  @media (min-width:660px){ nav.tabbar{ padding-left:calc(50% - 320px); padding-right:calc(50% - 320px); } }
+  @media (max-width:359px){
+    .tiles{ grid-template-columns:repeat(auto-fill,minmax(calc(5.3rem + 55px),1fr)); }
+    .cat-tile{ gap:7px; padding:10px 8px; } .cat-tile .ico{ width:32px; height:32px; font-size:17px; border-radius:10px; } .cat-tile .txt b{ font-size:.84rem; }
+    .answer .tools{ gap:5px; } .answer .tools .mini{ padding:7px 7px; font-size:.8rem; } .answer .tools .w{ display:none; }
+  }
+  @media (max-width:339px){ .wrap{ padding-left:11px; padding-right:11px; } .bar{ margin-left:-11px; margin-right:-11px; padding-left:11px; padding-right:11px; } .btn-mic .t{ font-size:.88rem; } }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="app">
-    <div class="eyebrow">Daily English, the way it's really spoken</div>
-    <div class="logo"><span class="mark">💬</span>つたわる英語</div>
-    <p class="tag">「文法的に正しい英語」より、<b>意図が伝わる英語</b>を。</p>
+    <span class="mark" aria-hidden="true">💬</span>
+    <div class="ttl">
+      <h1>つたわる英語</h1>
+      <p class="tag">意図が伝わる日常英会話</p>
+    </div>
+    <button type="button" class="font-btn" id="fontBtn">文字<b id="fontBtnNow">標準</b></button>
   </header>
 
-  <!-- ===== 会話（自由入力）===== -->
-  <section id="panel-talk" class="panel active">
+  <main>
+  <!-- ===== 調べる（自由入力）===== -->
+  <section id="panel-talk" class="panel active" aria-label="調べる">
     <div class="searchbox">
-      <textarea id="queryInput" rows="2" placeholder="日本語でも英語でもOK（例：ペンを持っていますか）"></textarea>
-      <div class="controls">
-        <div class="seg" id="langSeg" title="音声入力の言語">
-          <button data-lang="ja-JP" class="on">🎙 日本語</button>
-          <button data-lang="en-US">🎙 English</button>
-        </div>
-        <button class="btn-mic" id="micBtn" title="音声で入力" aria-label="音声で入力">🎤</button>
-        <button class="btn btn-primary" id="searchBtn">調べる</button>
+      <label class="q-label" for="queryInput">言いたいこと・言われたことは？</label>
+      <div class="q-field">
+        <textarea id="queryInput" rows="2" maxlength="200" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="日本語でも英語でもOK（例：駅はどこですか）"></textarea>
+        <button type="button" class="q-clear" id="clearBtn" aria-label="入力を消す" hidden><span aria-hidden="true">✕</span></button>
       </div>
-      <div class="chips" id="exampleChips"></div>
-      <div class="hint">💡 相手のひと言や、言いたい日本語を入れてみてください。ぴったりの例文が無くても、含まれる<b>語句ごとに「学校式／日常会話式」</b>の英語を表示します。</div>
+      <div class="q-actions">
+        <button type="button" class="btn btn-mic" id="micBtn" aria-pressed="false">🎤 <span class="t">声で入力</span></button>
+        <button type="button" class="btn btn-primary" id="searchBtn">🔍 調べる</button>
+      </div>
+      <div class="mic-status" id="micStatus" role="status" hidden></div>
+      <div class="q-lang" id="langRow">
+        <span id="langLbl">🎤 声で入れるときの言葉</span>
+        <div class="seg" id="langSeg" role="group" aria-labelledby="langLbl">
+          <button type="button" data-lang="ja-JP">日本語</button>
+          <button type="button" data-lang="en-US" lang="en">English</button>
+        </div>
+      </div>
+      <div id="exampleBox">
+        <div class="ex-lbl">👇 タップで試せます</div>
+        <div class="chips" id="exampleChips"></div>
+      </div>
+    </div>
+    <div id="talkHome">
+      <div class="more-ways">
+        <button type="button" class="way" data-go="chat"><span class="ico" aria-hidden="true">💬</span><span class="txt"><b>会話の練習をする</b><span class="sm">3人のキャラクターと、選ぶだけで会話</span></span><span class="go" aria-hidden="true">›</span></button>
+        <button type="button" class="way" data-go="scenes"><span class="ico" aria-hidden="true">📚</span><span class="txt"><b>場面から探す</b><span class="sm">買い物・旅行・病院・ホームステイなど</span></span><span class="go" aria-hidden="true">›</span></button>
+        <button type="button" class="way" data-go="quiz"><span class="ico" aria-hidden="true">🎯</span><span class="txt"><b>クイズで覚える</b><span class="sm">1回10問。覚えたいものだけでもOK</span></span><span class="go" aria-hidden="true">›</span></button>
+      </div>
     </div>
     <div id="talkResult"></div>
   </section>
 
   <!-- ===== キャラと話す（台本式の会話）===== -->
-  <section id="panel-chat" class="panel">
+  <section id="panel-chat" class="panel" aria-label="キャラと話す">
     <div id="chatArea"></div>
   </section>
 
   <!-- ===== 場面別 ===== -->
-  <section id="panel-scenes" class="panel">
-    <div class="section-title">場面から探す</div>
-    <div class="section-sub">よく使う場面ごとに、伝わる返し方をまとめています。</div>
+  <section id="panel-scenes" class="panel" aria-label="場面から探す">
     <div id="sceneList"></div>
   </section>
 
   <!-- ===== クイズ ===== -->
-  <section id="panel-quiz" class="panel">
-    <div class="section-title">復習クイズ</div>
-    <div class="section-sub">日本語を見て「伝わる英語」を思い出しましょう。</div>
+  <section id="panel-quiz" class="panel" aria-label="復習クイズ">
+    <h2 class="section-title">復習クイズ</h2>
+    <p class="section-sub">思い出してから、答えを見ましょう。</p>
+    <div class="quiz-top"><label for="quizScope">出題するもの</label><select id="quizScope"></select></div>
     <div id="quizArea"></div>
   </section>
 
   <!-- ===== お気に入り ===== -->
-  <section id="panel-fav" class="panel">
-    <div class="section-title">お気に入り</div>
-    <div class="section-sub">⭐ を付けた表現がここに集まります。</div>
+  <section id="panel-fav" class="panel" aria-label="お気に入り">
+    <h2 class="section-title">お気に入り</h2>
     <div id="favList"></div>
   </section>
 
   <!-- ===== 履歴 ===== -->
-  <section id="panel-history" class="panel">
-    <div class="section-title">履歴</div>
-    <div class="toolbar"><button class="link-btn" id="clearHistory">すべて消す</button></div>
+  <section id="panel-history" class="panel" aria-label="履歴">
+    <div class="head-row"><h2 class="section-title">履歴</h2><button type="button" class="link-btn" id="clearHistory">すべて消す</button></div>
     <div id="historyList"></div>
   </section>
+  </main>
 
-  <footer class="app">
-    端末内に保存・ログイン不要・無料 ／ 音声は端末の機能を利用します
-  </footer>
+  <footer class="app">無料・ログイン不要 ／ お気に入りや履歴は、この端末の中だけに保存されます</footer>
 </div>
 
-<nav class="tabbar">
-  <button data-tab="talk" class="on"><span class="i-wrap"><span class="i">💬</span></span><span class="lbl">会話</span></button>
-  <button data-tab="chat"><span class="i-wrap"><span class="i">🎭</span></span><span class="lbl">トーク</span></button>
-  <button data-tab="scenes"><span class="i-wrap"><span class="i">📚</span></span><span class="lbl">場面別</span></button>
-  <button data-tab="quiz"><span class="i-wrap"><span class="i">🎯</span></span><span class="lbl">クイズ</span></button>
-  <button data-tab="fav"><span class="i-wrap"><span class="i">⭐</span></span><span class="lbl">お気に入り</span></button>
-  <button data-tab="history"><span class="i-wrap"><span class="i">🕘</span></span><span class="lbl">履歴</span></button>
+<nav class="tabbar" aria-label="メニュー">
+  <button type="button" data-tab="talk"><span class="i-wrap" aria-hidden="true">🔍</span>調べる</button>
+  <button type="button" data-tab="chat"><span class="i-wrap" aria-hidden="true">💬</span>トーク</button>
+  <button type="button" data-tab="scenes"><span class="i-wrap" aria-hidden="true">📚</span>場面別</button>
+  <button type="button" data-tab="quiz"><span class="i-wrap" aria-hidden="true">🎯</span>クイズ</button>
+  <button type="button" data-tab="fav"><span class="i-wrap" aria-hidden="true">⭐</span>お気に入り</button>
+  <button type="button" data-tab="history"><span class="i-wrap" aria-hidden="true">🕘</span>履歴</button>
 </nav>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script id="appScript">
 /* =========================================================================
    つたわる英語 — 意図が伝わる日常英会話アプリ（単一HTML・無料・オフライン）
    データ構造（枠組み）: 1エントリ = 1つの場面
@@ -542,7 +585,7 @@ const PHRASES = [
     id:"g_thanks", category:"greeting",
     prompt:{ en:"Thank you so much!", ja:"本当にありがとう！" },
     situation:"お礼を言われたときの返し。",
-    keywords:["thank you","thanks","ありがとう","お礼"],
+    keywords:["thank you","thanks","ありがとう","ありがとうございます","ありがとうございました","お礼"],
     school:{ en:"You're welcome.", ja:"どういたしまして。" },
     natural:{ en:"No problem! Anytime.", ja:"全然いいよ！いつでもどうぞ。" },
     point:"『You're welcome』も正解ですが、日常では少し丁寧すぎることも。<b>No problem / Sure / Anytime</b> が気軽で自然です。"
@@ -551,7 +594,7 @@ const PHRASES = [
     id:"g_otsukare", category:"greeting",
     prompt:{ en:"(お疲れ様です)", ja:"お疲れ様です" },
     situation:"日本語独特のあいさつ。直訳できる英語はありません。",
-    keywords:["お疲れ","おつかれ","otsukare","ご苦労"],
+    keywords:["お疲れ","おつかれ","otsukare","ご苦労","お疲れさま","おつかれさま"],
     school:{ en:"You must be tired.", ja:"お疲れでしょう。（直訳）" },
     natural:{ en:"Hi! / Thanks for your hard work. / Great job today!", ja:"（場面次第で）やあ！／お疲れさま（ねぎらい）／今日はよく頑張ったね！" },
     point:"『お疲れ様』に<b>ぴったりの英語はありません</b>。すれ違いの挨拶なら <b>Hi</b>、ねぎらいなら <b>Thanks for your hard work / Great job</b> と場面で使い分けます。"
@@ -730,7 +773,7 @@ const PHRASES = [
     id:"g_haveagoodone", category:"greeting",
     prompt:{ en:"Have a good one!", ja:"よい一日を！（店員などの別れ際）" },
     situation:"お店を出るときなどに言われる、軽い別れのあいさつ。",
-    keywords:["have a good one","good day","よい一日","別れ","またね"],
+    keywords:["have a good one","good day","have a good day","have a nice day","よい一日","別れ","またね"],
     school:{ en:"You have a good day too.", ja:"あなたもよい一日を。" },
     natural:{ en:"Thanks, you too!", ja:"ありがとう、あなたも！" },
     point:"ここは相手も一日を過ごすので <b>You too!</b> が自然。短く <b>Thanks, you too!</b> でOKです。"
@@ -806,7 +849,7 @@ const PHRASES = [
     id:"s_howiseverything", category:"shopping",
     prompt:{ en:"How is everything?", ja:"お料理はいかがですか？" },
     situation:"食事中に店員が様子を尋ねる決まり文句。",
-    keywords:["how is everything","料理","味","いかが","おいしい"],
+    keywords:["how is everything","料理","味","いかが","とてもおいしいです"],
     school:{ en:"Everything is delicious.", ja:"すべて美味しいです。" },
     natural:{ en:"It's great, thank you!", ja:"とても美味しいです、ありがとう！" },
     point:"全部を説明しなくてOK。<b>It's great, thanks!</b> と笑顔で返すだけで十分伝わります。"
@@ -967,7 +1010,7 @@ const PHRASES = [
     id:"h_lost", category:"help",
     prompt:{ en:"(道に迷った)", ja:"道に迷ってしまいました" },
     situation:"外出先で道がわからず助けを求めるとき。",
-    keywords:["lost","迷","道","助け","help me","迷子"],
+    keywords:["lost","迷","道","迷子","迷った"],
     school:{ en:"I lost my way.", ja:"道に迷いました。" },
     natural:{ en:"Excuse me, I think I'm lost. Could you help me?", ja:"すみません、道に迷ったみたいで。助けてもらえますか？" },
     point:"<b>I'm lost</b> が自然な言い方。<b>I think</b> を付けると柔らかく、<b>Could you help me?</b> で助けを求められます。"
@@ -1162,7 +1205,7 @@ const PHRASES = [
     id:"hea_tiredlately", category:"health",
     prompt:{ en:"You look tired lately.", ja:"最近疲れてるみたいだね。" },
     situation:"心配して声をかけられたとき。",
-    keywords:["look tired","疲れてる","tired lately","顔色"],
+    keywords:["look tired","疲れてるみたい","tired lately","顔色"],
     school:{ en:"Yes, I am tired.", ja:"はい、疲れています。" },
     natural:{ en:"Yeah, I haven't been sleeping well lately.", ja:"うん、最近あまり眠れてなくて。" },
     point:"理由をひとこと添えると、ただの相槌以上の会話に発展します。"
@@ -1638,7 +1681,7 @@ const PHRASES = [
     id:"tm_time", category:"time",
     prompt:{ en:"(時間を聞きたい)", ja:"今何時ですか？" },
     situation:"人に時刻をたずねるとき。",
-    keywords:["何時","時間を聞く","what time","いま何時"],
+    keywords:["何時","時間を聞く","what time","いま何時","今何時"],
     school:{ en:"What time is it now?", ja:"今、何時ですか？" },
     natural:{ en:"Do you have the time?", ja:"時間わかりますか？" },
     point:"<b>Do you have the time?</b>が丁寧な聞き方。<b>the</b>を落として<b>Do you have time?</b>と言うと「暇ある？」になる有名な罠に注意！"
@@ -1674,7 +1717,7 @@ const PHRASES = [
     id:"tm_confirm", category:"time",
     prompt:{ en:"Is three o'clock okay for you?", ja:"3時で大丈夫ですか？" },
     situation:"提案された時間に返事するとき。",
-    keywords:["3時","時間の確認","大丈夫です","その時間で"],
+    keywords:["3時","時間の確認","その時間で","その時間で大丈夫"],
     school:{ en:"Yes, three o'clock is okay.", ja:"はい、3時で大丈夫です。" },
     natural:{ en:"Three works for me. See you then!", ja:"3時で大丈夫。じゃあその時に！" },
     point:"時間の合意も<b>works for me</b>が便利。<b>See you then!</b>（じゃあその時に）で締めるとスマートです。"
@@ -2082,7 +2125,7 @@ const PHRASES = [
     id:"hs_homesick", category:"homestay",
     prompt:{ en:"(少し寂しくなってきた)", ja:"ちょっとホームシックかも…" },
     situation:"家族が恋しくなったとき。我慢せず伝えてよい場面。",
-    keywords:["ホームシック","寂しい","homesick","家族が恋しい","会いたい"],
+    keywords:["ホームシック","寂しい","homesick","家族が恋しい","家族に会いたい"],
     school:{ en:"I miss my family.", ja:"家族が恋しいです。" },
     natural:{ en:"I'm feeling a little homesick, but I'm okay. Thanks for asking.", ja:"ちょっとホームシック気味だけど、大丈夫です。気にかけてくれてありがとう。" },
     point:"<b>homesick</b>はそのまま通じます。ホストは相談されるとむしろ喜ぶので、<b>a little</b>を付けて素直に伝えてOK。"
@@ -2181,7 +2224,7 @@ const PHRASES = [
     id:"hs_thanks_final", category:"homestay",
     prompt:{ en:"(帰国の日、お礼を伝えたい)", ja:"お世話になりました。本当にありがとうございました。" },
     situation:"ホームステイ最終日、お別れのあいさつ。",
-    keywords:["お世話になりました","お別れ","帰国","最終日","忘れません","さよなら"],
+    keywords:["お世話になりました","お別れ","帰国","最終日","忘れません"],
     school:{ en:"Thank you for everything.", ja:"いろいろとありがとうございました。" },
     natural:{ en:"Thank you so much for everything. I'll never forget my time here.", ja:"本当にお世話になりました。ここでの日々は絶対に忘れません。" },
     point:"「お世話になりました」は<b>Thank you for everything</b>が一番近い表現。<b>I'll never forget ~</b>で気持ちがまっすぐ伝わります。"
@@ -2195,11 +2238,11 @@ const PHRASES = [
    どちらを選んでも次のnpcセリフに進み、最後まで話し切れる構成。
    ========================================================================= */
 const CHARACTERS = [
-  { id:"emily", name:"エミリー", role:"気さくな友達", avatar:"🙋‍♀️", accent:"#ec4899",
+  { id:"emily", name:"エミリー", role:"気さくな友達", avatar:"🙋‍♀️", accent:"#be185d",
     desc:"学校や近所でよく会う、明るく気さくな友達。あいさつや雑談が得意。" },
-  { id:"tom", name:"トム", role:"カフェの店員", avatar:"☕", accent:"#f59e0b",
+  { id:"tom", name:"トム", role:"カフェの店員", avatar:"☕", accent:"#b45309",
     desc:"人気カフェで働く、笑顔が素敵な店員。注文のやりとりを練習できる。" },
-  { id:"grace", name:"グレースさん", role:"近所のおばあちゃん", avatar:"👵", accent:"#8b5cf6",
+  { id:"grace", name:"グレースさん", role:"近所のおばあちゃん", avatar:"👵", accent:"#6d28d9",
     desc:"優しくて話し好きな、近所に住むおばあちゃん。体調や家族の話が中心。" },
 ];
 
@@ -2373,7 +2416,7 @@ const WORDS = [
   { ja:"誰", en:"who", alt:["だれ"] },
   { ja:"いつ", en:"when" },
   { ja:"どこ", en:"where" },
-  { ja:"なぜ", en:"why", natural:"Why? / How come?", alt:["どうして"] },
+  { ja:"なぜ", en:"why", natural:"How come ~?", alt:["どうして"] },
   { ja:"どうやって", en:"how" },
   { ja:"どれ", en:"which" },
   { ja:"いくら", en:"how much", note:"値段をたずねるとき" },
@@ -2427,10 +2470,10 @@ const WORDS = [
   { ja:"難しい", en:"difficult / hard", alt:["むずかしい"] },
   { ja:"簡単", en:"easy / simple", alt:["かんたん"] },
   { ja:"忙しい", en:"busy", alt:["いそがしい"] },
-  { ja:"疲れた", en:"I am tired", natural:"I'm beat / worn out", alt:["つかれた"] },
+  { ja:"疲れた", en:"I am tired", natural:"I'm beat / worn out", alt:["つかれた","疲れてる","疲れてます","疲れています","疲れました","つかれてる"] },
   { ja:"眠い", en:"sleepy", alt:["ねむい"] },
-  { ja:"お腹すいた", en:"I am hungry", natural:"I'm starving", alt:["おなかすいた","腹減った"] },
-  { ja:"のどが渇いた", en:"I am thirsty", alt:["喉が渇いた","のどかわいた"] },
+  { ja:"お腹すいた", en:"I am hungry", natural:"I'm starving", alt:["おなかすいた","腹減った","お腹がすいた","おなかがすいた","お腹が空いた","お腹空いた","はらへった","腹へった"] },
+  { p:1, ja:"のどが渇いた", en:"I am thirsty", natural:"I'm thirsty.", alt:["喉が渇いた","のどかわいた","のどがかわいた","のど渇いた","喉渇いた"] },
   { ja:"嬉しい", en:"happy / glad", alt:["うれしい"] },
   { ja:"悲しい", en:"sad", alt:["かなしい"] },
   { ja:"すごい", en:"amazing / great", natural:"awesome / cool", note:"日常では awesome / cool が定番", alt:["凄い"] },
@@ -2698,682 +2741,1967 @@ const WORDS = [
   { ja:"タオル", en:"towel" },
   { ja:"ドライヤー", en:"hair dryer", alt:["ヘアドライヤー"] },
   { ja:"充電器", en:"charger", alt:["じゅうでんき"] },
+
+  /* 人 */
+  { ja:"日本人", en:"Japanese (person)", note:"I'm Japanese. と言えばOK", alt:["にほんじん"] },
+  { ja:"外国人", en:"foreigner", natural:"people from other countries", note:"foreigner は少しきつく響くことも", alt:["がいこくじん"] },
+  { ja:"みんな", en:"everyone", natural:"everyone / you guys", alt:["皆さん","みなさん","皆"] },
+  { ja:"誰か", en:"someone / anyone", alt:["だれか"] },
+  { ja:"大人", en:"adult", alt:["おとな"] },
+  { ja:"男の子", en:"boy", alt:["おとこのこ"] },
+  { ja:"女の子", en:"girl", alt:["おんなのこ"] },
+  { ja:"男の人", en:"man", alt:["男性","おとこのひと"] },
+  { ja:"女の人", en:"woman", alt:["女性","おんなのひと"] },
+  { ja:"両親", en:"parents", alt:["りょうしん"] },
+  { ja:"兄弟", en:"brothers and sisters / siblings", note:"兄弟いる？ = Do you have any siblings?", alt:["きょうだい","姉妹"] },
+  { ja:"いとこ", en:"cousin", alt:["従兄弟"] },
+  { ja:"会社員", en:"office worker", alt:["かいしゃいん","サラリーマン"] },
+  { ja:"学生", en:"student", alt:["がくせい","生徒"] },
+  { ja:"小学生", en:"elementary school student", natural:"grade schooler", alt:["しょうがくせい"] },
+  { ja:"中学生", en:"junior high school student", natural:"middle schooler", alt:["ちゅうがくせい"] },
+  { ja:"高校生", en:"high school student", alt:["こうこうせい"] },
+  { ja:"大学生", en:"university student", natural:"college student", alt:["だいがくせい"] },
+  { ja:"医者", en:"doctor", alt:["いしゃ","お医者さん"] },
+  { ja:"警察", en:"police", note:"警察を呼んで！ = Call the police!", alt:["けいさつ","警察官","おまわりさん"] },
+  { ja:"店員", en:"store clerk", natural:"staff", alt:["てんいん","店員さん"] },
+
+  /* 国・場所 */
+  { ja:"日本", en:"Japan", alt:["にほん","にっぽん"] },
+  { ja:"海外", en:"abroad / overseas", alt:["かいがい"] },
+  { ja:"外国", en:"foreign country", natural:"another country", alt:["がいこく"] },
+  { ja:"アメリカ", en:"America / the United States", natural:"the States" },
+  { ja:"国", en:"country" },
+  { ja:"町", en:"town", alt:["街"] },
+  { ja:"教室", en:"classroom", alt:["きょうしつ"] },
+  { ja:"図書館", en:"library", alt:["としょかん"] },
+  { ja:"美術館", en:"art museum", alt:["びじゅつかん"] },
+  { ja:"博物館", en:"museum", alt:["はくぶつかん"] },
+  { ja:"郵便局", en:"post office", alt:["ゆうびんきょく"] },
+  { ja:"薬局", en:"pharmacy", natural:"drugstore", alt:["やっきょく","ドラッグストア","薬屋"] },
+  { ja:"動物園", en:"zoo", alt:["どうぶつえん"] },
+  { ja:"遊園地", en:"amusement park", alt:["ゆうえんち"] },
+  { ja:"映画館", en:"movie theater", alt:["えいがかん"] },
+  { ja:"本屋", en:"bookstore", alt:["ほんや","本屋さん"] },
+  { ja:"カフェ", en:"cafe / coffee shop", alt:["喫茶店"] },
+  { ja:"バス停", en:"bus stop", alt:["ばすてい"] },
+  { ja:"入口", en:"entrance", alt:["入り口","いりぐち"] },
+  { ja:"出口", en:"exit", alt:["でぐち"] },
+  { ja:"受付", en:"front desk / reception", alt:["うけつけ","フロント"] },
+  { ja:"住所", en:"address", alt:["じゅうしょ"] },
+  { ja:"席", en:"seat", note:"この席、空いてますか？ = Is this seat taken?", alt:["座席"] },
+  { ja:"エレベーター", en:"elevator" },
+  { ja:"階段", en:"stairs", alt:["かいだん"] },
+  { ja:"駐車場", en:"parking lot", alt:["ちゅうしゃじょう"] },
+
+  /* 食べ物・飲み物 */
+  { ja:"食べ物", en:"food", alt:["たべもの"] },
+  { ja:"飲み物", en:"drink", natural:"something to drink", alt:["のみもの"] },
+  { ja:"りんご", en:"apple", alt:["林檎","リンゴ"] },
+  { ja:"みかん", en:"mandarin orange", alt:["ミカン"] },
+  { ja:"バナナ", en:"banana" },
+  { ja:"いちご", en:"strawberry", alt:["苺","イチゴ"] },
+  { ja:"ぶどう", en:"grapes", alt:["葡萄","ブドウ"] },
+  { ja:"桃", en:"peach" },
+  { ja:"すいか", en:"watermelon", alt:["スイカ"] },
+  { ja:"じゃがいも", en:"potato", alt:["ジャガイモ"] },
+  { ja:"にんじん", en:"carrot", alt:["人参","ニンジン"] },
+  { ja:"玉ねぎ", en:"onion", alt:["たまねぎ","タマネギ"] },
+  { ja:"トマト", en:"tomato" },
+  { ja:"牛肉", en:"beef", alt:["ぎゅうにく","ビーフ"] },
+  { ja:"豚肉", en:"pork", alt:["ぶたにく","ポーク"] },
+  { ja:"鶏肉", en:"chicken", alt:["とりにく","チキン"] },
+  { ja:"寿司", en:"sushi", alt:["お寿司","すし"] },
+  { ja:"ラーメン", en:"ramen" },
+  { ja:"カレー", en:"curry", alt:["カレーライス"] },
+  { ja:"サラダ", en:"salad" },
+  { ja:"スープ", en:"soup" },
+  { ja:"サンドイッチ", en:"sandwich" },
+  { ja:"ハンバーガー", en:"hamburger", natural:"burger" },
+  { ja:"ピザ", en:"pizza" },
+  { ja:"チーズ", en:"cheese" },
+  { ja:"牛乳", en:"milk", alt:["ぎゅうにゅう","ミルク"] },
+  { ja:"ジュース", en:"juice", note:"炭酸飲料は soda / pop" },
+  { ja:"ビール", en:"beer" },
+  { ja:"ワイン", en:"wine" },
+  { ja:"お酒", en:"alcohol", natural:"a drink", alt:["おさけ","酒"] },
+  { ja:"砂糖", en:"sugar", alt:["さとう","お砂糖"] },
+  { ja:"塩", en:"salt", alt:["お塩"] },
+  { ja:"醤油", en:"soy sauce", alt:["しょうゆ","しょう油"] },
+  { ja:"お菓子", en:"sweets / snacks", alt:["おかし","おやつ"] },
+  { ja:"チョコレート", en:"chocolate", alt:["チョコ"] },
+  { ja:"アイス", en:"ice cream", note:"ice だけだと「氷」になります", alt:["アイスクリーム"] },
+  { ja:"ケーキ", en:"cake" },
+  { ja:"アイスコーヒー", en:"iced coffee" },
+  { ja:"食事", en:"meal", alt:["しょくじ"] },
+  { ja:"お弁当", en:"boxed lunch", natural:"packed lunch", alt:["おべんとう","弁当"] },
+  { ja:"デザート", en:"dessert" },
+  { ja:"お皿", en:"plate / dish", alt:["おさら","皿"] },
+  { ja:"コップ", en:"glass / cup" },
+  { ja:"箸", en:"chopsticks", alt:["お箸"] },
+  { ja:"フォーク", en:"fork" },
+  { ja:"スプーン", en:"spoon" },
+  { ja:"メニュー", en:"menu" },
+  { ja:"お会計", en:"the bill", natural:"the check", note:"Check, please. で「お会計お願いします」", alt:["おかいけい","会計"] },
+
+  /* 時・季節 */
+  { ja:"今朝", en:"this morning", alt:["けさ"] },
+  { ja:"今夜", en:"tonight", alt:["こんや","今晩"] },
+  { ja:"今年", en:"this year", alt:["ことし"] },
+  { ja:"来年", en:"next year", alt:["らいねん"] },
+  { ja:"去年", en:"last year", alt:["きょねん","昨年"] },
+  { ja:"今月", en:"this month", alt:["こんげつ"] },
+  { ja:"来月", en:"next month", alt:["らいげつ"] },
+  { ja:"先月", en:"last month", alt:["せんげつ"] },
+  { ja:"今度", en:"next time / sometime", alt:["こんど"] },
+  { ja:"明後日", en:"the day after tomorrow", alt:["あさって"] },
+  { ja:"午前", en:"in the morning / a.m.", alt:["ごぜん"] },
+  { ja:"午後", en:"in the afternoon / p.m.", alt:["ごご"] },
+  { ja:"月曜日", en:"Monday", alt:["月曜","げつようび"] },
+  { ja:"火曜日", en:"Tuesday", alt:["火曜","かようび"] },
+  { ja:"水曜日", en:"Wednesday", alt:["水曜","すいようび"] },
+  { ja:"木曜日", en:"Thursday", alt:["木曜","もくようび"] },
+  { ja:"金曜日", en:"Friday", alt:["金曜","きんようび"] },
+  { ja:"土曜日", en:"Saturday", alt:["土曜","どようび"] },
+  { ja:"日曜日", en:"Sunday", alt:["日曜","にちようび"] },
+  { ja:"春", en:"spring" },
+  { ja:"夏", en:"summer" },
+  { ja:"秋", en:"fall / autumn", note:"アメリカでは fall" },
+  { ja:"冬", en:"winter" },
+  { ja:"休み", en:"day off / holiday", natural:"time off", note:"明日は休み = I'm off tomorrow", alt:["お休み"] },
+  { ja:"夏休み", en:"summer vacation", natural:"summer break", alt:["なつやすみ"] },
+  { ja:"冬休み", en:"winter vacation", natural:"winter break", alt:["ふゆやすみ"] },
+  { ja:"誕生日", en:"birthday", alt:["たんじょうび","バースデー"] },
+  { ja:"クリスマス", en:"Christmas" },
+  { ja:"お正月", en:"New Year's", alt:["おしょうがつ","正月"] },
+  { ja:"これから", en:"from now on", natural:"from now" },
+  { ja:"最近", en:"recently / lately", alt:["さいきん","この頃"] },
+  { ja:"昔", en:"a long time ago", alt:["むかし"] },
+  { ja:"将来", en:"in the future", alt:["しょうらい"] },
+  { ja:"最初", en:"first", alt:["さいしょ"] },
+  { ja:"初めて", en:"for the first time", natural:"It's my first time", alt:["はじめて"] },
+  { ja:"最後", en:"last", alt:["さいご"] },
+  { ja:"次", en:"next" },
+  { ja:"もうすぐ", en:"soon", natural:"almost" },
+  { ja:"そろそろ", en:"soon / about time", note:"そろそろ帰るね = I should get going" },
+
+  /* 聞くときの言葉 */
+  { ja:"何時", en:"what time", alt:["なんじ"] },
+  { ja:"何曜日", en:"what day", alt:["なんようび"] },
+  { ja:"何歳", en:"how old", alt:["なんさい","何才"] },
+  { ja:"何人", en:"how many people", alt:["なんにん"] },
+  { ja:"何回", en:"how many times", alt:["なんかい"] },
+  { ja:"何か", en:"something / anything", alt:["なにか"] },
+  { ja:"何も", en:"nothing / anything", note:"何もない = nothing", alt:["なにも"] },
+  { ja:"どのくらい", en:"how long / how much", alt:["どれくらい","どのぐらい","どれぐらい"] },
+  { ja:"どんな", en:"what kind of" },
+  { ja:"どう", en:"how" },
+  { ja:"どうしよう", en:"What should I do?", natural:"Oh no, what do I do?" },
+
+  /* 学校・持ち物・家のもの */
+  { ja:"英語", en:"English", alt:["えいご"] },
+  { ja:"日本語", en:"Japanese (language)", natural:"Japanese", alt:["にほんご"] },
+  { ja:"宿題", en:"homework", alt:["しゅくだい"] },
+  { ja:"テスト", en:"test / exam", alt:["試験"] },
+  { ja:"授業", en:"class", alt:["じゅぎょう"] },
+  { ja:"部活", en:"club activities", natural:"practice / club", alt:["ぶかつ","部活動"] },
+  { ja:"教科書", en:"textbook", alt:["きょうかしょ"] },
+  { ja:"ノート", en:"notebook" },
+  { ja:"ペン", en:"pen" },
+  { ja:"鉛筆", en:"pencil", alt:["えんぴつ"] },
+  { ja:"消しゴム", en:"eraser", alt:["けしごむ"] },
+  { ja:"紙", en:"paper" },
+  { ja:"辞書", en:"dictionary", alt:["じしょ"] },
+  { ja:"手紙", en:"letter", alt:["てがみ"] },
+  { ja:"メール", en:"email" },
+  { ja:"メッセージ", en:"message", natural:"text" },
+  { ja:"テレビ", en:"TV" },
+  { ja:"ニュース", en:"news" },
+  { ja:"新聞", en:"newspaper", alt:["しんぶん"] },
+  { ja:"漫画", en:"comic / manga", alt:["まんが","マンガ"] },
+  { ja:"アニメ", en:"anime / cartoon" },
+  { ja:"番号", en:"number", alt:["ばんごう"] },
+  { ja:"パスワード", en:"password" },
+  { ja:"Wi-Fi", en:"Wi-Fi", note:"「ワイファイ」と発音します", alt:["ワイファイ"] },
+  { ja:"カメラ", en:"camera" },
+  { ja:"電池", en:"battery", alt:["でんち","バッテリー"] },
+  { ja:"電気", en:"light / electricity", note:"電気つけて = Turn on the light", alt:["でんき"] },
+  { ja:"エアコン", en:"air conditioner", natural:"AC", alt:["冷房","クーラー"] },
+  { ja:"冷蔵庫", en:"refrigerator", natural:"fridge", alt:["れいぞうこ"] },
+  { ja:"ゴミ", en:"trash / garbage", alt:["ごみ"] },
+  { ja:"袋", en:"bag", alt:["ふくろ"] },
+  { ja:"箱", en:"box" },
+  { ja:"レシート", en:"receipt", alt:["領収書"] },
+  { ja:"お釣り", en:"change", alt:["おつり"] },
+  { ja:"カード", en:"card", natural:"credit card", alt:["クレジットカード"] },
+  { ja:"現金", en:"cash", alt:["げんきん"] },
+  { ja:"値段", en:"price", alt:["ねだん"] },
+  { ja:"パスポート", en:"passport" },
+  { ja:"地図", en:"map", alt:["ちず"] },
+  { ja:"時計", en:"clock / watch", alt:["とけい"] },
+  { ja:"プレゼント", en:"present", natural:"gift" },
+  { ja:"石けん", en:"soap", alt:["せっけん","石鹸"] },
+  { ja:"シャンプー", en:"shampoo" },
+  { ja:"ティッシュ", en:"tissue", natural:"Kleenex" },
+  { ja:"毛布", en:"blanket", alt:["もうふ"] },
+  { ja:"枕", en:"pillow", alt:["まくら"] },
+
+  /* 体・体調 */
+  { ja:"元気", en:"fine / well", natural:"good", note:"元気だよ = I'm good", alt:["げんき"] },
+  { ja:"体", en:"body", alt:["からだ","身体"] },
+  { ja:"顔", en:"face" },
+  { ja:"口", en:"mouth" },
+  { ja:"鼻", en:"nose" },
+  { ja:"歯", en:"tooth / teeth" },
+  { ja:"首", en:"neck" },
+  { ja:"肩", en:"shoulder" },
+  { ja:"背中", en:"back", alt:["せなか"] },
+  { ja:"腰", en:"lower back" },
+  { ja:"指", en:"finger" },
+  { ja:"喉", en:"throat", note:"喉が痛い = I have a sore throat", alt:["のど"] },
+  { ja:"咳", en:"cough", alt:["せき"] },
+  { ja:"頭痛", en:"headache", alt:["ずつう"] },
+  { ja:"お腹いっぱい", en:"I am full", natural:"I'm stuffed!", alt:["おなかいっぱい","満腹","腹いっぱい"] },
+  { ja:"怪我", en:"injury", note:"けがした = I got hurt", alt:["けが","ケガ"] },
+  { ja:"病気", en:"sick / illness", alt:["びょうき"] },
+  { ja:"救急車", en:"ambulance", note:"救急車を呼んで！ = Call an ambulance!", alt:["きゅうきゅうしゃ"] },
+
+  /* 気持ち・ようす */
+  { ja:"怖い", en:"scary / I'm scared", alt:["こわい","恐い"] },
+  { ja:"寂しい", en:"lonely", alt:["さびしい","さみしい","淋しい"] },
+  { ja:"恥ずかしい", en:"embarrassed / embarrassing", alt:["はずかしい"] },
+  { ja:"楽しみ", en:"I'm looking forward to it", natural:"I can't wait!", alt:["たのしみ"] },
+  { ja:"心配", en:"worried", note:"心配しないで = Don't worry", alt:["しんぱい"] },
+  { ja:"緊張", en:"nervous", alt:["きんちょう"] },
+  { ja:"びっくり", en:"surprised", natural:"What a surprise!" },
+  { ja:"つまらない", en:"boring" },
+  { ja:"足りない", en:"not enough", alt:["たりない"] },
+  { ja:"多い", en:"many / a lot", alt:["おおい"] },
+  { ja:"少ない", en:"few / a little", alt:["すくない"] },
+  { ja:"大変", en:"hard / tough", natural:"That sounds tough", alt:["たいへん"] },
+  { ja:"便利", en:"convenient / useful", natural:"handy", alt:["べんり"] },
+  { ja:"有名", en:"famous", alt:["ゆうめい"] },
+  { ja:"人気", en:"popular", alt:["にんき"] },
+  { ja:"必要", en:"need / necessary", alt:["ひつよう"] },
+  { ja:"大切", en:"important", alt:["たいせつ","大事"] },
+  { ja:"同じ", en:"same", alt:["おなじ"] },
+  { ja:"違う", en:"different / wrong", natural:"That's not it", alt:["ちがう"] },
+  { ja:"熱い", en:"hot (to the touch)" },
+  { ja:"まずい", en:"It tastes bad", natural:"It's not very good", alt:["不味い"] },
+  { ja:"広い", en:"spacious / wide", natural:"big", alt:["ひろい"] },
+  { ja:"狭い", en:"small / narrow", note:"部屋が狭い は small", alt:["せまい"] },
+  { ja:"汚い", en:"dirty", alt:["きたない"] },
+  { ja:"暇", en:"free / not busy", alt:["ひま","ヒマ"] },
+  { ja:"無理", en:"impossible", natural:"No way / I can't", alt:["むり"] },
+  { ja:"残念", en:"too bad", natural:"That's a shame", alt:["ざんねん"] },
+  { ja:"最高", en:"the best", natural:"awesome", alt:["さいこう"] },
+  { ja:"最悪", en:"the worst", natural:"terrible", alt:["さいあく"] },
+  { ja:"上手", en:"good at ~", note:"歌が上手 = You're good at singing", alt:["じょうず"] },
+  { ja:"下手", en:"bad at ~", natural:"not very good at ~", alt:["へた"] },
+  { ja:"苦手", en:"not good at ~ / I don't like ~", alt:["にがて"] },
+  { ja:"得意", en:"good at ~", alt:["とくい"] },
+  { ja:"本当", en:"true / real", alt:["ほんとう","ほんと"] },
+  { ja:"正しい", en:"correct / right", alt:["ただしい"] },
+  { ja:"無料", en:"free (of charge)", natural:"free", alt:["むりょう"] },
+  { ja:"早く", en:"quickly / early", natural:"Hurry up!", note:"「早くして！」は Hurry up!", alt:["はやく"] },
+  { ja:"ゆっくり", en:"slowly", note:"ゆっくりして = Take your time" },
+
+  /* 動作 */
+  { ja:"助ける", en:"to help / to save", alt:["たすける"] },
+  { ja:"言う", en:"to say / to tell" },
+  { ja:"見せる", en:"to show", note:"見せて = Show me", alt:["みせる","みせて"] },
+  { ja:"取る", en:"to take / to get", alt:["とる"] },
+  { ja:"持つ", en:"to have / to hold", alt:["持って","もつ"] },
+  { ja:"持ってくる", en:"to bring", alt:["持って来る","持ってきて","もってきて"] },
+  { ja:"なくす", en:"to lose", alt:["無くす","失くす","なくした"] },
+  { ja:"壊れる", en:"to break", note:"壊れてる = It's broken", alt:["こわれる","こわれた"] },
+  { ja:"迷う", en:"to get lost", note:"どれにしようか迷う = I can't decide", alt:["迷子","まいご","まよった"] },
+  { ja:"困る", en:"to be in trouble", note:"困ってます = I need some help", alt:["こまる","こまった"] },
+  { ja:"泊まる", en:"to stay", alt:["とまる"] },
+  { ja:"曲がる", en:"to turn", alt:["まがる"] },
+  { ja:"もらう", en:"to get / to receive", alt:["貰う"] },
+  { ja:"あげる", en:"to give" },
+  { ja:"売る", en:"to sell" },
+  { ja:"切る", en:"to cut" },
+  { ja:"着く", en:"to arrive", natural:"to get there", alt:["つく"] },
+  { ja:"間に合う", en:"to be in time", natural:"to make it", alt:["まにあう"] },
+  { ja:"遅れる", en:"to be late", alt:["おくれる","遅刻"] },
+  { ja:"約束", en:"promise", natural:"plans（会う約束）", note:"人と会う約束は plans", alt:["やくそく"] },
+  { ja:"練習", en:"to practice", alt:["れんしゅう"] },
+  { ja:"掃除", en:"to clean", alt:["そうじ"] },
+  { ja:"片付ける", en:"to clean up", natural:"to tidy up", alt:["かたづける","片づける"] },
+  { ja:"捨てる", en:"to throw away", alt:["すてる"] },
+  { ja:"置く", en:"to put", alt:["おく"] },
+  { ja:"歌う", en:"to sing", alt:["うたう"] },
+  { ja:"踊る", en:"to dance", alt:["おどる"] },
+  { ja:"泣く", en:"to cry", alt:["なく"] },
+  { ja:"笑う", en:"to laugh / to smile", alt:["わらう"] },
+  { ja:"怒る", en:"to get angry", natural:"to get mad", alt:["おこる"] },
+  { ja:"結婚", en:"to get married", alt:["けっこん"] },
+  { ja:"落とす", en:"to drop", alt:["おとす"] },
+  { ja:"勝つ", en:"to win" },
+  { ja:"負ける", en:"to lose", alt:["まける"] },
+  { ja:"呼ぶ", en:"to call", alt:["よぶ"] },
+  { ja:"決める", en:"to decide", alt:["きめる"] },
+  { ja:"考える", en:"to think about", alt:["かんがえる"] },
+  { ja:"続ける", en:"to continue", natural:"to keep going", alt:["つづける"] },
+  { ja:"やめる", en:"to stop / to quit", alt:["辞める","止める"] },
+  { ja:"試す", en:"to try", alt:["ためす"] },
+  { ja:"紹介", en:"to introduce", alt:["しょうかい"] },
+  { ja:"説明", en:"to explain", alt:["せつめい"] },
+  { ja:"質問", en:"question", note:"質問していいですか = Can I ask a question?", alt:["しつもん"] },
+  { ja:"準備", en:"to get ready", alt:["じゅんび","用意"] },
+  { ja:"充電", en:"to charge", alt:["じゅうでん"] },
+  { ja:"買い物", en:"shopping", note:"買い物に行く = go shopping", alt:["かいもの"] },
+  { ja:"かかる", en:"to take (time) / to cost", note:"10分かかる = It takes ten minutes", alt:["掛かる"] },
+  { ja:"習う", en:"to learn", alt:["ならう"] },
+  { ja:"返品", en:"to return (an item)", alt:["へんぴん"] },
+  { ja:"試着", en:"to try on", alt:["しちゃく"] },
+  { ja:"両替", en:"to exchange money", alt:["りょうがえ"] },
+  { ja:"予定", en:"plans", note:"予定ある？ = Do you have plans?", alt:["よてい"] },
+  { ja:"預ける", en:"to leave / to check (luggage)", alt:["あずける"] },
+  { ja:"乗り遅れる", en:"to miss (a train / bus)", alt:["のりおくれる"] },
+  { ja:"信じる", en:"to believe", alt:["しんじる"] },
+  { ja:"生まれる", en:"to be born", note:"I was born in ~ の形で使う", alt:["うまれる"] },
+  { ja:"雨が降る", en:"to rain", note:"雨が降ってる = It's raining", alt:["雨が降","雨降"] },
+
+  /* つなぎ・そのほか */
+  { ja:"もう一度", en:"one more time / again", natural:"one more time", alt:["もういちど","もう一回","もういっかい","もう1度","もう1回"] },
+  { ja:"一人で", en:"alone / by myself", alt:["ひとりで","1人で"] },
+  { ja:"おすすめ", en:"recommendation", natural:"What do you recommend?", alt:["オススメ","お勧め"] },
+  { ja:"全部", en:"all / everything", alt:["ぜんぶ","全て","すべて"] },
+  { ja:"くらい", en:"about", note:"10分くらい = about ten minutes", alt:["ぐらい"] },
+  { ja:"半分", en:"half", alt:["はんぶん"] },
+  { ja:"だから", en:"so / that's why" },
+  { ja:"でも", en:"but" },
+  { ja:"もしもし", en:"Hello?", note:"電話に出るときも Hello? でOK" },
+  { ja:"どうも", en:"Thank you", natural:"Thanks!" },
+  { ja:"結構です", en:"No, thank you", natural:"I'm good, thanks", alt:["けっこうです"] },
+  { ja:"いらない", en:"I do not need it", natural:"I'm good, thanks", alt:["いりません","要らない","要りません"] },
+  { ja:"いろいろ", en:"various", natural:"all kinds of", alt:["色々"] },
+  { ja:"もし", en:"if" },
+  { ja:"特に", en:"especially", alt:["とくに"] },
+  { ja:"動物", en:"animal", alt:["どうぶつ"] },
+  { ja:"趣味", en:"hobby", note:"趣味は？ は What do you do for fun? が自然", alt:["しゅみ"] },
+  { ja:"スポーツ", en:"sports" },
+  { ja:"サッカー", en:"soccer", note:"イギリスなどでは football" },
+  { ja:"野球", en:"baseball", alt:["やきゅう"] },
+  { ja:"問題", en:"problem / question", alt:["もんだい"] },
+  { ja:"意味", en:"meaning", note:"どういう意味？ = What does it mean?", alt:["いみ"] },
+  { ja:"言葉", en:"word / language", alt:["ことば"] },
+  { ja:"話", en:"story / talk", alt:["お話"] },
+  { ja:"風", en:"wind" },
+  { ja:"色", en:"color" },
+  { ja:"毎週", en:"every week", alt:["まいしゅう"] },
+  { ja:"今回", en:"this time", alt:["こんかい"] },
+  { ja:"台風", en:"typhoon", alt:["たいふう"] },
+  { ja:"地震", en:"earthquake", alt:["じしん"] },
+  { ja:"桜", en:"cherry blossoms", alt:["さくら"] },
+
+  /* ---- 会話でそのまま使う短いひと言（p:1 = 文ぜんたいで1つの答えになる） ---- */
+  { p:1, ja:"また明日", en:"See you tomorrow", natural:"See you tomorrow!", alt:["またあした"] },
+  { p:1, ja:"また会おうね", en:"Let's meet again", natural:"Let's hang out again soon!", alt:["また会いましょう","またあおうね","また会いたい"] },
+  { p:1, ja:"どこに住んでるの？", en:"Where do you live?", note:"答えるときは I live in ~", alt:["どこに住んでいますか","どこにすんでるの","お住まいはどちらですか"] },
+  { p:1, ja:"何歳ですか？", en:"How old are you?", note:"大人には失礼になることも。親しい間がらで", alt:["おいくつですか","なんさいですか","年はいくつ"] },
+  { p:1, ja:"誕生日はいつ？", en:"When is your birthday?", natural:"When's your birthday?", alt:["たんじょうびはいつ"] },
+  { p:1, ja:"どこから来たの？", en:"Where do you come from?", natural:"Where are you from?", alt:["どこからきたの","どこから来ましたか","出身はどこですか","出身はどこ"] },
+  { p:1, ja:"何してるの？", en:"What are you doing?", natural:"What are you up to?", alt:["なにしてるの","何をしているの","今何してる"] },
+  { p:1, ja:"どこに行くの？", en:"Where are you going?", natural:"Where are you headed?", alt:["どこにいくの","どこ行くの","どこへ行くの","どこに行きますか"] },
+  { p:1, ja:"何食べたい？", en:"What do you want to eat?", natural:"What are you in the mood for?", alt:["何が食べたい","なにたべたい"] },
+  { p:1, ja:"何飲みたい？", en:"What do you want to drink?", natural:"What would you like to drink?", alt:["何が飲みたい","なにのみたい"] },
+  { p:1, ja:"好きな食べ物は？", en:"What food do you like?", natural:"What's your favorite food?", alt:["好きな食べ物は何ですか","好きな食べ物は何"] },
+  { p:1, ja:"兄弟はいる？", en:"Do you have any brothers or sisters?", natural:"Do you have any siblings?", alt:["兄弟はいますか","きょうだいはいますか"] },
+  { p:1, ja:"どうしたらいい？", en:"What should I do?", alt:["どうすればいい","どうしたらいいですか","どうすればいいですか"] },
+  { p:1, ja:"なんで？", en:"Why?", natural:"Why? / How come?", alt:["なぜですか","どうしてですか","どうして？","なぜ？"] },
+  { p:1, ja:"本当？", en:"Is that true?", natural:"Really? / Seriously?", alt:["本当ですか","ほんと？","ほんとに？","マジ？","まじで？","本当に？"] },
+  { p:1, ja:"そうなんだ", en:"I see", natural:"Oh, really? / Oh, I see.", alt:["そうなの","そうなんですね","へえ","へー"] },
+  { p:1, ja:"そうだよ", en:"Yes, it is", natural:"That's right! / Yep!", alt:["そうです","その通り","そのとおり"] },
+  { p:1, ja:"違うよ", en:"No, it is not", natural:"No, that's not it.", alt:["違います","ちがいます","ちがうよ"] },
+  { p:1, ja:"知らない", en:"I do not know", natural:"I have no idea.", alt:["しらない","知りません","知らなかった"] },
+  { p:1, ja:"信じられない", en:"I cannot believe it", natural:"No way! / Unbelievable!", alt:["うそでしょ","うそ？","嘘でしょ"] },
+  { p:1, ja:"冗談だよ", en:"It is a joke", natural:"I'm just kidding!", alt:["じょうだんだよ","冗談です"] },
+  { p:1, ja:"気にしないで", en:"Please do not worry about it", natural:"Don't worry about it. / No worries!", alt:["きにしないで","気にしないでください"] },
+  { p:1, ja:"心配しないで", en:"Please do not worry", natural:"Don't worry!", alt:["しんぱいしないで"] },
+  { p:1, ja:"大丈夫だよ", en:"It is all right", natural:"It's okay. / I'm fine.", alt:["大丈夫です","だいじょうぶだよ","だいじょうぶです","平気だよ"] },
+  { p:1, ja:"何でもいいよ", en:"Anything is fine", natural:"I'm good with anything.", alt:["なんでもいいよ","何でもいい","なんでもいいです"] },
+  { p:1, ja:"いつでもいいよ", en:"Anytime is fine", natural:"Anytime works for me.", alt:["いつでもいいです"] },
+  { p:1, ja:"どこでもいいよ", en:"Anywhere is fine", natural:"Anywhere works for me.", alt:["どこでもいいです"] },
+  { p:1, ja:"いいよ", en:"All right", natural:"Sure! / Sounds good!", alt:["いいですよ","オッケー","オーケー"] },
+  { p:1, ja:"だめ", en:"No, you cannot", natural:"No, sorry.", alt:["ダメ","だめだよ","だめです","駄目"] },
+  { p:1, ja:"やめて", en:"Please stop", natural:"Stop it!", alt:["やめてください"] },
+  { p:1, ja:"静かにして", en:"Please be quiet", natural:"Could you keep it down?", alt:["しずかにして","静かにしてください"] },
+  { p:1, ja:"早くして", en:"Please hurry", natural:"Hurry up!", alt:["はやくして","急いで","いそいで"] },
+  { p:1, ja:"そろそろ行こうか", en:"Shall we go soon?", natural:"Should we get going?", alt:["そろそろ行きましょう","そろそろ行こう"] },
+  { p:1, ja:"もう行かなきゃ", en:"I must go now", natural:"I have to get going. / I gotta go.", alt:["もう行かないと","そろそろ帰ります","そろそろ帰るね","もう帰らなきゃ"] },
+  { p:1, ja:"遊ぼう", en:"Let's play", natural:"Want to hang out?", note:"大人どうしは play ではなく hang out", alt:["あそぼう","遊ぼうよ","一緒に遊ぼう"] },
+  { p:1, ja:"会いたい", en:"I want to see you", natural:"I miss you.", alt:["あいたい","会いたいな"] },
+  { p:1, ja:"大好きだよ", en:"I love you", alt:["愛してる","愛しています","あいしてる"] },
+  { p:1, ja:"付き合ってください", en:"Will you be my girlfriend / boyfriend?", natural:"Do you want to go out with me?", alt:["付き合って","つきあってください"] },
+  { p:1, ja:"楽しかった", en:"It was fun", natural:"I had a great time!", alt:["たのしかった","楽しかったです","楽しかったね"] },
+  { p:1, ja:"楽しみにしてる", en:"I am looking forward to it", natural:"I can't wait!", alt:["楽しみにしています","楽しみだね","たのしみにしてる"] },
+  { p:1, ja:"元気だよ", en:"I am fine", natural:"I'm good, thanks!", alt:["元気です","げんきだよ","げんきです"] },
+  { p:1, ja:"元気だった？", en:"Have you been well?", natural:"How have you been?", alt:["元気にしてた","元気でしたか","げんきだった"] },
+  { p:1, ja:"元気出して", en:"Please cheer up", natural:"Cheer up! / Hang in there!", alt:["げんきだして"] },
+  { p:1, ja:"よかった", en:"I am glad", natural:"That's great! / I'm glad to hear that.", alt:["良かった","良かったです","よかったです"] },
+  { p:1, ja:"準備できた", en:"I am ready", natural:"I'm all set!", alt:["準備できました","準備オッケー"] },
+  { p:1, ja:"準備はいい？", en:"Are you ready?", natural:"Ready? / All set?", alt:["準備できた？","準備できましたか","用意はいい？"] },
+  { p:1, ja:"終わった", en:"I finished it", natural:"I'm done!", alt:["おわった","終わりました"] },
+  { p:1, ja:"忘れちゃった", en:"I forgot", natural:"I totally forgot!", alt:["忘れた","忘れました","わすれた"] },
+  { p:1, ja:"間違えた", en:"I made a mistake", natural:"Oops, my mistake.", alt:["まちがえた","間違えました"] },
+  { p:1, ja:"お待たせ", en:"I am sorry to keep you waiting", natural:"Sorry I kept you waiting!", alt:["お待たせしました","おまたせ"] },
+  { p:1, ja:"寝坊した", en:"I got up late", natural:"I overslept.", alt:["寝坊しました","寝坊しちゃった","ねぼうした"] },
+  { p:1, ja:"眠れない", en:"I cannot sleep", natural:"I can't sleep.", alt:["寝れない","寝られない","ねむれない"] },
+  { p:1, ja:"疲れてる？", en:"Are you tired?", alt:["疲れてますか","疲れていますか"] },
+  { p:1, ja:"連絡してね", en:"Please contact me", natural:"Text me! / Keep in touch!", alt:["連絡ください","連絡して"] },
+  { p:1, ja:"何か食べる？", en:"Do you want to eat something?", natural:"Want something to eat?", alt:["なにか食べる","何か食べたい"] },
+  { p:1, ja:"いい天気だね", en:"It is fine today", natural:"Nice day, isn't it?", alt:["いい天気ですね","天気がいいね","良い天気ですね"] },
+  { p:1, ja:"雨が降ってる", en:"It is raining", natural:"It's raining.", alt:["雨が降っています","雨降ってる","雨だ"] },
+  { p:1, ja:"お腹が痛い", en:"My stomach hurts", natural:"I have a stomachache.", alt:["おなかがいたい","おなか痛い","お腹痛い","腹痛"] },
+  { p:1, ja:"頭が痛い", en:"My head hurts", natural:"I have a headache.", alt:["あたまがいたい","頭痛い","頭痛がする"] },
+  { p:1, ja:"喉が痛い", en:"My throat hurts", natural:"I have a sore throat.", alt:["のどがいたい","のどが痛い","喉痛い"] },
+  { p:1, ja:"歯が痛い", en:"My tooth hurts", natural:"I have a toothache.", alt:["はがいたい","歯痛い"] },
+  { p:1, ja:"熱がある", en:"I have a fever", natural:"I've got a fever.", alt:["熱があります","ねつがある","熱が出た"] },
+  { p:1, ja:"風邪をひいた", en:"I caught a cold", natural:"I have a cold.", alt:["かぜをひいた","風邪ひいた","風邪引いた","風邪を引いた","風邪気味"] },
+  { p:1, ja:"気持ち悪い", en:"I feel bad", natural:"I feel sick. / I'm going to throw up.", alt:["きもちわるい","吐きそう","気分が悪いです"] },
+  { p:1, ja:"電車に乗り遅れた", en:"I missed the train", alt:["電車乗り遅れた","乗り遅れました"] },
+  { p:1, ja:"お水をください", en:"Please give me water", natural:"Can I have some water, please?", alt:["水をください","お水ください","水ください","おみずください"] },
+  { p:1, ja:"これください", en:"Please give me this", natural:"I'll take this one, please.", alt:["これをください","これにします","これお願いします"] },
+  { p:1, ja:"見ているだけです", en:"I am only looking", natural:"I'm just looking, thanks.", alt:["見てるだけです","見てるだけ"] },
+  { p:1, ja:"この席空いてますか？", en:"Is this seat free?", natural:"Is anyone sitting here?", alt:["ここ空いてますか","席は空いてますか","ここ座ってもいいですか"] },
+  { p:1, ja:"助けて！", en:"Please help me", natural:"Help! / Somebody help!", alt:["たすけて","助けてください"] },
+  { p:1, ja:"警察を呼んで！", en:"Please call the police", natural:"Call the police!", alt:["警察呼んで","警察を呼んでください","けいさつをよんで"] },
+  { p:1, ja:"救急車を呼んで！", en:"Please call an ambulance", natural:"Call an ambulance!", alt:["救急車呼んで","救急車を呼んでください","きゅうきゅうしゃをよんで"] },
+  { p:1, ja:"タクシーを呼んでください", en:"Please call a taxi", natural:"Could you call me a taxi?", alt:["タクシー呼んで","タクシーを呼んで"] },
+  { p:1, ja:"乗り換えはどこですか？", en:"Where do I change trains?", natural:"Where do I transfer?", alt:["乗り換えはどこ","どこで乗り換えますか"] },
+  { p:1, ja:"日本語わかりますか？", en:"Do you understand Japanese?", natural:"Do you speak any Japanese?", alt:["日本語話せますか","日本語は話せますか"] },
+  { p:1, ja:"英語を勉強しています", en:"I am studying English", natural:"I'm learning English.", alt:["英語を勉強してます","英語の勉強をしています","英語勉強中です"] },
+  { p:1, ja:"英語が上手ですね", en:"You speak English well", natural:"Your English is really good!", alt:["英語上手ですね","英語うまいね"] },
+  { p:1, ja:"仕事は何？", en:"What is your job?", natural:"What do you do?", alt:["何の仕事してるの","仕事は何をしてるの"] },
+  { p:1, ja:"学校楽しい？", en:"Is school fun?", natural:"Do you like school?", alt:["学校は楽しいですか","がっこうたのしい"] },
+  { p:1, ja:"名前を教えて", en:"Please tell me your name", natural:"Can I get your name?", alt:["お名前を教えてください","名前教えて"] },
+  { p:1, ja:"ありがとう、助かりました", en:"Thank you for your help", natural:"Thanks, you really helped me out!", alt:["助かりました","助かった","助かります","たすかった"] },
+  { p:1, ja:"おごるよ", en:"I will pay for you", natural:"It's on me! / My treat!", alt:["おごります","奢るよ","私が払います"] },
+  { p:1, ja:"別々でお願いします", en:"Separately, please", natural:"Can we get separate checks?", alt:["別々に払います","割り勘で","割り勘にしよう"] },
+  { p:1, ja:"カードで払えますか？", en:"Can I pay by card?", natural:"Do you take cards?", alt:["カードは使えますか","カード使えますか","カードでいいですか"] },
+
 ];
 
-/* 検索用インデックス（長い語から優先してマッチ） */
-const WORD_INDEX = (function(){
-  const idx = [];
-  WORDS.forEach(w=>{
-    const keys = [w.ja].concat(w.alt || []);
-    keys.forEach(k=>{ if(k) idx.push({ key:k, word:w }); });
-  });
-  return idx.sort((a,b)=> b.key.length - a.key.length);
-})();
+/* =========================================================================
+   ひらがなだけで入れたときのための「読み」（例文の見出しの読みがな）
+   ========================================================================= */
+const YOMI = {
+  g_pen:"ぺんをもっていますか", g_howareyou:"げんきですか", g_whatdoyoudo:"おしごとはなにをされていますか",
+  g_thanks:"ほんとうにありがとう", g_otsukare:"おつかれさまです", g_bless:"あいてがくしゃみをした",
+  s_helpyou:"いらっしゃいませなにかおさがしですか", s_forhere:"てんないでおめしあがりですかおもちかえりですか",
+  s_howmuch:"これはいくらですか", s_discount:"すこしやすくなりますか", s_bag:"ふくろはごいりようですか",
+  t_station:"えきはどこですか", t_photo:"しゃしんをとってもらえますか", t_wherefrom:"どちらのごしゅっしんですか",
+  t_chicken:"ちきんとびーふどちらになさいますか", t_declare:"しんこくするものはありますか",
+  b_sendfile:"ふぁいるをおくってもらえますか", b_yoroshiku:"よろしくおねがいします", b_meeting:"かいぎにこられますか",
+  b_thatwork:"きんようびはごつごういかがですか", b_letmecheck:"かくにんさせてください", g_longtime:"ひさしぶり",
+  g_youtoo:"ごゆっくりどうぞ", g_haveagoodone:"よいいちにちを", r_isee:"あいてがせつめいしてくれた",
+  r_really:"あたらしいしごとがきまったんだ", r_toobad:"きょうはたいちょうがわるくて", r_samehere:"からいたべものがだいすきなんだ",
+  r_makessense:"だからおみせがしまってたんだ", r_goodforyou:"しけんにごうかくしたよ",
+  s_stillworking:"そちらまだおめしあがりちゅうですか", s_howiseverything:"おりょうりはいかがですか", s_drink:"まずおのみものはいかがですか",
+  t_bizpleasure:"おしごとですかかんこうですか", t_needahand:"てつだいましょうか", t_enjoystay:"ごゆっくりどうぞ",
+  b_touchbase:"らいしゅうじょうきょうをかくにんしあいましょう", b_keepposted:"しんちょくがあったらしらせてね",
+  p_thisis:"どちらさまですか", p_hearme:"きこえますか", p_breakingup:"ごめんおんせいがとぎれてる",
+  p_holdon:"しょうしょうおまちいただけますか", p_callback:"あとでかけなおします", h_sayagain:"もういちどいってもらえますか",
+  h_slowly:"もうすこしゆっくりはなしてもらえますか", h_notfollowing:"ここまでだいじょうぶですか", h_whatmean:"あさめしまえだよ",
+  h_restroom:"といれはどこですか", h_lost:"みちにまよってしまいました", fam_howwasschool:"きょうがっこうどうだった",
+  fam_dinner:"ゆうはんなにがいい", fam_hurry:"いそいでおくれちゃうよ", fam_pets:"ぺっとかってるの", fam_grandkids:"おまごさんはいまおいくつ",
+  fam_takecare:"おからだをだいじにしてくださいね", fam_visitagain:"またあそびにきてね", sch_homework:"しゅくだいおわった",
+  sch_subject:"すきなきょうかはなに", sch_club:"なにぶにはいってるの", sch_exam:"てすとどうだった", sch_absent:"きのうどうしてやすんだの",
+  sch_praise:"はっぴょうよかったよ", sch_lunch:"いっしょにおひるたべない", hea_feeling:"きょうのたいちょうはどうですか",
+  hea_whatswrong:"どうしたの", hea_symptoms:"どんなしょうじょうがありますか", hea_getwell:"はやくよくなってね",
+  hea_appointment:"ごよやくはございますか", hea_allergy:"あれるぎーはありますか", hea_tiredlately:"さいきんつかれてるみたいだね",
+  sea_hotday:"きょうはあついですね", sea_rain:"あめがふりそうですね", sea_newyear:"あけましておめでとうございます",
+  sea_birthday:"たんじょうびおめでとう", sea_holidayplans:"やすみのよていはある", sea_sakura:"ことしのさくらはきれいだね",
+  sea_staywarm:"さむいからきをつけてね", hob_freetime:"やすみのひはなにしてるの", hob_movie:"さいきんなにかよいえいがみた",
+  hob_sports:"なにかすぽーつみたりする", hob_music:"どんなおんがくきくの", hob_travel:"さいきんどこかりょこうした",
+  hob_newhobby:"あたらしいしゅみをはじめたんだ", hob_game:"げーむしない", kin_outfit:"きょうのふくすてきだね",
+  kin_congrats:"あたらしいしごとおめでとう", kin_sympathy:"このたびはごしゅうしょうさまです", kin_apology:"おくれてほんとうにごめんね",
+  kin_gift:"これどうぞ", kin_comfort:"てすとにおちちゃった", kin_niceweekend:"よいしゅうまつを", g_hello:"こんにちは",
+  g_goodmorning:"おはようございます", g_goodevening:"こんばんは", g_nicetomeetyou:"はじめまして", g_whatsyourname:"おなまえはなんですか",
+  op_whatdoyouthink:"どうおもう", op_agree:"ここさいこうだね", op_disagree:"いぬよりねこのほうがいいとおもうな",
+  op_soundsgood:"しちじにしゅうごうにしよう", op_notsure:"どっちにするべきかな", op_depends:"からいたべものはすき",
+  op_prefer:"こーひーとこうちゃどっちがいい", op_letmethink:"いっしょにやらない", req_help:"てつだってもらえますか",
+  req_doyoumind:"まどをあけてもいいですか", req_borrow:"じゅうでんきをかりてもいいですか", req_favor:"ちょっとおねがいがあるんだけど",
+  req_wait:"ちょっとまって", req_photo_ok:"ここでしゃしんをとってもいいですか", req_ask:"ちょっときいてもいいですか",
+  req_decline:"こんしゅうのどようしゅっきんできる", pl_free:"こんやひま", pl_invite:"しゅうまつえいがにいかない",
+  pl_accept:"たんじょうびぱーてぃーこない", pl_decline:"いっしょにゆうしょくどう", pl_reschedule:"よていをずらしてもらえますか",
+  pl_when:"いつがつごういいですか", pl_late:"ごめんじゅっぷんくらいおくれそう", pl_raincheck:"こんかいはやめておくまたこんどさそって",
+  tm_time:"いまなんじですか", tm_date:"きょうってなんにちなんようび", tm_howlong:"そこまでどのくらいかかりますか",
+  tm_open:"なんじまであいていますか", tm_confirm:"さんじでだいじょうぶですか", tm_almost:"もうすぐつきます", dn_comein:"どうぞはいって",
+  dn_makeyourself:"くつろいでね", dn_helpyourself:"ごじゆうにとってね", dn_itadakimasu:"いただきます", dn_gochisosama:"ごちそうさまでした",
+  dn_pass:"おしおをとってもらえますか", dn_seconds:"おかわりはいかが", dn_full:"もうおなかいっぱいです",
+  em_lost_wallet:"さいふをなくしてしまいました", em_leftontrain:"でんしゃにすまほをわすれました", em_stolen:"ばっぐをぬすまれました",
+  em_ambulance:"きぶんがすごくわるいですたすけてください", em_areyouok:"だいじょうぶですか", em_dontunderstand:"えいごがあまりはなせません",
+  em_password:"こまっていますたすけてもらえますか", tc_wifi:"わいふぁいはありますか", tc_number:"れんらくさきをこうかんしませんか",
+  tc_sns:"いんすたやってますか", tc_sendpic:"さっきのしゃしんおくって", tc_battery:"すまほのじゅうでんがきれそう",
+  tc_text:"あとでめっせーじおくるね", tc_maps:"ちょっとちずでしらべるね", s_tryon:"これしちゃくできますか", s_recommend:"おすすめはなんですか",
+  s_getcheck:"おかいけいおねがいします", s_return:"これをへんぴんしたいのですが", t_thisbus:"このばすはくうこうにいきますか",
+  t_directions_give:"すみませんびじゅつかんへはどういけば", t_checkin_hotel:"ちぇっくいんをおねがいします", t_taxi:"このじゅうしょまでおねがいします",
+  hs_welcome:"ようこそわがやへ", hs_showaround:"いえのなかをあんないするね", hs_sleepwell:"よくねむれた", hs_shower:"しゃわーをあびてもいいですか",
+  hs_bath:"おふろにはいってもいいですか", hs_laundry:"せんたくしたいのですが", hs_washer:"せんたくきのつかいかたをおしえてもらえますか",
+  hs_curfew:"なんじまでにかえればいいですか", hs_breakfast:"あさごはんはなんじですか", hs_helpdishes:"おさらあらいてつだいましょうか",
+  hs_gift:"にほんからのおみやげですどうぞ", hs_callhome:"かぞくにでんわしてもいいですか", hs_homesick:"ちょっとほーむしっくかも",
+  hs_goodnight:"おやすみなさい", hs_wakeme:"しちじにおこしてもらえますか", hs_offtoschool:"がっこうにいってきます", hs_imback:"ただいまかえりました",
+  hs_canteat:"たべられないものはある", hs_dinnerready:"ごはんできたよ", hs_kitchen:"きっちんをつかってもいいですか",
+  hs_goout:"ともだちとでかけてきますろくじまでにもどります", hs_key:"かぎはもっていったほうがいいですか",
+  hs_useword:"これはえいごでなんといいますか", hs_thanks_final:"おせわになりましたほんとうにありがとうございました",
+};
 
-/* 入力文を、辞書にある語句に分解する（長い語優先・重複なし・出現順） */
-function breakIntoWords(query){
-  const raw = String(query||"");
-  if(!raw) return [];
-  const mask = new Array(raw.length).fill(false);
-  const found = [];
-  for(const { key, word } of WORD_INDEX){
-    if(!key) continue;
-    let start = 0;
-    while(start <= raw.length - key.length){
-      const pos = raw.indexOf(key, start);
-      if(pos < 0) break;
-      let overlap = false;
-      for(let i=pos; i<pos+key.length; i++){ if(mask[i]){ overlap=true; break; } }
-      if(!overlap){
-        for(let i=pos; i<pos+key.length; i++) mask[i]=true;
-        found.push({ word, pos });
-      }
-      start = pos + key.length;
+/* =========================================================================
+   入力のゆれを吸収する共通処理
+   ========================================================================= */
+/* 全角英数→半角、半角カナ→全角、曲がった ’ → '、改行→空白、大文字→小文字 */
+function fold(s){
+  return String(s||"").normalize("NFKC")
+    .replace(/[\u2018\u2019\u02BC\u00B4\u0060]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u301C/g,"~")
+    .replace(/\s+/g," ").trim().toLowerCase();
+}
+function toHira(s){ return s.replace(/[\u30A1-\u30F6]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+function normalize(s){
+  return fold(s).replace(/[.,!?;:"'()\[\]、。「」『』]/g," ").replace(/\s+/g," ").trim();
+}
+function stripJa(s){ return fold(s).replace(/\(.*?\)/g,"").replace(/[\s、。，．！？!?.,「」『』…～~]/g,""); }
+const HAS_JA = /[\u3041-\u3096\u30A1-\u30FA\u4E00-\u9FFF々]/;
+const HAS_KANJI = /[\u4E00-\u9FFF々]/;
+const HAS_CONTENT_JA = /[\u30A1-\u30FA\u4E00-\u9FFF々]/;   // 漢字・カタカナ＝意味を持つ文字
+
+/* 英文を比べるための形：短縮形をほどき、呼びかけや please を外す */
+const EN_SHORT = [
+  [/\bcan'?t\b/g,"cannot"],[/\bcan not\b/g,"cannot"],[/\bwon'?t\b/g,"will not"],[/n't\b/g," not"],[/\bdont\b/g,"do not"],[/\bdidnt\b/g,"did not"],
+  [/\bim\b/g,"i am"],[/\bive\b/g,"i have"],[/\bwhats\b/g,"what is"],[/\bwheres\b/g,"where is"],[/\bhows\b/g,"how is"],[/\bthats\b/g,"that is"],
+  [/\blet's\b/g,"let us"],[/\blets\b/g,"let us"],[/'m\b/g," am"],[/'re\b/g," are"],[/'ve\b/g," have"],[/'ll\b/g," will"],[/'d\b/g," would"],[/'s\b/g," is"],
+];
+function enCore(s){
+  let t = fold(s).replace(/\(.*?\)/g," ");
+  EN_SHORT.forEach(([re,to])=>{ t = t.replace(re,to); });
+  t = t.replace(/[^a-z0-9]+/g," ").trim();
+  let x = t.replace(/^(?:(?:excuse me|sorry|hi|hello|hey|oh|um|well|ok|okay)\s+)+/,"").replace(/\s+(?:please|thanks|thank you)$/,"");
+  return x.split(" ").length >= 2 ? x : t;
+}
+const enVariants = s => String(s||"").split(/\s+\/\s+/).filter(v=>/[a-z]/i.test(v));
+
+/* 話し言葉のゆれをそろえた「骨組み」にする：
+   「トイレどこ？」＝「トイレはどこですか？」、「写真撮って」＝「写真を撮ってもらえますか？」 */
+const ASK_WORD = /何|なに|なん|誰|だれ|どこ|いつ(?!も)|いくら|いくつ|どう(?!ぞ|も)|どれ|どっち|どちら|どんな|どの|なぜ/;
+const TAIL_WORDS = /(?:なの|なん|の|ん)?(?:でしょうか|ですかね|ですか|ですよね|ですよ|ですね|でした|です|だよね|だよ|だね|だった|だ)?(?:かな|かい|よね|か|ね|よ|の|な|わ)?$/;
+function skeleton(text){
+  const f = fold(text).replace(/\(.*?\)/g,"");
+  let t = stripJa(text);
+  const ask = /[?]\s*$/.test(f) || /(?:か|かな|かい)$/.test(t) || ASK_WORD.test(t);
+  const say = !ask && /(?:です|ます|だよ|だね|ね|よ|た|だ)$/.test(t);
+  const past = /(?:でした|だった)(?:か|ね|よ)?$/.test(t) && !/お?疲れ/.test(t) ? "だった" : "";
+  t = t.replace(/^(?:すみません|すいません|あのう?|えっと|ねえ|ごめん)(?=.{3})/,"")
+    .replace(/(?:(?:て|で)も?)(?:よろしい|いい|良い)(?:でしょうか|ですかね|ですか|です|の|かな|か)?$/,"てOK")
+    .replace(/(て|で)(?:いただけ|もらえ|くれ|くださ|下さ)(?:ませんか|ますか|ますでしょうか|ないですか|ないかな|ない|る|い)$/,"$1")
+    .replace(/(て|で)(?:ほしい|欲しい)(?:のですが|んですが|んですけど|です|な)?$/,"$1")
+    .replace(/(?:て|で)(?:しまいました|しまった)$/,"た").replace(/(?:ちゃ|じゃ)(?:いました|った)$/,"た")
+    .replace(/たい(?:のですが|んですが|んですけど|ですけど|ですが|んです|です|な|の|んだけど)$/,"たい");
+  if(t.length>=3) t = t.replace(TAIL_WORDS,"") || t;
+  t = t.replace(/(?:ございます|あります)$/,"ある").replace(/([てで])(?:います|ます|いる|る)$/,"$1る").replace(/ました$/,"た")
+    .replace(/なに|なん(?!で|と)/g,"何")
+    .replace(/[はがをもへに]/g,"").replace(/[おご](?=[\u4E00-\u9FFF\u30A1-\u30FA])/g,"");
+  return { t:t+past, ask, say };
+}
+function sameSkeleton(a, b){
+  if(a.t.length<3 || (a.ask && b.say) || (a.say && b.ask)) return false;
+  return a.t===b.t || (Math.min(a.t.length,b.t.length)>=6 && similarity(a.t,b.t)>=0.86);
+}
+
+/* =========================================================================
+   語句の切り出し：入力文を、辞書にある語句に分ける
+   - 動詞・形容詞は活用形でも拾う（忘れました→忘れる、楽しかった→楽しい）
+   - 別の単語の一部には当てない（「日本」の中の「本」、「住んでる」の中の「でる」など）
+   - カタカナ語をひらがなで入れても拾う（といれ→トイレ）
+   ========================================================================= */
+const GODAN_RU = new Set("帰る 走る 座る 入る 送る 作る 乗る 終わる 知る 撮る 取る 切る 困る 泊まる 曲がる 売る 怒る 踊る かかる 写真を撮る".split(" "));
+const VERB_TAIL = { "う":"わいうえおっ", "く":"かきくけこいっ", "ぐ":"がぎぐげごい", "す":"さしすせそ", "つ":"たちつてとっ", "ぬ":"なにぬねのん", "ぶ":"ばびぶべぼん", "む":"まみむめもん" };
+const EXTRA_VERBS = new Set(["できる","違う","助ける"]);
+const NOT_ADJ = new Set(["嫌い","きれい","もらい"]);
+function wordForms(w){
+  const verb = /(?:^|\/ )to /.test(w.en) || EXTRA_VERBS.has(w.ja);
+  const end = w.ja.slice(-1), adj = !verb && end==="い" && !NOT_ADJ.has(w.ja) && /^[^ぁ-ん]*[ぁ-ん]*い$/.test(w.ja) && w.ja.length>=2;
+  const tail = verb ? (end==="る" ? (w.ja==="来る" ? "るたてまなられい" : GODAN_RU.has(w.ja) ? "らりるれろっ" : "るたてまなちよられさずそに") : VERB_TAIL[end]) : (adj ? "いくかけさそす" : "");
+  return [w.ja].concat(w.alt || []).filter(Boolean).flatMap(k=>{
+    const key = fold(k), forms = [{ key, word:w }];
+    if(tail && key.length>=2 && key.slice(-1)===end && !/する$/.test(key)){
+      const stem = key.slice(0,-1);
+      // ひらがな1文字だけの語幹（み・い など）は当たりすぎるので使わない
+      if(HAS_CONTENT_JA.test(stem) || stem.length>=2) forms.push({ key:stem, tail, word:w });
     }
+    return forms;
+  });
+}
+const WORD_INDEX = (function(){
+  const byHead = new Map();
+  WORDS.forEach(w=> wordForms(w).forEach(f=>{
+    f.hira = toHira(f.key); f.kana = !HAS_KANJI.test(f.key);
+    const h = f.hira[0]; if(!byHead.has(h)) byHead.set(h, []); byHead.get(h).push(f);
+  }));
+  byHead.forEach(list=> list.sort((a,b)=> b.hira.length - a.hira.length || (a.tail?0:1) - (b.tail?0:1)));
+  return byHead;
+})();
+const PARTICLE = new Set([..."はがをにでともへのやかねよ"]);
+const AFTER_WORD = new Set([..."はがをにでともへのやかねよだなっらみしくまどあほ"]);     // 名詞のすぐ後ろに来てよいひらがな
+const HEAD_ONLY = new Set(["でも","だから","もし","はい"]);                       // 文の頭にあるときだけ意味を持つ語
+const FREE_AFTER = new Set("もう まだ いつ なぜ これ それ あれ どれ ここ そこ どこ いい なに 何".split(" "));  // 後ろに何が来てもよい語
+const isHira = c => c>="\u3041" && c<="\u3096";
+const isKata = c => (c>="\u30A1" && c<="\u30FA") || c==="ー";
+const isKan = c => !!c && HAS_KANJI.test(c);
+
+function wordAt(raw, hira, pos, prev, look){
+  const list = WORD_INDEX.get(hira[pos]);
+  if(!list) return null;
+  const before = raw[pos-1];
+  for(const f of list){
+    const len = f.hira.length;
+    if(!hira.startsWith(f.hira, pos)) continue;
+    const same = raw.startsWith(f.key, pos), next = raw[pos+len] || "";
+    const kana = f.kana && (!same || !/[ァ-ヺ]/.test(f.key));             // ひらがなとして入力されている
+    if(!same && !kana) continue;
+    if(!f.tail && HEAD_ONLY.has(f.key)){ if(prev!=="start" || (f.key==="はい" && isHira(next))) continue; return { f, len }; }
+    if(f.tail && !f.tail.includes(hira[pos+len] || "\0")) continue;
+    if(kana && len<=3){
+      // 短いひらがなは、単語の切れ目にあるときだけ
+      const honor = (before==="お" || before==="ご") && !f.tail;
+      const afterKanji = isKan(before) && (!/い$/.test(f.key) || f.word.ja==="くらい") && !f.tail && !FREE_AFTER.has(f.key);
+      if(!(prev==="start" || prev==="word" || prev==="particle" || honor || afterKanji)) continue;
+    } else if(!kana && len===1 && isKan(raw[pos])){
+      // 漢字1文字の語は、熟語の一部なら拾わない
+      if(isKan(before) && prev!=="word") continue;
+      if(isKan(next) && !(look && wordAt(raw, hira, pos+1, "word", false))) continue;
+    }
+    const okNext = AFTER_WORD.has(next) || (!kana && next==="い" && f.key!=="空");   // 「犬いる？」はよいが「空いてる」は別の語
+    if(!f.tail && len<=3 && isHira(next) && !okNext && !FREE_AFTER.has(f.key)
+       && (kana ? len<=2 || /[いうくすつぬぶむる]$/.test(f.key) : (len===1 || isHira(f.key.slice(-1))))) continue;
+    return { f, len };
   }
-  found.sort((a,b)=> a.pos - b.pos);
-  const seen = new Set(); const out = [];
-  for(const f of found){ if(!seen.has(f.word.ja)){ seen.add(f.word.ja); out.push(f.word); } }
+  return null;
+}
+function breakIntoWords(query){
+  const raw = fold(query);
+  if(!raw) return [];
+  if(!HAS_JA.test(raw)) return breakEnglish(raw);
+  const whole = wholePhrase(query);
+  if(whole) return [whole];
+  const hira = toHira(raw), out = [], seen = new Set();
+  let prev = "start";
+  for(let i=0;i<raw.length;){
+    const c = raw[i], hit = wordAt(raw, hira, i, prev, true);
+    if(hit){
+      if(!seen.has(hit.f.word.ja)){ seen.add(hit.f.word.ja); out.push(hit.f.word); }
+      i += hit.len; prev = "word";
+      if(hit.f.tail){   // 活用の語尾（ました・たい・かった…）を読みとばす
+        const plain = hira[i]===toHira(hit.f.word.ja).slice(-1);      // 「熱い」「食べる」のような言い切りの形なら、語尾は1文字だけ
+        i++;
+        while(!plain && i<raw.length && isHira(raw[i]) && !(PARTICLE.has(raw[i]) && raw[i]!=="で" && raw[i]!=="ね")
+              && !((raw[i]==="お" || raw[i]==="ご") && isKan(raw[i+1]))) i++;
+        prev = plain || (i<raw.length && (PARTICLE.has(raw[i]) || isKan(raw[i+1]))) ? "word" : "other";
+      }
+      continue;
+    }
+    if(isHira(c)) prev = PARTICLE.has(c) && prev!=="other" ? "particle" : (PARTICLE.has(c) && /[をはが]/.test(c) ? "particle" : "other");
+    else if(isKan(c) || isKata(c)) prev = "kanji";
+    else prev = "start";
+    i++;
+  }
   return out;
 }
 
-/* ===== 状態・保存 ===== */
-const LS = {
-  fav:"tsutawaru.fav.v1",
-  hist:"tsutawaru.hist.v1",
-  set:"tsutawaru.set.v1",
-};
-const store = {
-  get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
-};
-let favorites = store.get(LS.fav, []);         // [id...]
-let history   = store.get(LS.hist, []);        // [{q, id, t}]
-let settings  = store.get(LS.set, { voiceLang:"ja-JP" });
+/* 入力ぜんたいが、辞書の「ひと言」と同じ意味ならそれだけを返す（どこに住んでるの＝どこに住んでいますか） */
+const WORD_BONES = WORDS.filter(w=>w.p).flatMap(w=>[w.ja].concat(w.alt||[]).map(k=>({ w, b:skeleton(k), raw:stripJa(k) })));
+function wholePhrase(query){
+  const b = skeleton(query), raw = stripJa(query);
+  // 「準備できた」と「準備できた？」は別の文なので、質問かどうかもそろっているものだけ
+  const hit = WORD_BONES.find(x=>x.raw===raw && x.b.ask===b.ask) || (b.t.length>=3 && WORD_BONES.find(x=>x.b.t===b.t && x.b.ask===b.ask));
+  return hit ? hit.w : null;
+}
 
-const byId = id => PHRASES.find(p=>p.id===id);
-const $ = s => document.querySelector(s);
-const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; };
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),1600); }
-function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function uniqueWords(found){
+  found.sort((a,b)=> a.pos - b.pos);
+  const seen = new Set(), out = [];
+  found.forEach(f=>{ if(!seen.has(f.word.ja)){ seen.add(f.word.ja); out.push(f.word); } });
+  return out;
+}
+/* 英語で入れたとき：辞書を逆引きして意味を返す（station → 駅） */
+const EN_SKIP = new Set("i me you he him she her it we us they them that this to a an the in on at of for so no up be am is are was do does did can have has get and or not my your please with from there here let".split(" "));
+const EN_INDEX = (function(){
+  const map = new Map();
+  WORDS.forEach(w=>{
+    const texts = enVariantsLoose(w.en).concat(enVariantsLoose(w.natural).filter(t=>t.split(" ").length<=2));
+    texts.forEach(t=>{ if(!map.has(t)) map.set(t, []); if(!map.get(t).includes(w)) map.get(t).push(w); });
+  });
+  return map;
+})();
+function enVariantsLoose(s){
+  return String(s||"").split("/").map(v=>enCore(v.replace(/[（(].*?[)）]/g,"")).replace(/^(?:to|i am|i do|i|a|an|the)\s+/,"")).filter(v=>v && !EN_SKIP.has(v));
+}
+function enStems(w){
+  const c = [w];
+  if(/ies$/.test(w)) c.push(w.slice(0,-3)+"y");
+  if(/es$/.test(w)) c.push(w.slice(0,-2));
+  if(/s$/.test(w)) c.push(w.slice(0,-1));
+  if(/ing$/.test(w)){ const b=w.slice(0,-3); c.push(b, b+"e", b.replace(/(.)\1$/,"$1")); }
+  if(/ed$/.test(w)){ const b=w.slice(0,-2); c.push(b, b+"e", b.replace(/(.)\1$/,"$1")); }
+  return c;
+}
+function breakEnglish(raw){
+  const all = enVariantsLoose(raw)[0];
+  if(all && all.includes(" ") && EN_INDEX.has(all)) return EN_INDEX.get(all).slice(0,3);
+  const ws = enCore(raw).split(" ").filter(Boolean);
+  const found = [];
+  for(let i=0;i<ws.length;){
+    let hit = 0;
+    for(let n=Math.min(4, ws.length-i); n>=1 && !hit; n--){
+      const t = ws.slice(i,i+n).join(" ");
+      if(n===1 && EN_SKIP.has(t)) break;
+      const key = n===1 ? enStems(t).find(x=>EN_INDEX.has(x)) : (EN_INDEX.has(t) ? t : null);
+      if(key){ EN_INDEX.get(key).slice(0,3).forEach((word,k)=>found.push({ word, pos:i+k/10 })); hit = n; }
+    }
+    i += hit || 1;
+  }
+  return uniqueWords(found);
+}
 
 /* =========================================================================
-   マッチングエンジン（用意した例文集から一番近いものを探す）
+   文の型：例文にぴったりが無くても「〜したい」「〜をください」の言い方を示す
+   （下に出る語句と組み合わせれば、自分で文が作れるように）
    ========================================================================= */
-function normalize(s){
-  return String(s||"").toLowerCase()
-    .replace(/[.,!?;:"'()\[\]、。！？「」『』]/g," ")
-    .replace(/\s+/g," ").trim();
+const NOT_WANT = /(?:冷|重|眠|平)たい|つめたい|ねむたい|おもたい|(?:^|[がはも])いたい|たいへん|たいせつ|たいてい/g;   // 「〜したい」ではない「たい」
+const PATTERNS = [
+  { re:/(?:なければ|なきゃ|なくちゃ|ないと(?:いけ|だめ|ダメ|$|。))/, ja:"〜しなければならない", en:"I must ~.", natural:"I have to ~." },
+  { re:/(?:て|で)も?(?:いい|良い|よろしい)/, mask:/(?:何|なん|なに|いつ|どこ|誰|だれ|どれ|どっち|どちら|いくら|どう)でも(?:いい|良い)/g, ja:"〜してもいい？", en:"May I ~?", natural:"Can I ~? / Is it okay if I ~?" },
+  { re:/ないで(?:ください|下さい|くれ|ね|よ|$|[!！。])/, ja:"〜しないで", en:"Please do not ~.", natural:"Please don't ~." },
+  { re:/(?:て|で)(?:ください|下さい|くださ|くれ|もらえ|もらい|いただけ|ほしい|欲しい|ちょうだい)/, ja:"〜してください", en:"Please ~.", natural:"Could you ~? / Can you ~?" },
+  { re:/(?:ください|下さい|ちょうだい)/, ja:"〜をください", en:"Please give me ~.", natural:"Can I get ~, please?" },
+  { re:/(?:[きしちにびりいぎえけせてねべめれげじ見寝着出来]|[飲読休頼住込組試進のよす]み)たい(?:(?:です|の|ん)*(?:か|かな)?[?？]|ですか)/, mask:NOT_WANT, ja:"〜したい？（相手に聞く）", en:"Do you want to ~?", natural:"Would you like to ~?" },
+  { re:/(?:[きしちにびりいぎえけせてねべめれげじ見寝着出来]|[飲読休頼住込組試進のよす]み)たい/, mask:NOT_WANT, ja:"〜したい", en:"I want to ~.", natural:"I'd like to ~." },
+  { re:/(?:欲しい|ほしい)/, ja:"〜がほしい", en:"I want ~.", natural:"I'd like ~. / Can I get ~?" },
+  { re:/(?:ましょう(?!か)|ませんか|(?:しよう|行こう|いこう|食べよう|飲もう|見よう|帰ろう)(?!と)|(?:行か|いか|食べ|飲ま|遊ば|やら|見|来|し)ない[?？])/, ja:"〜しよう・しない？", en:"Let's ~.", natural:"Do you want to ~? / Why don't we ~?" },
+  { re:/でき(?:ますか|る[?？の]|る$)/, ja:"〜できますか", en:"Can I ~?", natural:"Can I ~? / Is it possible to ~?" },
+  { re:/どこ(?:です|にあ|にいま|$|[?？。か])/, ja:"〜はどこ？", en:"Where is ~?", natural:"Do you know where ~ is?" },
+  { re:/こと(?:が|は|も)?(?:ある|あります)/, ja:"〜したことがある", en:"I have ~ before.", natural:"I've ~ before." },
+  { re:/ありますか|ある[?？]/, ja:"〜はありますか", en:"Do you have ~?", natural:"Do you have ~? / Is there ~?" },
+  { re:/(?:が|は)(?:ない|ありません)(?:$|[。!！よで])/, ja:"〜がない", en:"There is no ~.", natural:"I don't have ~." },
+  { re:/(?:つもり|予定)(?:です|だ|$)/, ja:"〜するつもり", en:"I am going to ~.", natural:"I'm planning to ~." },
+  { re:/と(?:思う|思い|おもう)/, ja:"〜だと思う", en:"I think ~." },
+  { re:/(?:なくし(?:た|ま|ちゃ)|無くし|失くし)/, ja:"〜をなくした", en:"I lost my ~.", natural:"I can't find my ~." },
+  { re:/(?:が|は)?痛(?:い|く|み)/, ja:"〜が痛い", en:"My ~ hurts." },
+  { re:/に(?:住んで|すんで)/, mask:/どこに(?:住んで|すんで)/g, ja:"〜に住んでいる", en:"I live in ~." },
+  { re:/(?:大好き|好き)(?!な|じゃ|では|で)/, ja:"〜が好き", en:"I like ~.", natural:"I love ~. / I'm into ~." },
+  { re:/(?:なかった|ませんでした)(?:$|[。!！よねで])/, mask:/(?:じゃ|では|つまら|少)なかった|(?:く|ら)なかった/g, ja:"〜しなかった", en:"I did not ~.", natural:"I didn't ~." },
+];
+function findPatterns(query){
+  const t = fold(query);
+  if(!HAS_JA.test(t) || wholePhrase(query)) return [];
+  const out = [];
+  for(const p of PATTERNS){
+    if(!p.re.test(p.mask ? t.replace(p.mask," ") : t)) continue;
+    // 同じ部分を二重に説明しない
+    if(p.ja==="〜をください" && out.some(x=>/て[くも]/.test(x.ja) || x.ja==="〜しないで")) continue;
+    if((p.ja==="〜したい" && out.some(x=>x.ja.startsWith("〜したい"))) || (p.ja==="〜がほしい" && out.some(x=>x.ja==="〜してください"))) continue;
+    if(p.ja==="〜してください" && out.some(x=>x.ja==="〜しないで")) continue;
+    if(p.ja==="〜はありますか" && out.some(x=>x.ja==="〜したことがある")) continue;
+    out.push(p); if(out.length===2) break;
+  }
+  return out;
 }
-function scoreEntry(query, e){
-  const qRaw = query.trim();
-  const q = normalize(query);
-  if(!q) return 0;
+
+/* =========================================================================
+   マッチングエンジン（用意した例文集から探す）
+   ========================================================================= */
+const PHRASE_INDEX = PHRASES.map(e=>{
   const enHay = normalize([e.prompt.en, e.school.en, e.natural.en, e.keywords.join(" ")].join(" "));
-  const jaHay = [e.prompt.ja, e.situation, e.keywords.join(" ")].join(" ");
+  return {
+    e, enHay, enWords:new Set(enHay.split(" ")),
+    jaHay: fold([e.prompt.ja, e.situation, e.keywords.join(" ")].join(" ")),
+    jaKey: fold([e.prompt.ja].concat(e.keywords).join(" ")),
+    promptEn: normalize(e.prompt.en),
+    promptJa: stripJa(e.prompt.ja),
+    yomi: YOMI[e.id] || "",
+    // 見出しと、言いかえにあたる長めのキーワード（例「シャワー使っていい」）の骨組み
+    bones: [e.prompt.ja].concat(e.keywords.filter(k=>stripJa(k).length>=4 && (k.match(/[\u30A1-\u30FA\u4E00-\u9FFF]/g)||[]).length>=2)).map(skeleton),
+    keys: e.keywords.map(k=>{
+      const n = normalize(k), ja = HAS_JA.test(k);
+      // 英語のキーワードは単語の区切りで照合する（train の中の rain などに当てない）
+      return { n, raw:fold(k), ja, re: ja || !n ? null : new RegExp("(?:^|[^a-z0-9])"+n.replace(/[^a-z0-9 ]/g,".")+"(?:s|es|ed|ing|y)?(?![a-z0-9])") };
+    }),
+    // 英文はどの言い方で入れても見つかるように（相手のひと言・学校式・伝わる式）
+    enForms: [].concat(enVariants(e.prompt.en), enVariants(e.school.en), enVariants(e.natural.en)).map(enCore),
+  };
+});
+const INDEX_OF = new Map(PHRASE_INDEX.map(ix=>[ix.e.id, ix]));
+/* 返し方の日本語（学校式・伝わる式の訳）をそのまま入れたときも、その例文に届くようにする */
+const REPLY_OF = new Map();
+PHRASES.forEach(e=>[e.school.ja, e.natural.ja].forEach(t=>String(t||"").replace(/（.*?）|\(.*?\)/g,"").split("／").forEach(v=>{
+  const b = skeleton(v).t; if(b.length>=5 && !REPLY_OF.has(b)) REPLY_OF.set(b, e);
+})));
+
+function scoreEntry(q, ix){
   let score = 0;
-
-  // 完全 or 部分の丸ごと一致（英語）
-  if(enHay.includes(q)) score += 10;
-  const promptEnN = normalize(e.prompt.en);
-  if(promptEnN && (promptEnN === q)) score += 40;
-
-  // 丸ごと一致（日本語生テキスト）
-  if(qRaw && jaHay.includes(qRaw)) score += 10;
-  if(normalize(e.prompt.ja) && qRaw && (e.prompt.ja.replace(/[（(].*?[)）]/g,"").includes(qRaw) || qRaw.includes(e.prompt.ja.replace(/[（(].*?[)）]/g,"")))) score += 20;
-
+  // 丸ごと一致（英語）
+  if(ix.enHay.includes(q.n)) score += 10;
+  if(ix.promptEn && ix.promptEn === q.n) score += 40;
+  // 丸ごと一致（日本語）
+  if(ix.jaHay.includes(q.raw)) score += 10;
+  if(q.ja && ix.promptJa && (ix.promptJa.includes(q.ja) || q.ja.includes(ix.promptJa))) score += 20;
   // キーワード一致（日英まぜ）
-  for(const k of e.keywords){
-    const kn = normalize(k);
-    if(kn && q.includes(kn)) score += Math.max(3, Math.ceil(kn.length/3));
-    if(k && qRaw.includes(k)) score += Math.max(3, Math.ceil(k.length/2)); // 日本語キーワードの素直な部分一致
+  for(const k of ix.keys){
+    if(k.re ? k.re.test(q.n) : (k.n && q.n.includes(k.n))) score += Math.max(3, Math.ceil(k.n.length/3)) + (k.re ? Math.max(3, Math.ceil(k.n.length/2)) : 0);
+    if(k.ja && q.raw.includes(k.raw)) score += Math.max(3, Math.ceil(k.raw.length/2));
   }
-
-  // 英単語の重なり
-  const qWords = q.split(" ").filter(w=>w.length>=2);
-  const enWords = new Set(enHay.split(" "));
-  for(const w of qWords){ if(enWords.has(w)) score += 2; }
-
-  // 日本語 n-gram の重なり（2〜3文字）
-  const jaQuery = qRaw.replace(/[a-zA-Z0-9\s]/g,"");
-  for(let n=3;n>=2;n--){
-    for(let i=0;i+n<=jaQuery.length;i++){
-      const g = jaQuery.slice(i,i+n);
-      if(g && jaHay.includes(g)) score += n;
-    }
-  }
+  // 英単語の重なり（the / is / do のような語は数えない）
+  for(const w of q.enWords){ if(ix.enWords.has(w)) score += EN_STOP.has(w) ? 0.2 : 4; }
+  // 日本語 2〜3文字の重なり
+  for(const g of q.grams){ if(ix.jaHay.includes(g)) score += g.length; }
   return score;
 }
-function search(query){
-  // どんな入力でも「一番近い例文」を必ず返す（0点でも空にはしない）。
-  // ぴったりかどうかは呼び出し側が MATCH_STRONG で判定して表示を変える。
-  const ranked = PHRASES
-    .map(e=>({ e, s:scoreEntry(query,e) }))
-    .sort((a,b)=>b.s-a.s);
-  return ranked;
-}
-const MATCH_STRONG = 8; // これ以上なら「ぴったり」扱い
+const EN_STOP = new Set("a an the i you he she it we they me him her us them my your his its our their this that these those is am are was were be been do does did have has had will would can could shall should may might must to of in on at for with from by and or but so if not no yes please what where when who how which there here up out about just very really too also get got go going want let re ll ve m s d t".split(" "));
 
-/* =========================================================================
-   カード描画
-   ========================================================================= */
-function speak(text, rate){
-  if(!("speechSynthesis" in window)){ toast("この端末は音声読み上げに未対応です"); return; }
-  try{
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = rate || 1;
-    const v = window.speechSynthesis.getVoices().find(v=>/en(-|_)?US/i.test(v.lang)) ||
-              window.speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
-    if(v) u.voice = v;
-    window.speechSynthesis.speak(u);
-  }catch(e){ toast("読み上げに失敗しました"); }
-}
-function answerBlock(kind, label, data, entryId){
-  const cls = kind==="school" ? "school" : "natural";
-  const icon = kind==="school" ? "🏫" : "💡";
-  const wrap = el("div","answer "+cls);
-  wrap.innerHTML =
-    `<div class="lbl">${icon} ${label}</div>
-     <div class="en">${esc(data.en)}</div>
-     <div class="ja">${esc(data.ja)}</div>
-     <div class="tools">
-       <button class="mini" data-act="speak" data-rate="1">🔊 聞く</button>
-       <button class="mini" data-act="speak" data-rate="0.65">🐢 ゆっくり</button>
-       <button class="mini" data-act="rec">🎙️ 発音練習</button>
-     </div>
-     <div class="rec-host"></div>`;
-  wrap.querySelectorAll('[data-act="speak"]').forEach(b=>{
-    b.onclick = ()=> speak(data.en, parseFloat(b.dataset.rate));
-  });
-  wrap.querySelector('[data-act="rec"]').onclick = (ev)=> togglePronunciation(ev.target.closest(".answer").querySelector(".rec-host"), data.en);
-  return wrap;
-}
-function renderCard(e, opts={}){
-  const card = el("div","card");
-  const cat = CATEGORIES[e.category];
-  const isFav = favorites.includes(e.id);
-  card.innerHTML = `<span class="cat">${cat.icon} ${cat.label}</span>
-    <div class="prompt-en">${esc(e.prompt.en)}</div>
-    <div class="prompt-ja">${esc(e.prompt.ja)}</div>
-    <div class="situation">🧭 ${esc(e.situation)}</div>`;
-  card.appendChild(answerBlock("school","学校で習う返し方（文法的にはOK）", e.school, e.id));
-  card.appendChild(answerBlock("natural","実際に伝わる返し方（おすすめ）", e.natural, e.id));
-  card.appendChild(el("div","point", `📝 <b>ここがポイント</b>：${e.point}`));
-  const foot = el("div","card-foot");
-  const fav = el("button","fav-btn"+(isFav?" on":""));
-  const paintFav = ()=>{ const on=favorites.includes(e.id); fav.classList.toggle("on",on); fav.innerHTML=`<span class="st">${on?"⭐":"☆"}</span>${on?"お気に入り済み":"お気に入り"}`; };
-  paintFav();
-  fav.onclick = ()=>{ toggleFav(e.id); paintFav(); refreshBadges(); };
-  foot.appendChild(fav);
-  card.appendChild(foot);
-  return card;
-}
-
-/* ===== 発音練習（録音して聞き比べ）===== */
-let activeRecorder = null;
-function togglePronunciation(host, modelText){
-  if(host.dataset.open==="1"){ host.innerHTML=""; host.dataset.open="0"; return; }
-  host.dataset.open="1";
-  const supported = !!(navigator.mediaDevices && window.MediaRecorder);
-  const box = el("div","rec-box");
-  if(!supported){
-    box.innerHTML = `<div class="rec-status">この端末は録音に未対応です。お手本の🔊で発音を確認しましょう。</div>`;
-    host.innerHTML=""; host.appendChild(box); return;
-  }
-  box.innerHTML = `<div class="rec-row">
-      <button class="mini" data-r="model">🔊 お手本</button>
-      <button class="mini" data-r="start">⏺️ 録音</button>
-      <button class="mini" data-r="play" disabled>▶️ 自分の声</button>
-    </div><div class="rec-status">「⏺️ 録音」→ 発音 →「⏹️ 停止」→ お手本と聞き比べ。</div>`;
-  host.innerHTML=""; host.appendChild(box);
-  const status = box.querySelector(".rec-status");
-  const btnStart = box.querySelector('[data-r="start"]');
-  const btnPlay  = box.querySelector('[data-r="play"]');
-  box.querySelector('[data-r="model"]').onclick = ()=> speak(modelText, 0.85);
-  let chunks=[], mediaRec=null, url=null, stream=null;
-  btnStart.onclick = async ()=>{
-    if(mediaRec && mediaRec.state==="recording"){
-      mediaRec.stop(); return;
-    }
-    try{
-      stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      mediaRec = new MediaRecorder(stream); chunks=[];
-      mediaRec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
-      mediaRec.onstop = ()=>{
-        const blob = new Blob(chunks, {type:chunks[0]?.type||"audio/webm"});
-        if(url) URL.revokeObjectURL(url);
-        url = URL.createObjectURL(blob);
-        btnPlay.disabled=false; btnStart.textContent="⏺️ 録音"; btnStart.classList.remove("rec");
-        status.textContent="録音できました。▶️で自分の声、🔊でお手本を聞き比べましょう。";
-        stream.getTracks().forEach(t=>t.stop());
-      };
-      mediaRec.start();
-      btnStart.textContent="⏹️ 停止"; btnStart.classList.add("rec");
-      status.textContent="録音中… はっきり発音してみましょう。";
-    }catch(err){ status.textContent="マイクを使えませんでした（権限をご確認ください）。"; }
+function prepareQuery(query){
+  const raw = fold(query), n = normalize(query), ja = stripJa(query);
+  const jaOnly = raw.replace(/[a-z0-9\s]/g,"");
+  const grams = [];
+  for(let k=3;k>=2;k--) for(let i=0;i+k<=jaOnly.length;i++) grams.push(jaOnly.slice(i,i+k));
+  const isJa = HAS_JA.test(ja);
+  return {
+    raw, n, ja, isJa, grams,
+    enWords: (n.match(/[a-z0-9][a-z0-9\-]*/g)||[]).filter(w=>w.length>=2 && /[a-z]/.test(w)),
+    en: isJa ? "" : enCore(query),
+    bone: isJa ? skeleton(query) : null,
+    kana: isJa && !HAS_KANJI.test(ja) && ja.length>=4 ? toHira(ja) : "",   // ひらがな・カタカナだけの入力
   };
-  btnPlay.onclick = ()=>{ if(url){ const a=new Audio(url); a.play(); } };
+}
+/* 全例文を近い順に並べる */
+function search(query){
+  const q = prepareQuery(query);
+  if(!q.n) return [];
+  return PHRASE_INDEX.map(ix=>({ e:ix.e, s:scoreEntry(q, ix) + kanaBonus(q, ix) })).sort((a,b)=>b.s-a.s);
+}
+function kanaBonus(q, ix){
+  if(!q.kana || !ix.yomi) return 0;
+  const r = similarity(q.kana, ix.yomi);
+  return r >= 0.8 ? 60*r : (r >= 0.6 ? 12*r : 0);
 }
 
-/* =========================================================================
-   会話パネル
-   ========================================================================= */
-const EXAMPLES = ["こんにちは","ペンを持っていますか","お疲れ様です","これはいくらですか","How are you?","駅はどこですか"];
-function renderExampleChips(){
-  const host = $("#exampleChips"); host.innerHTML="";
-  EXAMPLES.forEach(x=>{
-    const c = el("button","chip", esc(x));
-    c.onclick = ()=>{ $("#queryInput").value = x; doSearch(); };
-    host.appendChild(c);
-  });
-}
-/* 入力に含まれる語句ごとの英語（学校式／日常会話式）を表示 */
-function renderWordBreakdown(query, heading){
-  const words = breakIntoWords(query).slice(0,16);
-  if(!words.length) return null;
-  const box = el("div","word-break");
-  box.appendChild(el("div","related-lbl", heading || "🔤 入力に含まれる語句の英語（学校式／💬日常会話式）"));
-  const list = el("div","word-list");
-  words.forEach(w=>{
-    const item = el("div","word-item");
-    let html = `<div class="w-ja">${esc(w.ja)}</div><div class="w-en">${esc(w.en)}</div>`;
-    if(w.natural){ html += `<div class="w-nat">💬 ${esc(w.natural)}</div>`; }
-    if(w.note){ html += `<div class="w-note">${esc(w.note)}</div>`; }
-    item.innerHTML = html;
-    const spk = el("button","mini w-speak","🔊");
-    const sayText = (w.natural || w.en).split("/")[0].replace(/\(.*?\)/g,"").trim();
-    spk.onclick = ()=> speak(sayText, 1);
-    item.appendChild(spk);
-    list.appendChild(item);
-  });
-  box.appendChild(list);
-  return box;
-}
-
-/* 入力が例文の場面と「本当に一致しているか」を厳密に判定する。
-   単語1個がたまたま一致しただけの誤マッチを、ぴったり扱いしないための関門。 */
-function stripJa(s){ return String(s||"").replace(/[（(].*?[)）]/g,"").replace(/[\s、。，．！？!?.,「」『』…～ー]/g,""); }
-// 最長共通部分列の長さ（語順を保った文字の重なり＝類似度の指標）
+/* 最長共通部分列の長さ（語順を保った文字の重なり＝類似度の指標） */
 function lcsLen(a, b){
   const n=a.length, m=b.length;
   if(!n || !m) return 0;
   let prev = new Array(m+1).fill(0);
   for(let i=1;i<=n;i++){
     const cur = new Array(m+1).fill(0);
-    for(let j=1;j<=m;j++){
-      cur[j] = a[i-1]===b[j-1] ? prev[j-1]+1 : Math.max(prev[j], cur[j-1]);
-    }
+    for(let j=1;j<=m;j++) cur[j] = a[i-1]===b[j-1] ? prev[j-1]+1 : Math.max(prev[j], cur[j-1]);
     prev = cur;
   }
   return prev[m];
 }
+function similarity(a, b){ return lcsLen(a,b) / Math.max(a.length, b.length, 1); }
+
+/* 入力が例文の場面と「本当に一致しているか」を厳密に判定する。
+   単語1個がたまたま一致しただけの誤マッチを、ぴったり扱いしないための関門。 */
+const EN_GREET = new Set("hello hi hey thanks sorry congratulations congrats welcome bye goodbye morning evening".split(" "));
+function isSameText(q, ix){
+  if(q.n && ix.promptEn === q.n) return true;
+  if(q.en && ix.enForms.some(f=>sameEnglish(q.en, f))) return true;
+  if(q.bone){
+    if(ix.bones.some((b,i)=>(i===0 || /[ぁ-ん]/.test(q.ja)) && sameSkeleton(q.bone, b))) return true;
+    // 実質同一（1〜2文字の言い回し違いを許容：例「開いてます／開いています」）。
+    // ただし「大丈夫です」と「大丈夫ですか？」のように、答えと質問の違いは別物として扱う
+    const p = ix.bones[0], clash = (q.bone.say && p.ask) || (q.bone.ask && p.say);
+    if(!clash && q.ja.length >= 4 && ix.promptJa.length >= 3 && similarity(q.ja, ix.promptJa) >= 0.8) return true;
+  }
+  // ひらがなだけの入力は、読みがなで比べる
+  return !!(q.kana && ix.yomi && (similarity(q.kana, ix.yomi) >= 0.8 ||
+    (q.kana.length >= 6 && ix.yomi.includes(q.kana) && q.kana.length/ix.yomi.length >= 0.7)));
+}
 function isExactMatch(query, entry){
-  const nq = normalize(query);
-  // 英語の完全一致
-  if(nq && normalize(entry.prompt.en) === nq) return true;
-  const qj = stripJa(query);
-  const pj = stripJa(entry.prompt.ja);
+  const q = prepareQuery(query), ix = INDEX_OF.get(entry.id);
+  if(isSameText(q, ix)) return true;
+  // 英語の決まり文句（Thank you など）
+  if(!q.isJa) return ix.keys.some(k=>k.re && k.n===q.n && (q.n.includes(" ") || EN_GREET.has(q.n)));
+  const qj = q.ja, pj = ix.promptJa;
   if(qj.length < 4 || pj.length < 3) return false;
-  // 実質同一（1〜2文字の言い回し違いを許容：例「開いてます／開いています」）
-  if(lcsLen(qj, pj) / Math.max(qj.length, pj.length) >= 0.8) return true;
   // 入力が例文にそのまま含まれる（十分長いフレーズのとき：例「気をつけてね」⊂「寒いから気をつけてね」）
-  if(qj.length >= 5 && (pj.includes(qj) || qj.includes(pj))) return true;
+  const p = ix.bones[0], clash = (q.bone.say && p.ask) || (q.bone.ask && p.say);
+  if(!clash && qj.length >= 5 && ((pj.includes(qj) && qj.length/pj.length >= 0.5) || (qj.includes(pj) && pj.length/qj.length >= 0.4))) return true;
   // 長めのキーワードが入力の主要部分を占める（例:「お風呂に入りたい」の「風呂に入」）
   // 短い単語1個のかすり一致（例:「仕事」）は長さ4未満なのでここには入らない
-  for(const k of entry.keywords){
-    const kk = stripJa(k);
-    if(kk.length >= 4 && qj.includes(kk) && kk.length / qj.length >= 0.5) return true;
-  }
-  return false;
-}
-
-/* 関連しそうな例文を、控えめなチップで提示（タップで展開） */
-function renderRelatedChips(host, items, label){
-  const list = items.filter(r=>r.s>0);
-  if(!list.length) return;
-  const rel = el("div","related");
-  rel.appendChild(el("div","related-lbl", label));
-  list.forEach(r=>{
-    const c = el("button","chip", esc(r.e.prompt.ja || r.e.prompt.en));
-    c.onclick = ()=>{ host.querySelectorAll('.related').forEach(n=>n.remove()); host.insertBefore(renderCard(r.e), rel); window.scrollTo({top:0,behavior:"smooth"}); };
-    rel.appendChild(c);
+  // 「行きたい」「借りたい」のように意味の弱い語は、入力のほとんどを占めるときだけ
+  // 名詞だけの入力（例「タクシー」）は、語句の答えのほうがふさわしいので対象外
+  if(!/[ぁ-ん]/.test(qj)) return false;
+  return ix.keys.some(k=>{
+    const kk = stripJa(k.raw);
+    if(!k.ja || kk.length < 4 || !qj.includes(kk)) return false;
+    const heavy = (kk.match(/[\u30A1-\u30FA\u4E00-\u9FFF]/g)||[]).length;
+    return kk.length / qj.length >= (heavy >= 2 ? 0.5 : 0.75);
   });
-  host.appendChild(rel);
+}
+function sameEnglish(a, b){
+  if(a === b) return true;
+  const aw = a.split(" ").length, bw = b.split(" ").length;
+  const [s, l] = aw <= bw ? [a, b] : [b, a];
+  const [sn, ln] = aw <= bw ? [aw, bw] : [bw, aw];
+  if(sn >= 3 && sn/ln >= 0.75 && (" "+l+" ").includes(" "+s+" ")) return true;
+  return Math.min(a.length, b.length) >= 10 && Math.abs(a.length-b.length) <= 2 && similarity(a, b) >= 0.92;   // つづりの小さなミス
 }
 
+/* 「関連しそう」と言ってよい例文だけを選ぶ。
+   漢字・カタカナを含む重なり、または意味のある英単語の重なりがあるものに限る。 */
+const DF = new Map();
+const dfOf = (key, test) => { if(!DF.has(key)) DF.set(key, PHRASE_INDEX.reduce((n,ix)=>n+(test(ix)?1:0), 0)); return DF.get(key); };
+const rare = n => n<=5 ? 1 : n<=12 ? 0.6 : 0.25;      // 多くの例文に出てくる語ほど手がかりとしては弱い
+function nearScore(q, ix){
+  let s = 0;
+  const seen = new Set();
+  for(const g of q.grams){
+    if(g.length!==2 || seen.has(g) || !HAS_CONTENT_JA.test(g)) continue; seen.add(g);
+    if(ix.jaKey.includes(g)) s += ((HAS_CONTENT_JA.test(g[0]) && HAS_CONTENT_JA.test(g[1])) ? 4 : 1.5) * rare(dfOf(g, x=>x.jaKey.includes(g)));
+  }
+  for(const k of ix.keys){ if(k.ja && k.raw.length>=2 && q.raw.includes(k.raw)) s += 2 + Math.min(4, k.raw.length); }
+  for(const w of new Set(q.enWords)){ if(!EN_STOP.has(w) && ix.enWords.has(w)) s += 4 * rare(dfOf("en:"+w, x=>x.enWords.has(w))); }
+  if(q.kana && ix.yomi){ const r = similarity(q.kana, ix.yomi); if(r >= 0.6) s += 10*r; }
+  return s;
+}
+/* 検索の本体。
+   exact = ぴったりの例文（なければ null） / parts = 文が2つ以上のとき、文ごとに見つかった例文 / near = 関連しそうな例文 */
+function findExact(query, ranked){
+  const q = prepareQuery(query);
+  // 「ひと言」辞書に同じ文があり、例文側が同じ文でなければ辞書を優先する
+  if(q.isJa && wholePhrase(query)) return (ranked.slice(0,8).find(r=>isSameText(q, INDEX_OF.get(r.e.id))) || {}).e || null;
+  // いちばん近い例文が一致していればそれ。だめでも、次点の中に「実質同じ文」があれば採用する
+  if(ranked[0] && isExactMatch(query, ranked[0].e)) return ranked[0].e;
+  const same = ranked.slice(1,8).find(r=>isSameText(q, INDEX_OF.get(r.e.id)));
+  if(same) return same.e;
+  return (q.bone && !WORDS.some(w=>stripJa(w.ja)===q.ja) && REPLY_OF.get(q.bone.t)) || null;
+}
+function findAnswer(query){
+  const rank = t => search(t).filter(r=>r.s>0), ranked = rank(query), q = prepareQuery(query);
+  const exact = findExact(query, ranked);
+  let parts = [];
+  if(!exact){
+    const ss = String(query).split(/[。！？!?\n]+|\.\s+/).map(t=>t.trim()).filter(t=>stripJa(t).length>=2);
+    if(ss.length>=2) parts = ss.slice(0,6).map(t=>({ q:t, e:findExact(t, rank(t)) })).filter((p,i,all)=>p.e && all.findIndex(x=>x.e===p.e)===i);
+  }
+  const used = new Set([exact].concat(parts.map(p=>p.e)));
+  const near = PHRASE_INDEX.map(ix=>({ e:ix.e, s:nearScore(q, ix) })).filter(r=>r.s>=4 && !used.has(r.e)).sort((a,b)=>b.s-a.s);
+  return { exact, parts, near, best: ranked[0] ? ranked[0].e : null };
+}
+
+/* =========================================================================
+   状態・保存（この端末の中だけ）
+   こわれたデータや、保存できない環境（プライベートモードなど）でも動くようにする
+   ========================================================================= */
+const LS = {
+  fav:"tsutawaru.fav.v1",
+  hist:"tsutawaru.hist.v1",
+  set:"tsutawaru.set.v1",
+};
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+};
+const FONT_SIZES = [["m","標準"],["l","大"],["xl","特大"]];
+function loadFav(){
+  const v = store.get(LS.fav);
+  return Array.isArray(v) ? [...new Set(v.filter(x=>typeof x==="string" && x))] : [];
+}
+function loadHist(){
+  const v = store.get(LS.hist);
+  if(!Array.isArray(v)) return [];
+  const seen = new Set();
+  return v.filter(h=>h && typeof h==="object" && typeof h.q==="string" && h.q.trim() && !seen.has(h.q) && seen.add(h.q))
+    .map(h=>({ q:h.q, id:typeof h.id==="string" ? h.id : null, t:Number(h.t)||0, x:h.x ? 1 : 0 })).slice(0,50);
+}
+function loadSet(){
+  const v = store.get(LS.set), s = v && typeof v==="object" && !Array.isArray(v) ? v : {};
+  return Object.assign({}, s, {
+    voiceLang: s.voiceLang==="en-US" ? "en-US" : "ja-JP",
+    fontSize: FONT_SIZES.some(f=>f[0]===s.fontSize) ? s.fontSize : "m",
+    autoSpeak: s.autoSpeak===true,
+    quizScope: typeof s.quizScope==="string" ? s.quizScope : "all",
+  });
+}
+let favorites = loadFav();       // [id...]
+let history   = loadHist();      // [{q, id, t, x}]  x:1 = id は「ぴったり」だったもの
+let settings  = loadSet();
+
+const PHRASE_OF = new Map(PHRASES.map(p=>[p.id, p]));
+const byId = id => PHRASE_OF.get(id);
+const favEntries = () => favorites.map(byId).filter(Boolean);
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; if(tag==="button")e.type="button"; return e; };
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+let toastTimer = 0;
+function toast(msg, action, onAction){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.toggle("act", !!action);
+  if(action){
+    const b = el("button","", esc(action));
+    b.onclick = ()=>{ t.classList.remove("show"); onAction(); };
+    t.appendChild(b);
+  }
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), action ? 6000 : Math.min(6000, 1500 + String(msg).length*70));
+}
+const SAVE_NG = "この端末の設定では保存できません。画面を閉じると消えます";
+
+/* =========================================================================
+   画面の移動（下のメニュー・端末の「戻る」・画面の「‹ 戻る」をまとめて扱う）
+   view = { tab, sub, id, back, d, base }
+     sub: 調べた言葉 / 場面 / 会話の相手（null = そのタブの最初の画面）
+     back: すぐ前の画面が同じタブの最初の画面か ／ d: 起動時の画面（調べる）から何枚目か
+     base: 下のメニューで開いた画面を置く位置（何枚目か）。メニューで行き来しても「戻る」の回数がふえないように、いつもここを差しかえる
+   ========================================================================= */
+const TABS = ["talk","chat","scenes","quiz","fav","history"];
+const TITLES = { talk:"調べる", chat:"トーク", scenes:"場面別", quiz:"クイズ", fav:"お気に入り", history:"履歴" };
+let view = { tab:"talk", sub:null, id:1, back:false, d:0, base:0 };
+let viewSeq = 1;
+const scrollMem = new Map();      // 画面ごとのスクロール位置
+const tabMem = {};                // タブごとに、最後に見ていた画面 {sub, y}
+const validView = v => !!v && TABS.includes(v.tab) && (v.sub===null || typeof v.sub==="string");
+const readView = v => validView(v) ? { tab:v.tab, sub:v.sub, id:v.id||0, back:!!v.back, d:v.d||0, base:v.base||0 } : { tab:"talk", sub:null, id:0, back:false, d:0, base:0 };
+const pageY = () => window.scrollY || document.documentElement.scrollTop || 0;
+let keepFocus = false;            // 「別の言葉」で入力欄に戻るときは、キーボードを閉じない
+const jump = y => window.scrollTo(0, Math.max(0, Math.round(y)));
+
+function leaveView(){
+  scrollMem.set(view.id, pageY());
+  tabMem[view.tab] = { sub:view.sub, y:pageY() };
+  stopSpeak(); stopMic(); stopRec();
+  if(!keepFocus) closeKeyboard();
+}
+function closeKeyboard(){ const a = document.activeElement; if(a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) a.blur(); }
+/* 画面を移る。opt.y = 開いたときの位置、opt.replace = 「戻る」の履歴をふやさない、opt.menu = 下のメニューで移った */
+function go(tab, sub, opt){
+  opt = opt || {}; sub = sub || null;
+  const same = view.tab===tab && view.sub===sub, push = !same && !opt.replace;
+  if(!opt.left) leaveView();
+  const back = same ? view.back : push && view.tab===tab && view.sub===null, d = view.d + (push ? 1 : 0);
+  view = { tab, sub, id: same ? view.id : ++viewSeq, back, d, base: opt.menu ? d : view.base };
+  window.history[push ? "pushState" : "replaceState"](Object.assign({}, view), "");
+  show(opt.y);
+}
+/* 履歴を n 画面ぶん戻る。戻った先で after があればそれを、戻れない環境なら instead を行う */
+let waiting = null;
+function backBy(n, instead, after){
+  if(waiting) return;
+  const me = waiting = { after, timer:setTimeout(()=>{ if(waiting===me){ waiting = null; instead(); } }, 600) };
+  window.history.go(-n);
+}
+/* そのタブの最初の画面へ：直前がその画面なら、端末の「戻る」と同じ動きにする */
+function goUp(){
+  const open = ()=> go(view.tab, null, { replace:true });
+  if(view.back || (view.tab==="talk" && view.d===1)) backBy(1, open); else open();
+}
+function show(y){
+  TABS.forEach(t=>{
+    $("#panel-"+t).classList.toggle("active", t===view.tab);
+    const b = document.querySelector(`nav.tabbar button[data-tab="${t}"]`);
+    b.classList.toggle("on", t===view.tab);
+    if(t===view.tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  document.title = (view.tab==="talk" ? "" : TITLES[view.tab]+" | ") + "つたわる英語 - 意図が伝わる日常英会話";
+  let pos = null;
+  if(view.tab==="talk") pos = showTalk(view.sub);
+  if(view.tab==="chat") pos = showChat(view.sub);
+  if(view.tab==="scenes") showScenes(view.sub);
+  if(view.tab==="quiz") showQuiz();
+  if(view.tab==="fav") renderFav();
+  if(view.tab==="history") renderHistory();
+  jump(y!=null ? y : (pos!=null ? pos : 0));
+}
+function tapTab(tab){
+  if(tab===view.tab){
+    if(view.sub!==null) goUp(); else jump(0);
+    return;
+  }
+  const m = tabMem[tab] || { sub:null, y:0 }, base = view.base || 1;
+  if(view.tab==="talk") go(tab, m.sub, { y:m.y, menu:true });
+  else if(tab==="talk") backBy(view.d-base+1, ()=>go("talk", m.sub, { y:m.y, replace:true }));      // メニューを押す前の「調べる」に戻る
+  else if(view.d<=base) go(tab, m.sub, { y:m.y, replace:true });
+  else { leaveView(); const swap = ()=>go(tab, m.sub, { y:m.y, replace:true, left:true }); backBy(view.d-base, swap, swap); }
+}
+window.addEventListener("popstate", ev=>{
+  const st = ev.state, w = waiting;
+  waiting = null;
+  if(w) clearTimeout(w.timer);
+  if(w && w.after){ view = readView(st); w.after(); return; }
+  leaveView();
+  view = readView(st);
+  show(scrollMem.has(view.id) ? scrollMem.get(view.id) : undefined);
+  keepFocus = false;
+});
+/* 要素を、上に残るバーのすぐ下に出す */
+function barHeight(){ const b = document.querySelector(".panel.active .bar"); return b ? b.offsetHeight : 0; }
+function topOf(node){ return node.getBoundingClientRect().top + pageY() - barHeight() - 10; }
+const bottomLimit = () => window.innerHeight - $("nav.tabbar").offsetHeight - 10;
+function glide(y){ window.scrollTo({ top:Math.max(0, y), behavior: calm() ? "auto" : "smooth" }); }
+/* 上端〜下端がメニューに隠れずに見えるスクロール位置（すでに見えていれば null）。入りきらなければ上端を優先 */
+function posFor(topNode, bottomNode){
+  const top = topNode.getBoundingClientRect().top, over = (bottomNode||topNode).getBoundingClientRect().bottom - bottomLimit();
+  if(top < barHeight()) return topOf(topNode);
+  return over > 0 ? Math.max(pageY(), Math.min(topOf(topNode), pageY() + over)) : null;
+}
+function reveal(topNode, bottomNode){ const y = posFor(topNode, bottomNode); if(y!==null) glide(y); }
+
+/* =========================================================================
+   読み上げ（端末の音声合成）
+   ========================================================================= */
+/* 読む文だけを取り出す：「A / B」は1つずつ、カッコ書きと日本語は読まない */
+function speechParts(text){
+  return [].concat(text).flatMap(t=>String(t||"").split(/\s*\/\s*/))
+    .map(t=>t.replace(/[（(].*?[)）]/g," ").replace(/[~〜]/g," ").replace(/[^\x20-\x7E\u2018\u2019\u2013\u2014\u00C0-\u024F]/g," ").replace(/\s+/g," ").trim())
+    .filter(t=>/[a-z]/i.test(t));
+}
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley/i;
+const GOOD_VOICE = [/samantha/i, /google us english/i, /(aria|jenny|ava|emma|andrew|brian|guy).*(online|natural)/i, /\b(ava|allison|zoe|evan|nathan|joelle|noelle|susan|tom|nicky)\b/i, /zira|david|mark/i];
+function pickVoice(){
+  let list = [];
+  try{ list = window.speechSynthesis.getVoices() || []; }catch(e){}
+  if(navigator.onLine===false){ const local = list.filter(v=>v.localService); if(local.length) list = local; }
+  const us = list.filter(v=>/^en[-_]us/i.test(v.lang) && !NOVELTY.test(v.name));
+  for(const re of GOOD_VOICE){ const v = us.find(x=>re.test(x.name)); if(v) return v; }
+  return us.find(v=>v.default) || us[0] || list.find(v=>/^en/i.test(v.lang) && !NOVELTY.test(v.name)) || null;
+}
+let speaking = null;      // { btn, timer, all }
+let myVoice = null;       // 「自分の声」を再生中なら、止める関数
+let speechHinted = false;
+function stopSpeak(){
+  if(myVoice) myVoice();
+  if(speaking){ clearTimeout(speaking.timer); if(speaking.btn) speaking.btn.classList.remove("playing"); speaking = null; }
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+}
+function speak(text, rate, btn){
+  const parts = speechParts(text);
+  if(!parts.length) return;
+  if(!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance){ toast("このブラウザは読み上げに対応していません。Chrome や Safari でお試しください"); return; }
+  stopSpeak(); stopMic();
+  const me = speaking = { btn:btn||null, timer:0, all:[] };
+  const finish = ()=>{ if(speaking===me){ clearTimeout(me.timer); if(me.btn) me.btn.classList.remove("playing"); speaking = null; } };
+  if(btn) btn.classList.add("playing");
+  let started = false;
+  try{
+    const voice = pickVoice();
+    parts.forEach((p,i)=>{
+      const u = new SpeechSynthesisUtterance(p);
+      u.lang = "en-US"; u.rate = rate || 1; if(voice) u.voice = voice;
+      u.onstart = ()=>{ started = true; };
+      if(i===parts.length-1) u.onend = finish;
+      u.onerror = ev=>{
+        const why = ev && ev.error; finish();
+        if(why!=="interrupted" && why!=="canceled") toast("音声を再生できませんでした。端末の音量や通信を確認して、もう一度押してください");
+      };
+      me.all.push(u);                                    // 途中で破棄されて終わりの合図が来なくなるのを防ぐ
+      window.speechSynthesis.speak(u);
+    });
+  }catch(e){ finish(); toast("音声を再生できませんでした。もう一度押してください"); return; }
+  // 終わりの合図が来ない端末でも、ボタンが「再生中」のまま残らないようにする
+  me.timer = setTimeout(()=>{
+    if(!started && !speechHinted){ speechHinted = true; toast("音が出ないときは、音量とマナーモードを確認してください"); }
+    finish();
+  }, 4000 + parts.join(" ").length * 160 / (rate||1));
+}
+/* 読み上げボタン */
+function speakBtn(label, text, rate, cls, aria){
+  const b = el("button", cls || "mini", label);
+  if(aria) b.setAttribute("aria-label", aria);
+  b.onclick = ev=>{ ev.stopPropagation(); if(b.classList.contains("playing")) stopSpeak(); else speak(text, rate, b); };
+  return b;
+}
+
+/* =========================================================================
+   カード描画
+   ========================================================================= */
+/* 例文は2種類ある：
+   reply = 相手のひと言（英語）に、どう返すか ／ say = 自分が言いたいこと（日本語）を、どう言うか ／ scene = 場面だけのもの */
+const SCENE_ONLY = new Set(["g_bless","r_isee"]);
+function kindOf(e){ return SCENE_ONLY.has(e.id) ? "scene" : (/^[\s.…]*[（(]/.test(e.prompt.en) ? "say" : "reply"); }
+const KIND = {
+  reply:{ mark:"👤", lbl:"👤 相手のひと言", way:"返し方", ask:"あなたなら、英語でどう返す？" },
+  say:  { mark:"🗣️", lbl:"🗣️ あなたが言いたいこと", way:"言い方", ask:"英語でどう言う？" },
+  scene:{ mark:"🎬", lbl:"🎬 こんなとき", way:"返し方", ask:"英語で何と言う？" },
+};
+const isEnglish = t => /[a-z]/i.test(t) && !/[ぁ-んァ-ヶ一-龠]/.test(t);
+
+/* 「A / B」のように2通りあるときは、訳と対にして分けて見せる */
+function answerLines(data){
+  const en = String(data.en).split(/\s+\/\s+/), ja = String(data.ja||"").split("／");
+  const pair = en.length===ja.length;
+  const enHtml = t => isEnglish(t) ? `<div class="en" lang="en">${esc(t)}</div>` : `<div class="en jp">${esc(t)}</div>`;
+  return en.map((t,i)=> (i ? '<div class="or">または</div>' : "") + enHtml(t) + (pair && ja[i] ? `<div class="ja">${esc(ja[i])}</div>` : "")).join("")
+    + (pair || !data.ja ? "" : `<div class="ja">${esc(data.ja)}</div>`);
+}
+function answerBlock(kind, label, data){
+  const wrap = el("div","answer "+kind);
+  wrap.innerHTML = `<div class="lbl">${kind==="school" ? "🏫" : "💡"} ${label}</div>` + answerLines(data);
+  const parts = speechParts(data.en);
+  if(parts.length){
+    const tools = el("div","tools"), host = el("div","rec-host");
+    tools.appendChild(speakBtn("🔊 聞く", data.en, 1));
+    tools.appendChild(speakBtn("🐢 ゆっくり", data.en, 0.65));
+    const rec = el("button","mini",'🎙️ <span><span class="w">発音</span>練習</span>');
+    rec.setAttribute("aria-label","発音練習（録音して聞きくらべる）");
+    rec.setAttribute("aria-expanded","false");
+    rec.onclick = ()=> togglePronunciation(host, rec, data.en);
+    tools.appendChild(rec);
+    wrap.appendChild(tools); wrap.appendChild(host);
+  }
+  return wrap;
+}
+/* お気に入りボタン（同じ例文のボタンは、どの画面にあっても表示をそろえる） */
+function favButton(id){
+  const b = el("button","fav-btn"); b.dataset.fav = id;
+  paintFav(b);
+  b.onclick = ()=> toggleFav(id);
+  return b;
+}
+function paintFav(b){
+  const on = favorites.includes(b.dataset.fav);
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  b.innerHTML = `<span class="st" aria-hidden="true">${on?"⭐":"☆"}</span>${on?"お気に入りに入っています":"お気に入りに入れる"}`;
+}
+/* カードの中身。short = 折りたたみの中に出すとき（見出しに同じ日本語があるので省く） */
+function fillCard(box, e, short){
+  const k = KIND[kindOf(e)], cat = CATEGORIES[e.category], hasEn = kindOf(e)==="reply";
+  if(!short) box.appendChild(el("span","cat", `${cat.icon} ${cat.label}`));
+  if(!short || hasEn){
+    const row = el("div","prompt-row");
+    row.innerHTML = `<div><div class="p-lbl">${k.lbl}</div>`
+      + (hasEn ? `<div class="prompt-en" lang="en">${esc(e.prompt.en)}</div>` : "")
+      + (short ? "" : `<div class="prompt-ja${hasEn?"":" main"}">${esc(e.prompt.ja)}</div>`) + "</div>";
+    if(hasEn) row.appendChild(speakBtn("🔊", e.prompt.en, 1, "mini icon", "相手のひと言を聞く"));
+    box.appendChild(row);
+  }
+  box.appendChild(el("div","situation","🧭 "+esc(e.situation)));
+  box.appendChild(answerBlock("school", `学校で習う${k.way}`, e.school));
+  box.appendChild(answerBlock("natural", `実際に伝わる${k.way} <span class="reco">おすすめ</span>`, e.natural));
+  box.appendChild(el("div","point", `📝 <b>ここがポイント</b>：${e.point}`));
+  const foot = el("div","card-foot"); foot.appendChild(favButton(e.id));
+  box.appendChild(foot);
+}
+function renderCard(e){
+  const card = el("article","card"); card.dataset.id = e.id;
+  fillCard(card, e, false);
+  return card;
+}
+/* 折りたたみ式の例文。中身は開いたときに作る */
+function phraseItem(e, open){
+  const kind = kindOf(e), card = el("div","card item"); card.dataset.id = e.id;
+  const sub = kind==="reply" ? e.prompt.en : String(e.natural.en).split(/\s+\/\s+/)[0];
+  const head = el("button","accordion-head", `<span aria-hidden="true">${KIND[kind].mark}</span><span class="txt"><span class="a-ja">${esc(e.prompt.ja)}</span><span class="a-en" lang="en">${esc(sub)}</span></span><span class="arrow" aria-hidden="true">›</span>`);
+  const body = el("div","accordion-body");
+  const set = on=>{
+    if(on && !body.childElementCount) fillCard(body, e, true);
+    if(!on && card.classList.contains("open")){ stopSpeak(); if(body.contains(rec && rec.host)) stopRec(); }
+    card.classList.toggle("open", on); head.setAttribute("aria-expanded", String(on));
+  };
+  head.onclick = ()=>{ const on = !card.classList.contains("open"); set(on); if(on) reveal(card); };
+  card.appendChild(head); card.appendChild(body);
+  set(!!open);
+  return card;
+}
+const KIND_NOTE = "👤 = 相手のひと言への返し方 ／ 🗣️ = 自分が言いたいこと";
+
+/* ===== 発音練習（録音して聞き比べ）===== */
+let rec = null;            // 録音中・準備中のもの { host, media, stream, stop() }
+function stopRec(){ if(rec) rec.stop(); }
+function togglePronunciation(host, btn, modelText){
+  if(host.childElementCount){ if(rec && rec.host===host) rec.stop(); if(host._free) host._free(); host.innerHTML=""; btn.setAttribute("aria-expanded","false"); return; }
+  btn.setAttribute("aria-expanded","true");
+  const box = el("div","rec-box"); host.appendChild(box);
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)){
+    box.innerHTML = `<div class="rec-status">この端末は録音に対応していません。🔊でお手本を聞いて、まねして言ってみましょう。</div>`;
+    return;
+  }
+  const row = el("div","rec-row"), status = el("div","rec-status","① 録音する → ② もう一度押して止める → ③ お手本と聞きくらべる");
+  status.setAttribute("role","status");
+  const start = el("button","mini","⏺️ 録音する"), play = el("button","mini","▶️ 自分の声");
+  play.disabled = true;
+  row.append(speakBtn("🔊 お手本", modelText, 0.85), start, play);
+  box.append(row, status);
+  let url = null, audio = null;
+  const quiet = ()=>{ if(audio){ audio.pause(); audio = null; } if(myVoice===quiet) myVoice = null; play.classList.remove("playing"); };
+  host._free = ()=>{ quiet(); if(url){ URL.revokeObjectURL(url); url = null; } };
+  start.onclick = async ()=>{
+    if(rec && rec.host===host){ rec.stop(); return; }
+    stopRec(); stopSpeak(); stopMic(); quiet();
+    const me = rec = { host, media:null, stream:null, stop(){
+      if(rec===me) rec = null;
+      if(me.media && me.media.state==="recording") me.media.stop();
+      else if(me.stream) me.stream.getTracks().forEach(t=>t.stop());
+      start.textContent = "⏺️ 録音する"; start.classList.remove("rec");
+    } };
+    start.textContent = "⏹️ 止める"; start.classList.add("rec"); status.textContent = "マイクを準備しています…";
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      me.stream = stream;
+      if(rec!==me){ stream.getTracks().forEach(t=>t.stop()); return; }     // 待っている間に閉じられた
+      const chunks = [], media = me.media = new MediaRecorder(stream);
+      media.ondataavailable = ev=>{ if(ev.data && ev.data.size) chunks.push(ev.data); };
+      media.onstop = ()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        me.stop();
+        if(!box.isConnected) return;
+        if(!chunks.length){ status.textContent = "録音できませんでした。もう一度お試しください。"; return; }
+        if(url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob(chunks, { type:chunks[0].type || "audio/webm" }));
+        play.disabled = false;
+        status.textContent = "録音できました。「▶️ 自分の声」と「🔊 お手本」を聞きくらべましょう。";
+      };
+      media.start();
+      status.textContent = "録音中です。声に出して言ってみましょう。終わったら「止める」を押します。";
+    }catch(err){
+      me.stop();
+      status.textContent = err && /NotAllowed|Security/.test(err.name) ? "マイクが許可されていません。ブラウザの設定で、このページのマイクを「許可」にしてください。" : "マイクを使えませんでした。ほかのアプリがマイクを使っていないか確認してください。";
+    }
+  };
+  play.onclick = ()=>{
+    if(play.classList.contains("playing")){ quiet(); return; }
+    if(!url) return;
+    stopSpeak(); quiet();
+    audio = new Audio(url); myVoice = quiet; play.classList.add("playing");
+    audio.onended = audio.onerror = quiet;
+    const p = audio.play(); if(p && p.catch) p.catch(quiet);
+  };
+}
+
+/* =========================================================================
+   調べる
+   ========================================================================= */
+const EXAMPLES = ["こんにちは","ペンを持っていますか","駅はどこですか","写真を撮ってもらえますか","How are you?","お腹が痛い"];
+function exampleChips(host){
+  EXAMPLES.forEach(x=>{
+    const c = el("button","chip", esc(x));
+    if(isEnglish(x)) c.lang = "en";
+    c.onclick = ()=>{ setQuery(x); doSearch(); };
+    host.appendChild(c);
+  });
+}
+function setQuery(q){ const t = $("#queryInput"); t.value = q; fitInput(); }
+function fitInput(){
+  const t = $("#queryInput");
+  $("#clearBtn").hidden = !t.value;
+  t.style.height = "auto";
+  if(t.scrollHeight) t.style.height = Math.min(t.scrollHeight + 4, 190) + "px";
+}
+
+/* 語句1つ分。学校式（🏫）と会話式（💡）が違うときだけ両方見せる */
+const twoWays = w => !!w.natural && normalize(w.en)!==normalize(w.natural);
+function wordLines(w){
+  return twoWays(w) ? `<div class="w-line"><span class="m" aria-label="学校で習う言い方">🏫</span><span lang="en">${esc(w.en)}</span></div><div class="w-line nat"><span class="m" aria-label="会話での言い方">💡</span><span>${esc(w.natural)}</span></div>`
+    : `<div class="w-line"><span lang="en">${esc(w.natural || w.en)}</span></div>`;
+}
+const wordSpeech = w => twoWays(w) ? [w.en, w.natural] : [w.natural || w.en];
+function wordGrid(words){
+  const list = el("div","word-list");
+  words.forEach(w=>{
+    const item = el("div","word-item");
+    item.innerHTML = `<div class="w-body"><div class="w-ja">${esc(w.ja)}</div>${wordLines(w)}${w.note ? `<div class="w-note">${esc(w.note)}</div>` : ""}</div>`;
+    if(speechParts(wordSpeech(w)).length) item.appendChild(speakBtn("🔊", wordSpeech(w), 1, "mini icon", w.ja+"の英語を聞く"));
+    list.appendChild(item);
+  });
+  return list;
+}
+/* 答えが1つに決まるとき（「また明日」「りんご」など）は、例文と同じ見た目の大きなカードで */
+function wordCard(w){
+  const card = el("article","card");
+  card.appendChild(el("div","p-lbl", w.p ? "🗣️ あなたが言いたいこと" : "🔤 この言葉"));
+  card.appendChild(el("div","prompt-ja main", esc(w.ja))).style.marginBottom = "11px";
+  if(twoWays(w)){
+    card.appendChild(answerBlock("school","学校で習う言い方", { en:w.en, ja:"" }));
+    card.appendChild(answerBlock("natural",'実際に伝わる言い方 <span class="reco">おすすめ</span>', { en:w.natural, ja:"" }));
+  } else card.appendChild(answerBlock("natural","英語では", { en:w.natural || w.en, ja:"" }));
+  if(w.note) card.appendChild(el("div","point","📝 "+esc(w.note)));
+  return card;
+}
+function patternBox(pats){
+  const box = el("div","pats");
+  pats.forEach(p=>{
+    const it = el("div","pat-item");
+    it.innerHTML = `<div class="pat-ja">${esc(p.ja)}</div>` + (p.natural
+      ? `<div class="w-line"><span class="m" aria-label="学校で習う言い方">🏫</span><span lang="en">${esc(p.en)}</span></div><div class="w-line nat"><span class="m" aria-label="会話での言い方">💡</span><span lang="en">${esc(p.natural)}</span></div>`
+      : `<div class="w-line"><span lang="en">${esc(p.en)}</span></div>`);
+    box.appendChild(it);
+  });
+  return box;
+}
+
+let shownQuery = null;     // いま結果を出している言葉
+function showTalk(q){
+  if(q===null){ clearResult(); return 0; }
+  if(shownQuery!==q){
+    if($("#queryInput").value.trim()!==q) setQuery(q);
+    renderResult(q);
+  }
+  return resultTop();
+}
+function clearResult(){
+  shownQuery = null;
+  const host = $("#talkResult"); host.innerHTML = ""; host.classList.remove("has");
+  $("#exampleBox").hidden = false; $("#talkHome").hidden = false;
+}
+const resultTop = () => $("#talkResult").getBoundingClientRect().top + pageY();
+/* 入力欄に戻る。すぐ打ち直せるように、いまの言葉を選んでおく */
+function editQuery(){
+  const t = $("#queryInput");
+  if(view.sub!==null){ keepFocus = view.back || view.d===1; goUp(); }
+  t.focus(); t.select();
+}
+function renderResult(q){
+  const host = $("#talkResult"); host.innerHTML = ""; host.classList.add("has");
+  shownQuery = q;
+  $("#exampleBox").hidden = true; $("#talkHome").hidden = true;
+
+  const res = findAnswer(q), words = breakIntoWords(q).slice(0,16), pats = findPatterns(q);
+  const bar = el("div","bar");
+  bar.appendChild(el("div","grow rb-q", `「${esc(q)}」`));
+  const edit = el("button","bar-btn","✎ 別の言葉"); edit.onclick = editQuery;
+  bar.appendChild(edit); host.appendChild(bar);
+  const title = t => { const h = el("h2","result-head", t); h.tabIndex = -1; host.appendChild(h); };
+  const sub = t => host.appendChild(el("h3","sub-head", t));
+  const near = res.near.map(r=>r.e);
+
+  if(res.exact){
+    title("✅ ぴったりの言い方");
+    host.appendChild(renderCard(res.exact));
+    if(words.length){
+      const d = el("details","word-break","<summary>🔤 語句ごとの英語も見る</summary>");
+      d.appendChild(wordGrid(words)); host.appendChild(d);
+    }
+    const more = near.slice(0,3), cat = res.exact.category, same = PHRASES.filter(p=>p.category===cat), at = same.indexOf(res.exact);
+    for(let i=1; i<same.length && more.length<4; i++){ const e = same[(at+i)%same.length]; if(e!==res.exact && !more.includes(e)) more.push(e); }
+    sub("こちらもよく使います");
+    more.forEach(e=>host.appendChild(phraseItem(e)));
+    const link = el("button","btn btn-plain", `${CATEGORIES[cat].icon} 「${CATEGORIES[cat].label}」をもっと見る ›`);
+    link.style.width = "100%"; link.onclick = ()=> go("scenes", cat);
+    host.appendChild(link);
+    return res;
+  }
+  if(res.parts.length){
+    title("✅ 文ごとの言い方");
+    res.parts.forEach((p,i)=>host.appendChild(phraseItem(p.e, i===0)));
+    if(words.length){ sub("🔤 語句ごとの英語"); host.appendChild(el("div","word-break")).appendChild(wordGrid(words)); }
+    return res;
+  }
+  const isJa = HAS_JA.test(q), w0 = words[0];
+  // 語句1つで入力のほとんどを言い表しているか（「父が転職した」から「父」だけ拾った場合などは除く）
+  const single = words.length===1 && (w0.p || (!pats.length && (isJa ? stripJa(q).length <= stripJa(w0.ja).length+3 : enCore(q).split(" ").length <= 3)));
+  if(single){
+    title(!isJa ? "📖 この英語の意味" : (w0.p ? "✅ 英語ではこう言います" : "🔤 この言葉の英語"));
+    host.appendChild(el("div","word-break")).appendChild(wordCard(w0));
+  } else if(words.length || pats.length){
+    title(isJa ? "🔤 言葉ごとの英語" : "📖 言葉ごとの意味");
+    host.appendChild(el("div","notice", isJa ? "この文そのままの例文はまだありません。使われている言葉の英語をならべます。" : "この文そのままの例文はまだありません。使われている言葉の意味をならべます。"));
+    if(pats.length){
+      host.appendChild(patternBox(pats));
+      if(words.length) host.appendChild(el("p","hint","「~」のところに、下の言葉を入れて言ってみましょう。"));
+    }
+    if(words.length) host.appendChild(el("div","word-break")).appendChild(wordGrid(words));
+  } else if(near.length){
+    title("🔎 近い言い方");
+    host.appendChild(el("div","notice","ぴったりの例文は見つかりませんでした。近いものを表示します。"));
+  } else {
+    title("見つかりませんでした");
+    host.appendChild(el("ul","tips","<li>短く区切ってみる（例：「駅はどこ」）</li><li>別の言い方にしてみる</li><li>漢字・ひらがな・英語を変えてみる</li>"));
+    const box = el("div"); box.appendChild(el("div","ex-lbl","👇 こんなふうに入れてみてください"));
+    const chips = el("div","chips"); exampleChips(chips); box.appendChild(chips); host.appendChild(box);
+    const b = el("button","btn btn-plain","📚 場面から探す"); b.style.cssText = "width:100%;margin-top:16px"; b.onclick = ()=> go("scenes", null, { y:0 });
+    host.appendChild(b);
+    return res;
+  }
+  if(near.length){
+    const alone = !words.length && !pats.length;
+    if(!alone) sub("🔎 近い例文（押すと開きます）");
+    near.slice(0,4).forEach((e,i)=>host.appendChild(phraseItem(e, alone && i===0)));
+  }
+  return res;
+}
 function doSearch(){
-  const q = $("#queryInput").value.trim();
-  const host = $("#talkResult"); host.innerHTML="";
-  if(!q){ toast("調べたい言葉を入れてください"); return; }
-  const ranked = search(q).filter(r=>r.s>0);
-  const best = ranked[0];
-  const exact = best && isExactMatch(q, best.e);
-  const wb = renderWordBreakdown(q, "🔤 入力の語句を英語で（学校式／💬日常会話式）");
-
-  if(exact){
-    // 本当に一致 → 例文カードを主役に
-    host.appendChild(renderCard(best.e));
-    addHistory(q, best.e.id);
-    if(wb) host.appendChild(wb);
-    renderRelatedChips(host, ranked.slice(1,4), "こんな場面も見てみる？");
-    return;
-  }
-
-  if(wb){
-    // 決まり文句に一致しない自由な文 → 語句ごとの英語を主役に（正確な内容を返す）
-    host.appendChild(el("div","notice",
-      "💬 ぴったりの決まり文句は見つかりませんでしたが、入力の<b>語句ごとの英語</b>を表示します。"));
-    host.appendChild(wb);
-    if(best) addHistory(q, best.e.id);
-    // 例文は「関連するかも」として控えめに
-    renderRelatedChips(host, ranked.slice(0,3), "🔎 関連しそうな例文（タップで表示）");
-    return;
-  }
-
-  if(best){
-    // 語句も拾えないが、近い例文だけはある
-    host.appendChild(el("div","notice","🔎 ぴったりは見つかりませんでした。近いかもしれない例文です。"));
-    host.appendChild(renderCard(best.e));
-    addHistory(q, best.e.id);
-    return;
-  }
-
-  // 何も拾えなかった
-  host.appendChild(el("div","empty",
-    `<span class="big">🔍</span>この言葉はまだ収録されていません。<br>下の例をタップするか、言い方を変えて試してみてください。`));
-  renderExampleChips();
+  const q = $("#queryInput").value.replace(/\s+/g," ").trim().slice(0,200);
+  if(!q){ toast("調べたい言葉を入れてください"); $("#queryInput").focus(); return; }
+  stopMic();
+  shownQuery = null;
+  go("talk", q);
+  const head = $("#talkResult .result-head"); if(head) head.focus({ preventScroll:true });
+  const hit = findAnswer(q).exact;
+  addHistory(q, hit ? hit.id : null);
 }
 
 /* ===== 音声入力（Web Speech API）===== */
-let recognition=null;
-function setupRecognition(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ return null; }
-  const r = new SR();
-  r.interimResults=false; r.maxAlternatives=1;
-  r.onresult = ev=>{ const t = ev.results[0][0].transcript; $("#queryInput").value = t; doSearch(); };
-  r.onerror = ev=>{ toast(ev.error==="not-allowed"?"マイクの使用が許可されていません":"音声認識に失敗しました"); };
-  r.onend = ()=>{ $("#micBtn").classList.remove("rec"); };
-  return r;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let mic = null;            // 聞き取り中のもの { r, before, text }
+const MIC_ERR = {
+  "no-speech":"声が聞こえませんでした。もう一度ボタンを押して、話してください",
+  "not-allowed":"マイクが許可されていません。ブラウザの設定で、このページのマイクを「許可」にしてください",
+  "service-not-allowed":"この端末では声の入力が許可されていません。端末の設定（音声入力・Siri）を確認してください",
+  "network":"声の入力にはインターネット接続が必要です。文字で入れてみてください",
+  "audio-capture":"マイクが見つかりませんでした",
+  "language-not-supported":"この言葉の声の入力には対応していません",
+};
+function paintMic(){
+  const on = !!mic, b = $("#micBtn"), s = $("#micStatus");
+  b.classList.toggle("rec", on); b.setAttribute("aria-pressed", String(on));
+  b.innerHTML = on ? '⏹️ <span class="t">止める</span>' : '🎤 <span class="t">声で入力</span>';
+  s.hidden = !on;
+  if(on) s.textContent = settings.voiceLang==="ja-JP" ? "🎤 聞いています… 日本語で話してください" : "🎤 聞いています… 英語で話してください";
 }
+/* use = true なら、聞き取れたところまでで調べる。false なら入力前の状態に戻す */
+function endMic(use){
+  const m = mic; if(!m) return;
+  mic = null; paintMic();
+  m.r.onresult = m.r.onerror = m.r.onend = null;
+  try{ m.r.abort(); }catch(e){}
+  if(use && m.text.trim()){ setQuery(m.text.trim()); doSearch(); }
+  else setQuery(m.before);
+}
+function stopMic(){ endMic(false); }
 function toggleMic(){
-  if(!recognition) recognition = setupRecognition();
-  if(!recognition){ toast("この端末は音声入力に未対応です（Chrome推奨）"); return; }
-  const btn = $("#micBtn");
-  if(btn.classList.contains("rec")){ recognition.stop(); return; }
+  if(mic){ endMic(true); return; }
+  stopSpeak(); stopRec(); closeKeyboard();
+  let r;
   try{
-    recognition.lang = settings.voiceLang;
-    recognition.start();
-    btn.classList.add("rec");
-    toast(settings.voiceLang==="ja-JP"?"日本語で話してください":"Speak in English");
-  }catch(e){ /* 連続startのガード */ }
+    r = new SR(); r.lang = settings.voiceLang; r.interimResults = true; r.maxAlternatives = 1;
+    const m = mic = { r, before:$("#queryInput").value, text:"" };
+    r.onresult = ev=>{
+      let t = "", fin = false;
+      for(let i=0;i<ev.results.length;i++){ t += ev.results[i][0].transcript; fin = ev.results[i].isFinal; }
+      m.text = t; setQuery(t.trim());
+      if(fin) endMic(true);
+    };
+    r.onerror = ev=>{
+      const why = ev && ev.error;
+      endMic(false);
+      if(why!=="aborted") toast(MIC_ERR[why] || "うまく聞き取れませんでした。もう一度お試しください");
+    };
+    r.onend = ()=>{ const had = m.text.trim(); endMic(!!had); if(!had) toast(MIC_ERR["no-speech"]); };
+    r.start(); paintMic();
+  }catch(e){ mic = null; paintMic(); toast("声の入力を始められませんでした。もう一度お試しください"); }
 }
 
 /* =========================================================================
    キャラと話す（台本式の会話）
    ========================================================================= */
-let chatState = null; // { charId, convo, turnIndex }
+let chat = null;           // { charId, turns, picks:[選んだ番号...], busy }  途中でほかの画面に行っても残す
+const chatEnded = () => !!chat && chat.picks.length >= chat.turns.length;
+const charOf = id => CHARACTERS.find(c=>c.id===id);
+function newChat(charId){ return { charId, turns:CONVERSATIONS[charId][0].turns, picks:[], busy:false }; }
 
+function showChat(charId){
+  if(!charId || !charOf(charId)){ renderChatHome(); return 0; }
+  if(!chat || chat.charId!==charId){ chat = newChat(charId); }
+  return renderChat();
+}
 function renderChatHome(){
-  const host = $("#chatArea"); host.innerHTML="";
-  host.appendChild(el("div","section-title","キャラと話す"));
-  host.appendChild(el("div","section-sub","3人のキャラクターから選んで、あいさつから会話を始めてみましょう。"));
+  const host = $("#chatArea"); host.innerHTML = "";
+  host.appendChild(el("h2","section-title","キャラと話す"));
+  host.appendChild(el("p","section-sub","話したい相手を選んでください。返事は2つから選ぶだけです。"));
   CHARACTERS.forEach(c=>{
-    const card = el("div","char-card");
-    card.style.setProperty("--char-accent", c.accent);
-    card.innerHTML = `<span class="char-avatar">${c.avatar}</span>
-      <div class="char-txt"><b>${esc(c.name)}</b><span class="char-role">${esc(c.role)}</span><span class="char-desc">${esc(c.desc)}</span></div>
-      <span class="char-arrow">›</span>`;
-    card.onclick = ()=> startChat(c.id);
+    const going = chat && chat.charId===c.id && chat.picks.length && !chatEnded();
+    const card = el("button","char-card"); card.style.setProperty("--char-accent", c.accent);
+    card.innerHTML = `<span class="char-avatar" aria-hidden="true">${c.avatar}</span>
+      <span class="char-txt"><b>${esc(c.name)}</b><span class="char-role">${esc(c.role)}</span><span class="char-desc">${esc(c.desc)}</span>${going ? `<span class="char-resume">▶ つづきから（${chat.picks.length+1} / ${chat.turns.length}）</span>` : ""}</span>
+      <span class="go" aria-hidden="true">›</span>`;
+    card.onclick = ()=>{ if(chat && chat.charId===c.id && chatEnded()) chat = null; go("chat", c.id); };
     host.appendChild(card);
   });
 }
-
-function startChat(charId){
-  const convo = CONVERSATIONS[charId][0];
-  chatState = { charId, convo, turnIndex:0 };
-  renderChatScreen();
-  pushNpcTurn();
-}
-
-function renderChatScreen(){
-  const host = $("#chatArea"); host.innerHTML="";
-  const c = CHARACTERS.find(x=>x.id===chatState.charId);
-  const bar = el("div","chat-topbar");
-  bar.style.setProperty("--char-accent", c.accent);
-  bar.innerHTML = `<button class="link-btn" id="chatBackBtn">‹ キャラ一覧</button>
-    <div class="chat-who"><span class="char-avatar sm">${c.avatar}</span><b>${esc(c.name)}</b><span class="char-role">${esc(c.role)}</span></div>`;
+function renderChat(){
+  const s = chat, c = charOf(s.charId), host = $("#chatArea"); host.innerHTML = "";
+  s.busy = false;
+  const bar = el("div","bar"); bar.style.setProperty("--char-accent", c.accent);
+  const back = el("button","bar-btn","‹ 戻る"); back.id = "chatBackBtn"; back.onclick = goUp;
+  bar.append(back, el("div","grow chat-who", `<span class="char-avatar sm" aria-hidden="true">${c.avatar}</span><b>${esc(c.name)}</b>`), el("div","bar-num"));
   host.appendChild(bar);
-  const log = el("div","chat-log"); log.id="chatLog";
+  const sw = el("label","switch",'<input type="checkbox">相手のセリフを自動で読み上げる');
+  const box = sw.querySelector("input"); box.checked = settings.autoSpeak;
+  box.onchange = ()=>{ settings.autoSpeak = box.checked; store.set(LS.set, settings); if(box.checked && !chatEnded()) speak(s.turns[s.picks.length].npc.en, 1); else stopSpeak(); };
+  host.appendChild(sw);
+  const log = el("div","chat-log"); log.id = "chatLog"; log.setAttribute("role","log");
   host.appendChild(log);
-  $("#chatBackBtn").onclick = ()=>{ chatState=null; renderChatHome(); };
+  s.picks.forEach((n,i)=>{ log.appendChild(chatBubble("npc", s.turns[i].npc)); addMine(log, s.turns[i], s.turns[i].choices[n]); });
+  return nextTurn(true) || 0;
 }
-
-function chatBubble(kind, en, ja){
-  const b = el("div","chat-bubble "+kind);
-  const body = el("div","bubble-body");
-  body.innerHTML = `<div class="bubble-en">${esc(en)}</div><div class="bubble-ja">${esc(ja)}</div>`;
-  b.appendChild(body);
-  if(kind==="npc"){
-    const spk = el("button","mini bubble-speak","🔊");
-    spk.onclick = ()=> speak(en, 1);
-    b.appendChild(spk);
-  }
+function chatBubble(kind, line){
+  const b = el("div","chat-bubble "+kind, `<div class="bubble-body"><div class="bubble-en" lang="en">${esc(line.en)}</div><div class="bubble-ja">${esc(line.ja)}</div></div>`);
+  b.appendChild(speakBtn("🔊", line.en, 1, "mini icon", "この英語を聞く"));
   return b;
 }
-
-function pushNpcTurn(){
-  const log = $("#chatLog");
-  const turn = chatState.convo.turns[chatState.turnIndex];
-  if(!turn){
-    const done = el("div","chat-end");
-    done.innerHTML = `<div class="chat-end-emoji">🎉</div><div>会話が終わりました！おつかれさまです。</div>`;
-    const again = el("button","btn btn-primary","もう一度この会話をする");
-    again.style.marginTop="12px";
-    again.onclick = ()=> startChat(chatState.charId);
-    done.appendChild(again);
-    log.appendChild(done);
-    log.scrollTop = log.scrollHeight;
+/* 自分のセリフと解説。学校式を選んだときは、伝わる言い方も見せる */
+function addMine(log, turn, choice){
+  log.appendChild(chatBubble("you", choice));
+  const best = turn.choices.find(x=>x.style==="natural");
+  if(choice.style==="natural"){ if(choice.point) log.appendChild(el("div","point chat-point", `📝 ${choice.point}`)); }
+  else if(best) log.appendChild(el("div","point chat-point", `💡 <b>こう言うと、もっと自然です</b><div class="better" lang="en">${esc(best.en)}</div>${best.point || ""}`));
+}
+/* 次のセリフと選択肢を出す。first = 画面を開いた直後（動かさずに、見せたい位置だけ返す） */
+function nextTurn(first){
+  const s = chat, log = $("#chatLog"), n = s.picks.length;
+  document.querySelector("#chatArea .bar-num").textContent = chatEnded() ? "おわり" : `${n+1} / ${s.turns.length}`;
+  if(chatEnded()){
+    const good = s.picks.filter((p,i)=>s.turns[i].choices[p].style==="natural").length;
+    const done = el("div","chat-end", `<div class="chat-end-emoji" aria-hidden="true">🎉</div><b>会話が最後まで続きました！</b><div>💡「伝わる返し方」を選んだ回数：${good} / ${s.turns.length}</div>`);
+    const row = el("div","btn-row"), again = el("button","btn btn-primary","もう一度話す"), other = el("button","btn btn-plain","ほかの人と話す");
+    again.onclick = ()=>{ stopSpeak(); chat = newChat(s.charId); jump(0); jump(renderChat()); saveTmp(); };
+    other.onclick = goUp;
+    row.append(again, other); done.appendChild(row); log.appendChild(done);
+    if(first) return posFor(done);
+    reveal(done);
     return;
   }
-  log.appendChild(chatBubble("npc", turn.npc.en, turn.npc.ja));
-  const choiceWrap = el("div","chat-choices");
-  turn.choices.forEach(choice=>{
-    const btn = el("div","chat-choice "+choice.style);
-    btn.innerHTML = `<div class="lbl">${choice.style==="school"?"🏫 学校で習う返し方":"💡 実際に伝わる返し方"}</div>
-      <div class="en">${esc(choice.en)}</div><div class="ja">${esc(choice.ja)}</div>`;
-    btn.onclick = ()=> chooseResponse(choice, choiceWrap);
-    choiceWrap.appendChild(btn);
+  const turn = s.turns[n], npc = chatBubble("npc", turn.npc), wrap = el("div","chat-choices","<div class=\"chat-ask\">どう返す？ 1つ選んでください</div>");
+  turn.choices.forEach((c,i)=>{
+    const b = el("button","chat-choice "+c.style, `<span class="lbl">${c.style==="school" ? "🏫 学校で習う返し方" : "💡 実際に伝わる返し方"}</span><span class="en" lang="en">${esc(c.en)}</span><span class="ja">${esc(c.ja)}</span>`);
+    b.onclick = ()=> choose(s, i, wrap);
+    wrap.appendChild(b);
   });
-  log.appendChild(choiceWrap);
-  log.scrollTop = log.scrollHeight;
+  log.append(npc, wrap);
+  if(settings.autoSpeak) speak(turn.npc.en, 1, npc.querySelector(".mini"));
+  if(first) return posFor(npc, wrap);
+  reveal(npc, wrap);
 }
-
-function chooseResponse(choice, choiceWrap){
-  const log = $("#chatLog");
-  choiceWrap.remove();
-  log.appendChild(chatBubble("you", choice.en, choice.ja));
-  if(choice.point){
-    log.appendChild(el("div","point chat-point", `📝 ${choice.point}`));
-  }
-  log.scrollTop = log.scrollHeight;
-  chatState.turnIndex++;
-  setTimeout(()=>{ pushNpcTurn(); }, 500);
+function choose(s, i, wrap){
+  if(s!==chat || s.busy) return;
+  s.busy = true;
+  const log = $("#chatLog"), turn = s.turns[s.picks.length];
+  stopSpeak(); wrap.remove();
+  addMine(log, turn, turn.choices[i]);
+  s.picks.push(i); saveTmp();
+  // 少し間をおいて相手が返す。その間に画面を離れたり、最初からやり直したりしたら何もしない
+  setTimeout(()=>{ if(s!==chat || !log.isConnected || !s.busy) return; s.busy = false; nextTurn(false); }, 550);
 }
 
 /* =========================================================================
    場面別パネル
    ========================================================================= */
-function renderScenes(){
-  const host = $("#sceneList"); host.innerHTML="";
-  Object.keys(CATEGORIES).forEach(key=>{
-    const c = CATEGORIES[key];
-    const items = PHRASES.filter(p=>p.category===key);
-    const tile = el("div","cat-tile");
-    tile.innerHTML = `<span class="ico">${c.icon}</span>
-      <div class="txt"><b>${c.label}</b><span>${c.desc}</span></div>
-      <span class="count">${items.length}件 ›</span>`;
-    tile.onclick = ()=> openCategory(key);
-    host.appendChild(tile);
-  });
-}
-function openCategory(key){
-  const c = CATEGORIES[key];
-  const host = $("#sceneList"); host.innerHTML="";
-  const back = el("button","link-btn","‹ 場面一覧にもどる"); back.onclick=renderScenes;
-  const bar = el("div","toolbar"); bar.style.justifyContent="flex-start"; bar.appendChild(back);
+let shownScene;            // いま表示している場面（null = 一覧）
+function showScenes(key){
+  if(key && !CATEGORIES[key]) key = null;
+  if(shownScene===key) return;
+  shownScene = key;
+  const host = $("#sceneList"); host.innerHTML = "";
+  if(!key){
+    host.appendChild(el("h2","section-title","場面から探す"));
+    host.appendChild(el("p","section-sub",`どんなときに使う英語ですか？（ぜんぶで${PHRASES.length}の例文）`));
+    const grid = el("div","tiles");
+    Object.keys(CATEGORIES).forEach(k=>{
+      const c = CATEGORIES[k], n = PHRASES.filter(p=>p.category===k).length;
+      const tile = el("button","cat-tile", `<span class="ico" aria-hidden="true">${c.icon}</span><span class="txt"><b>${c.label}</b><span class="count">${n}の例文</span></span>`);
+      tile.onclick = ()=> go("scenes", k);
+      grid.appendChild(tile);
+    });
+    host.appendChild(grid);
+    return;
+  }
+  const c = CATEGORIES[key], bar = el("div","bar"), back = el("button","bar-btn","‹ 場面一覧");
+  back.onclick = goUp;
+  bar.append(back, el("h2","grow rb-q", `${c.icon} ${c.label}`));
   host.appendChild(bar);
-  host.appendChild(el("div","section-title", `${c.icon} ${c.label}`));
-  PHRASES.filter(p=>p.category===key).forEach(e=>{
-    const card = renderCard(e);
-    card.classList.add("collapsed");
-    // 折りたたみ表示にする
-    const head = el("div","accordion-head");
-    head.innerHTML = `<div><div class="prompt-en">${esc(e.prompt.en)}</div><div class="prompt-ja">${esc(e.prompt.ja)}</div></div><span class="arrow">›</span>`;
-    // カードの中身を body に移す
-    const body = el("div","accordion-body");
-    while(card.children.length) body.appendChild(card.children[0]);
-    // 先頭の cat バッジは head の上に残したいので作り直し
-    card.innerHTML="";
-    card.appendChild(el("span","cat", `${c.icon} ${c.label}`));
-    card.appendChild(head);
-    card.appendChild(body);
-    head.onclick = (ev)=>{ if(ev.target.closest(".mini,.fav-btn,.rec-box")) return; card.classList.toggle("open"); };
-    host.appendChild(card);
-  });
+  host.appendChild(el("p","section-sub", `${c.desc}<br>${KIND_NOTE}`));
+  PHRASES.filter(p=>p.category===key).forEach(e=>host.appendChild(phraseItem(e)));
+  const row = el("div","btn-row"), quizB = el("button","btn btn-primary","🎯 この場面でクイズ"), up = el("button","btn btn-plain","‹ 場面一覧に戻る");
+  quizB.onclick = ()=> startQuizOf(key);
+  up.onclick = goUp;
+  row.append(quizB, up); host.appendChild(row);
 }
 
 /* =========================================================================
    お気に入り / 履歴
    ========================================================================= */
 function toggleFav(id){
-  if(favorites.includes(id)){ favorites = favorites.filter(x=>x!==id); toast("お気に入りから外しました"); }
-  else{ favorites.unshift(id); toast("お気に入りに追加しました ⭐"); }
-  store.set(LS.fav, favorites);
+  const on = favorites.includes(id), before = favorites.slice();
+  favorites = on ? favorites.filter(x=>x!==id) : [id].concat(favorites);
+  const ok = store.set(LS.fav, favorites);
+  const paint = ()=> document.querySelectorAll(".fav-btn").forEach(paintFav);
+  paint();
+  if(!ok) toast(SAVE_NG);
+  else if(on) toast("お気に入りから外しました","元に戻す", ()=>{ favorites = before; store.set(LS.fav, favorites); paint(); });
+  else toast("⭐ お気に入りに入れました");
 }
 function renderFav(){
-  const host = $("#favList"); host.innerHTML="";
-  if(!favorites.length){ host.appendChild(el("div","list-empty",`<span class="big">⭐</span>お気に入りはまだありません。<br>カードの ☆ を押すとここに追加されます。`)); return; }
-  favorites.map(byId).filter(Boolean).forEach(e=> host.appendChild(renderCard(e)));
+  const host = $("#favList"), list = favEntries(); host.innerHTML = "";
+  if(!list.length){
+    const box = el("div","empty",'<span class="big" aria-hidden="true">⭐</span>まだお気に入りはありません。<br>覚えたい例文の「☆ お気に入りに入れる」を押すと、ここに集まります。<br>');
+    const b = el("button","btn btn-primary","📚 場面から探す"); b.onclick = ()=> go("scenes", null, { y:0 });
+    box.appendChild(b); host.appendChild(box); return;
+  }
+  host.appendChild(el("p","section-sub", `${list.length}件 ・ 押すと開きます`));
+  list.forEach(e=>host.appendChild(phraseItem(e)));
+  const row = el("div","btn-row"), b = el("button","btn btn-primary","🎯 お気に入りからクイズ"); b.onclick = ()=> startQuizOf("fav");
+  row.appendChild(b); host.appendChild(row);
 }
 function addHistory(q, id){
-  history.unshift({ q, id, t:Date.now() });
-  history = history.slice(0,50);
+  history = [{ q, id, t:Date.now(), x:id ? 1 : 0 }].concat(history.filter(h=>h.q!==q)).slice(0,50);
   store.set(LS.hist, history);
-  refreshBadges();
+}
+/* 履歴に出す答え。以前の版は「近いだけの例文」も記録していたので、ぴったりだったものだけ使う */
+function historyAnswer(h){
+  const e = h.id && byId(h.id);
+  if(e && (h.x || isExactMatch(h.q, e))) return e.natural.en;
+  const w = breakIntoWords(h.q);
+  return w.length===1 ? (w[0].natural || w[0].en) : (w.length ? "言葉ごとの英語" : "");
 }
 function renderHistory(){
-  const host = $("#historyList"); host.innerHTML="";
-  if(!history.length){ host.appendChild(el("div","list-empty",`<span class="big">🕘</span>まだ履歴はありません。`)); return; }
-  history.forEach((h,idx)=>{
-    const e = byId(h.id); if(!e) return;
-    const row = el("div","row-item");
-    const d = new Date(h.t);
-    const time = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-    row.innerHTML = `<div class="r-txt"><b>${esc(h.q)}</b><span>${esc(e.prompt.en)} ・ ${time}</span></div><button class="r-del">✕</button>`;
-    row.querySelector(".r-txt").onclick = ()=>{ switchTab("talk"); $("#queryInput").value=h.q; doSearch(); };
-    row.querySelector(".r-del").onclick = (ev)=>{ ev.stopPropagation(); history.splice(idx,1); store.set(LS.hist,history); renderHistory(); refreshBadges(); };
-    host.appendChild(row);
+  const host = $("#historyList"); host.innerHTML = "";
+  $("#clearHistory").hidden = !history.length;
+  if(!history.length){
+    const box = el("div","empty",'<span class="big" aria-hidden="true">🕘</span>調べた言葉が、ここに残ります。<br>');
+    const b = el("button","btn btn-primary","🔍 調べてみる"); b.onclick = ()=> go("talk", null, { y:0 });
+    box.appendChild(b); host.appendChild(box); return;
+  }
+  const two = n => String(n).padStart(2,"0");
+  history.forEach(h=>{
+    const row = el("div","row-item"), d = new Date(h.t), ans = historyAnswer(h);
+    const main = el("button","r-txt", `<b>${esc(h.q)}</b>${ans ? `<span class="r-ans">${esc(ans)}</span>` : ""}${h.t ? `<span class="r-time">${d.getMonth()+1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}</span>` : ""}`);
+    main.onclick = ()=>{ setQuery(h.q); doSearch(); };
+    const del = el("button","r-del","✕"); del.setAttribute("aria-label", `「${h.q}」を履歴から消す`);
+    del.onclick = ()=>{
+      const at = history.indexOf(h); if(at<0) return;       // 続けて押しても1件だけ
+      history.splice(at,1); store.set(LS.hist, history); renderHistory();
+      toast("履歴から消しました","元に戻す", ()=>{ if(!history.some(x=>x.q===h.q)) history.splice(Math.min(at,history.length),0,h); store.set(LS.hist, history); if(view.tab==="history") renderHistory(); });
+    };
+    row.append(main, del); host.appendChild(row);
   });
 }
 
 /* =========================================================================
    復習クイズ
    ========================================================================= */
-let quizPool=[], quizIdx=0, quizScore=0;
-function startQuiz(){
-  const source = favorites.length>=3 ? favorites.map(byId).filter(Boolean) : PHRASES.slice();
-  quizPool = source.sort(()=>Math.random()-0.5).slice(0, Math.min(10, source.length));
-  quizIdx=0; quizScore=0;
+const QUIZ_N = 10;
+let quiz = null;           // { scope, ids, i, score, missed, revealed }
+function shuffle(list){
+  const a = list.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+const quizScope = () => settings.quizScope==="fav" || CATEGORIES[settings.quizScope] ? settings.quizScope : "all";
+function quizSource(scope){ return scope==="fav" ? favEntries() : (scope==="all" ? PHRASES : PHRASES.filter(p=>p.category===scope)); }
+function newQuiz(ids){
+  const scope = quizScope();
+  quiz = { scope, ids: ids ? shuffle(ids) : shuffle(quizSource(scope).map(e=>e.id)).slice(0,QUIZ_N), i:0, score:0, missed:[], revealed:false };
+  saveTmp();
+}
+function setQuizScope(scope){ settings.quizScope = scope; store.set(LS.set, settings); }
+function startQuizOf(scope){ setQuizScope(scope); newQuiz(); go("quiz", null, { y:0 }); }
+function paintQuizScope(){
+  const s = $("#quizScope"), cur = quizScope();
+  const opt = (v,t)=>`<option value="${v}"${v===cur?" selected":""}>${t}</option>`;
+  s.innerHTML = opt("all",`すべての例文（${PHRASES.length}）`) + opt("fav",`⭐ お気に入り（${favEntries().length}）`)
+    + Object.keys(CATEGORIES).map(k=>opt(k,`${CATEGORIES[k].icon} ${CATEGORIES[k].label}（${quizSource(k).length}）`)).join("");
+}
+function showQuiz(){
+  paintQuizScope();
+  // お気に入りが空のまま始まっていたクイズは、追加されていたら作り直す
+  if(!quiz || quiz.scope!==quizScope() || (!quiz.ids.length && quizSource(quiz.scope).length)) newQuiz();
   renderQuiz();
 }
 function renderQuiz(){
-  const host = $("#quizArea"); host.innerHTML="";
-  if(!quizPool.length){ startQuiz(); return; }
-  if(quizIdx>=quizPool.length){
-    host.appendChild(el("div","quiz-card",
-      `<div class="quiz-done-emoji">🎉</div>
-       <div class="q-ja">おつかれさま！</div>
-       <div class="score-badge"><b>${quizScore}</b><span>/ ${quizPool.length} 問</span></div>
-       <button class="btn btn-primary" style="margin-top:16px" onclick="startQuiz()">もう一度</button>`));
-    return;
+  const host = $("#quizArea"); host.innerHTML = "";
+  if(!quiz.ids.length){
+    const box = el("div","empty",'<span class="big" aria-hidden="true">⭐</span>まだお気に入りがありません。<br>'), b = el("button","btn btn-primary","すべての例文から出題する");
+    b.onclick = ()=>{ setQuizScope("all"); newQuiz(); showQuiz(); };
+    box.appendChild(b); host.appendChild(box); return;
   }
-  const e = quizPool[quizIdx];
+  if(quiz.i >= quiz.ids.length){ renderQuizEnd(host); return; }
+  const e = byId(quiz.ids[quiz.i]), kind = kindOf(e), cat = CATEGORIES[e.category];
   const card = el("div","quiz-card");
-  const pct = Math.round((quizIdx/quizPool.length)*100);
-  card.innerHTML = `<div class="quiz-progress">
-      <span class="quiz-progress-num">${quizIdx+1} / ${quizPool.length}</span>
-      ${favorites.length>=3?'<span class="quiz-progress-tag">お気に入りから出題</span>':""}
-      <div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
-    </div>
-    <div class="q-sit">🧭 ${esc(e.situation)}</div>
-    <div class="q-ja">「${esc(e.prompt.ja)}」</div>
-    <div class="q-sit">この場面で “伝わる英語” は？</div>
-    <button class="btn btn-primary" id="revealBtn" style="margin-top:10px">答えを見る</button>
-    <div class="quiz-reveal" id="reveal"></div>`;
+  card.innerHTML = `<div class="quiz-progress"><span class="quiz-progress-num">${quiz.i+1} / ${quiz.ids.length} 問</span><div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${Math.round(quiz.i/quiz.ids.length*100)}%"></div></div></div>
+    <span class="cat">${cat.icon} ${cat.label}</span>`;
+  const row = el("div","prompt-row q-top", `<div><div class="p-lbl">${KIND[kind].lbl}</div>${kind==="reply" ? `<div class="prompt-en" lang="en">${esc(e.prompt.en)}</div><div class="q-ja small">${esc(e.prompt.ja)}</div>` : `<div class="q-ja">${esc(e.prompt.ja)}</div>`}</div>`);
+  if(kind==="reply") row.appendChild(speakBtn("🔊", e.prompt.en, 1, "mini icon", "相手のひと言を聞く"));
+  card.appendChild(row);
+  card.appendChild(el("div","situation","🧭 "+esc(e.situation)));
+  card.appendChild(el("div","q-ask", KIND[kind].ask));
+  const ans = el("div","quiz-reveal"); ans.id = "reveal"; card.appendChild(ans);
   host.appendChild(card);
-  $("#revealBtn").onclick = ()=>{
-    $("#revealBtn").style.display="none";
-    const r = $("#reveal");
-    r.appendChild(answerBlock("natural","伝わる英語", e.natural, e.id));
-    r.appendChild(answerBlock("school","学校式", e.school, e.id));
-    r.appendChild(el("div","point",`📝 ${e.point}`));
-    const grade = el("div","quiz-grade");
-    const ok = el("button","btn btn-ok","○ 言えた");
-    const ng = el("button","btn btn-ng","△ あやしい");
-    ok.onclick = ()=>{ quizScore++; quizIdx++; renderQuiz(); };
-    ng.onclick = ()=>{ quizIdx++; renderQuiz(); };
-    grade.appendChild(ok); grade.appendChild(ng);
-    r.appendChild(grade);
+  const bar = el("div","quiz-bar"); host.appendChild(bar);
+  const open = scroll=>{
+    quiz.revealed = true;
+    ans.appendChild(answerBlock("natural",`実際に伝わる${KIND[kind].way} <span class="reco">おすすめ</span>`, e.natural));
+    ans.appendChild(answerBlock("school",`学校で習う${KIND[kind].way}`, e.school));
+    ans.appendChild(el("div","point",`📝 ${e.point}`));
+    ans.appendChild(el("div","card-foot")).appendChild(favButton(e.id));
+    bar.innerHTML = "";
+    const grade = el("div","quiz-grade"), ok = el("button","btn btn-ok","○ 言えた"), ng = el("button","btn btn-ng","△ あやしい"), at = Date.now();
+    const next = good=>{
+      if(Date.now()-at < 400 || quiz.ids[quiz.i]!==e.id) return;      // 「答えを見る」の二度押しで進まないように
+      stopSpeak(); stopRec();
+      if(good) quiz.score++; else quiz.missed.push(e.id);
+      quiz.i++; quiz.revealed = false; saveTmp(); renderQuiz();
+      jump(quiz.i<quiz.ids.length ? topOf(host) : 0);      // 次の問題を画面の上から見せる
+    };
+    ok.onclick = ()=> next(true); ng.onclick = ()=> next(false);
+    grade.append(ok, ng); bar.appendChild(grade);
+    if(scroll) glide(topOf(row));
+    saveTmp();
   };
+  if(quiz.revealed) open(false);
+  else { const b = el("button","btn btn-primary","答えを見る"); b.id = "revealBtn"; b.onclick = ()=> open(true); bar.appendChild(b); }
+}
+function renderQuizEnd(host){
+  const n = quiz.ids.length, miss = quiz.missed.map(byId).filter(Boolean);
+  const done = el("div","quiz-card done", `<div class="quiz-done-emoji" aria-hidden="true">${miss.length ? "👏" : "🎉"}</div><h3>${miss.length ? "おつかれさま！" : "全部言えました！"}</h3><div class="score-badge"><b>${quiz.score}</b><span>/ ${n} 問 言えた</span></div>`);
+  const row = el("div","btn-row");
+  if(miss.length){
+    const again = el("button","btn btn-primary",`あやしかった${miss.length}問をもう一度`);
+    again.onclick = ()=>{ newQuiz(miss.map(e=>e.id)); renderQuiz(); jump(0); };
+    row.appendChild(again);
+  }
+  const next = el("button","btn "+(miss.length ? "btn-plain" : "btn-primary"),"新しい問題に進む");
+  next.onclick = ()=>{ newQuiz(); renderQuiz(); jump(0); };
+  row.appendChild(next); done.appendChild(row); host.appendChild(done);
+  if(miss.length){
+    host.appendChild(el("h3","sub-head","あやしかった例文（押すと開きます）"));
+    miss.forEach(e=>host.appendChild(phraseItem(e)));
+  }
 }
 
 /* =========================================================================
-   タブ・初期化
+   設定・初期化
    ========================================================================= */
-function switchTab(tab){
-  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-  $("#panel-"+tab).classList.add("active");
-  document.querySelectorAll("nav.tabbar button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
-  if(tab==="chat") renderChatHome();
-  if(tab==="scenes") renderScenes();
-  if(tab==="fav") renderFav();
-  if(tab==="history") renderHistory();
-  if(tab==="quiz") startQuiz();
-  window.scrollTo({top:0,behavior:"smooth"});
+/* 会話とクイズの途中経過。自動アップデートなどで読み込み直しても続きから始められるように */
+const TMP_KEY = "tsutawaru.tmp.v1";
+function saveTmp(){
+  try{ sessionStorage.setItem(TMP_KEY, JSON.stringify({ chat: chat ? { charId:chat.charId, picks:chat.picks } : null, quiz, text:$("#queryInput").value })); }catch(e){}
 }
-function refreshBadges(){
-  // 履歴タブにバッジは付けず、ここは将来拡張用のフック
+function loadTmp(){
+  try{
+    const v = JSON.parse(sessionStorage.getItem(TMP_KEY)) || {};
+    if(typeof v.text==="string" && v.text) setQuery(v.text.slice(0,200));
+    if(v.chat && charOf(v.chat.charId) && Array.isArray(v.chat.picks)){
+      const c = newChat(v.chat.charId);
+      if(v.chat.picks.length<=c.turns.length && v.chat.picks.every((p,i)=>c.turns[i].choices[p])){ c.picks = v.chat.picks; chat = c; }
+    }
+    const q = v.quiz;
+    if(q && Array.isArray(q.ids) && q.ids.length && q.ids.every(byId) && Array.isArray(q.missed) && q.i>=0 && q.i<=q.ids.length && q.scope===quizScope()) quiz = q;
+  }catch(e){}
 }
-function initLangSeg(){
-  const seg = $("#langSeg");
-  seg.querySelectorAll("button").forEach(b=>{
-    b.classList.toggle("on", b.dataset.lang===settings.voiceLang);
-    b.onclick = ()=>{
-      settings.voiceLang=b.dataset.lang; store.set(LS.set, settings);
-      seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
-    };
-  });
+function applyFontSize(){
+  const f = FONT_SIZES.find(x=>x[0]===settings.fontSize);
+  document.documentElement.dataset.fs = f[0];
+  $("#fontBtnNow").textContent = f[1];
+  $("#fontBtn").setAttribute("aria-label", `文字の大きさ：${f[1]}。押すと変わります`);
+  measureTabbar();
+}
+function measureTabbar(){ document.documentElement.style.setProperty("--tabbar", $("nav.tabbar").offsetHeight + "px"); }
+function paintLang(){
+  $("#langSeg").querySelectorAll("button").forEach(b=>{ const on = b.dataset.lang===settings.voiceLang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
 }
 function init(){
-  renderExampleChips();
-  initLangSeg();
+  exampleChips($("#exampleChips"));
+  applyFontSize(); paintLang();
+  window.addEventListener("resize", measureTabbar);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(measureTabbar);
+
+  const input = $("#queryInput");
+  input.addEventListener("input", fitInput);
+  // Enter で調べる。日本語の変換を確定する Enter では調べない（Shift+Enter は改行）
+  input.addEventListener("keydown", e=>{
+    if(e.key!=="Enter" || e.shiftKey || e.isComposing || e.keyCode===229) return;
+    e.preventDefault(); doSearch();
+  });
   $("#searchBtn").onclick = doSearch;
-  $("#micBtn").onclick = toggleMic;
-  $("#queryInput").addEventListener("keydown", e=>{ if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){ doSearch(); } });
-  $("#clearHistory").onclick = ()=>{ if(confirm("履歴をすべて消しますか？")){ history=[]; store.set(LS.hist,history); renderHistory(); } };
-  document.querySelectorAll("nav.tabbar button").forEach(b=> b.onclick=()=>switchTab(b.dataset.tab));
-  // 音声リストの遅延ロード対策
-  if("speechSynthesis" in window){ window.speechSynthesis.onvoiceschanged = ()=>{}; window.speechSynthesis.getVoices(); }
+  $("#clearBtn").onclick = ()=>{ stopMic(); setQuery(""); editQuery(); };
+  $("#fontBtn").onclick = ()=>{
+    settings.fontSize = FONT_SIZES[(FONT_SIZES.findIndex(f=>f[0]===settings.fontSize)+1) % FONT_SIZES.length][0];
+    const ok = store.set(LS.set, settings); applyFontSize();
+    toast(ok ? `文字の大きさ：${$("#fontBtnNow").textContent}` : SAVE_NG);
+  };
+  if(SR) $("#micBtn").onclick = toggleMic; else { $("#micBtn").hidden = true; $("#langRow").hidden = true; }
+  $("#langSeg").querySelectorAll("button").forEach(b=> b.onclick = ()=>{ stopMic(); settings.voiceLang = b.dataset.lang; store.set(LS.set, settings); paintLang(); });
+  $("#quizScope").onchange = ev=>{ stopSpeak(); stopRec(); setQuizScope(ev.target.value); newQuiz(); showQuiz(); };
+  $("#clearHistory").onclick = ()=>{
+    if(!confirm("履歴をすべて消しますか？")) return;
+    const before = history; history = []; store.set(LS.hist, history); renderHistory();
+    toast("履歴をすべて消しました","元に戻す", ()=>{ history = before; store.set(LS.hist, history); if(view.tab==="history") renderHistory(); });
+  };
+  document.querySelectorAll("nav.tabbar button").forEach(b=> b.onclick = ()=> tapTab(b.dataset.tab));
+  document.querySelectorAll(".way").forEach(b=> b.onclick = ()=> go(b.dataset.go, null, { y:0 }));
+  // 画面を閉じたら、マイクと音声を止める
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden"){ stopMic(); stopRec(); stopSpeak(); } });
+  // 同じアプリを2つ開いているとき、お気に入りと履歴をそろえる
+  window.addEventListener("storage", ev=>{
+    if(ev.key===LS.fav || ev.key===null){ favorites = loadFav(); document.querySelectorAll(".fav-btn").forEach(paintFav); if(view.tab==="fav") renderFav(); }
+    if(ev.key===LS.hist || ev.key===null){ history = loadHist(); if(view.tab==="history") renderHistory(); }
+  });
+  if("speechSynthesis" in window){ try{ window.speechSynthesis.getVoices(); }catch(e){} }   // 声の一覧を先に読み込ませておく
+
+  loadTmp();
+  try{ window.history.scrollRestoration = "manual"; }catch(e){}
+  const st = window.history.state;
+  if(validView(st)){ view = readView(st); viewSeq = Math.max(1, view.id); }
+  window.history.replaceState(Object.assign({}, view), "");
+  show();
   initAutoUpdate();
+  initOffline();
 }
-window.startQuiz = startQuiz; // インラインonclick用
-init();
 
 /* =========================================================================
-   自動アップデート（改善版を公開したら、開きっぱなしのタブにも自動反映）
-   - 単一HTMLでバージョン番号の手動管理をしないよう、取得したHTML本文の
-     ハッシュ値を比較して「変わったかどうか」だけを見る。
-   - 入力中は奪わず、操作の切れ目（blur / タブ非表示 / 最大1分）で更新。
+   自動アップデート（改善版を公開したら、開きっぱなしの画面にも自動で反映）
+   - バージョン番号の手動管理をしないよう、公開中のHTMLを取得して中身を比べる
+   - 文字を打っている・録音中・会話やクイズの途中なら、手が空くか画面を閉じるまで待つ
    ========================================================================= */
-let pageHash = null;
-let updating = false;
+let pageHash = null;       // 最初に見た公開版
+let updateReady = null;    // 反映待ちの新しい版
 function hashText(s){
   let h = 0;
   for (let i=0; i<s.length; i++){ h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; }
   return h;
 }
-function reloadForUpdate(){
-  if (updating) return;
-  updating = true;
-  const ae = document.activeElement;
-  const typing = ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT") && ae.value && ae.value.length > 0;
-  if (typing){
-    toast("✨ 新しいバージョンに更新します（入力おわりに）");
-    const go = ()=> location.reload();
-    window.addEventListener("blur", go, { once:true });
-    document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") go(); }, { once:true });
-    setTimeout(go, 60000);
-    return;
-  }
+/* いま動いている版と公開版を比べるための部分（スクリプトとスタイル） */
+function coreOf(html){
+  const cut = (a,b)=>{ const i = html.indexOf(a), j = i<0 ? -1 : html.indexOf(b, i); return j<0 ? null : html.slice(i+a.length, j); };
+  const css = cut('<style id="appStyle">','</'+'style>'), js = cut('<script id="appScript">','</'+'script>');
+  return css===null || js===null ? null : (css+js).replace(/\r\n?/g,"\n");
+}
+const ownCore = () => ($("#appStyle").textContent + $("#appScript").textContent).replace(/\r\n?/g,"\n");
+function isBusy(){
+  const a = document.activeElement;
+  return !!(mic || rec || speaking || (a && a.id==="queryInput" && a.value)
+    || (view.tab==="chat" && view.sub && !chatEnded()) || (view.tab==="quiz" && quiz && quiz.i<quiz.ids.length && (quiz.i || quiz.revealed)));
+}
+function applyUpdate(force){
+  if(updateReady===null || (!force && isBusy())) return;
+  // 同じ版への更新は1回だけ（配信の遅れで古い版が返ってきても、読み込みを繰り返さない）
+  try{ if(sessionStorage.getItem("tsutawaru.upd")===String(updateReady)){ updateReady = null; return; } sessionStorage.setItem("tsutawaru.upd", String(updateReady)); }
+  catch(e){ if(!force) return; }
+  updateReady = null; saveTmp();
   location.reload();
 }
 async function checkForUpdate(){
   try{
     const res = await fetch(location.pathname + "?_=" + Date.now(), { cache:"no-store" });
     if(!res.ok) return;
-    const text = await res.text();
-    const h = hashText(text);
-    if(pageHash === null){ pageHash = h; return; }
-    if(h !== pageHash){ reloadForUpdate(); }
-  }catch(e){ /* オフライン等は無視 */ }
+    const text = await res.text(), core = coreOf(text);
+    if(core===null) return;                        // このアプリではないページ（Wi-Fiのログイン画面など）
+    const h = hashText(text), fresh = pageHash===null ? core===ownCore() : h===pageHash;
+    if(pageHash===null) pageHash = h;
+    if(fresh) return;
+    pageHash = h; updateReady = h;
+    applyUpdate(false);
+  }catch(e){ /* オフラインなどは無視 */ }
 }
 function initAutoUpdate(){
-  checkForUpdate(); // 初回は基準ハッシュを保存するだけ
-  setInterval(checkForUpdate, 30*60*1000); // 30分ごと
-  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkForUpdate(); });
+  if(!/^https?:$/.test(location.protocol)) return;
+  checkForUpdate();
+  setInterval(checkForUpdate, 30*60*1000);          // 30分ごと
+  setInterval(()=>applyUpdate(false), 15*1000);     // 手が空いたら反映
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") checkForUpdate(); else applyUpdate(true); });
 }
+/* 電波がないときも開けるように、一度開いたページを端末に残しておく（sw.js） */
+function initOffline(){
+  if(!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  const start = ()=> navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(document.readyState==="complete") start(); else window.addEventListener("load", start);
+}
+
+init();
 </script>
 </body>
 </html>
