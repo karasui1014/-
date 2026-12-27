@@ -4,6 +4,7 @@
  * 起動時のチラつき（白フラッシュ）を防ぐ。
  *  - 設定は okaimono.settings の theme（'auto' | 'light' | 'dark'）
  *  - 'auto' は端末の設定（prefers-color-scheme）に追従する
+ *  - 丸ゴシックの文字も、ここから「あとから」読み込む（画面の表示を待たせない）
  * ========================================================================= */
 (function () {
   'use strict';
@@ -43,6 +44,12 @@
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }
+
+  var font = document.createElement('link');
+  font.rel = 'stylesheet';
+  font.crossOrigin = 'anonymous';     // オフライン用に保存できる形で受け取る
+  font.href = 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap';
+  document.head.appendChild(font);
 
   // 設定タブから切り替えるとき app.js が呼ぶ
   window.okaimonoTheme = {

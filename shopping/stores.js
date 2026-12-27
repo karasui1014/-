@@ -1,5 +1,5 @@
 /* =========================================================================
- * stores.js — おかいものメモ Phase 3（お店検索・効率ルート）
+ * stores.js — おかいものメモ（お店検索・効率ルート）
  *  - ブラウザ Geolocation で現在地取得（許可制・オンライン時のみ）
  *  - OpenStreetMap の Overpass API で近隣スーパー等を検索（無料・キー不要）
  *  - Leaflet + OSMタイルで地図表示（CDNから遅延ロード／失敗時は一覧のみ）
@@ -21,7 +21,12 @@
 
   /* ---------- 保存（自前の最小localStorage） ---------- */
   function load() {
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return (Array.isArray(v) ? v : []).filter(function (s) {     // 位置のないものは地図も距離も出せない
+        return s && s.id && typeof s.name === 'string' && isFinite(s.lat) && isFinite(s.lon) && s.lat !== null && s.lon !== null;
+      });
+    } catch (e) { return []; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(stores)); } catch (e) {}
@@ -180,6 +185,8 @@
 
   /* ---------- 検索ボタン ---------- */
   function onFind() {
+    if (findBtn.disabled) return;      // 連打しても、検索は1回だけ
+    findBtn.disabled = true;
     setStatus('現在地を確認しています…');
     resultsBox.innerHTML = '';
     getLocation().then(function (pos) {
@@ -202,7 +209,7 @@
       renderResults();
     }).catch(function (err) {
       handleError(err);
-    });
+    }).then(function () { findBtn.disabled = false; });
   }
 
   function handleError(err) {
@@ -292,7 +299,7 @@
       card.appendChild(body);
 
       var focus = el('button', 'store-mini', '📍');
-      focus.type = 'button'; focus.title = '地図で見る';
+      focus.type = 'button'; focus.setAttribute('aria-label', r.name + 'を地図で見る');
       focus.addEventListener('click', function () {
         if (map) { map.setView([r.lat, r.lon], 17); mapWrap.hidden = false; }
         else toast('地図はオンラインのときに表示できます');
@@ -331,11 +338,14 @@
     stores.forEach(function (s) {
       var card = el('div', 'store-card');
 
-      var chk = el('input', 'store-check');
+      var pick = el('label', 'store-check');      // 押せる範囲を広くとる
+      var chk = el('input');
       chk.type = 'checkbox';
+      chk.setAttribute('aria-label', s.name + 'をルートに入れる');
       chk.checked = selected[s.id] !== false;
       chk.addEventListener('change', function () { selected[s.id] = chk.checked; });
-      card.appendChild(chk);
+      pick.appendChild(chk);
+      card.appendChild(pick);
 
       var body = el('div', 'store-body');
       body.appendChild(el('div', 'store-name', s.name));
@@ -345,7 +355,7 @@
       card.appendChild(body);
 
       var del = el('button', 'store-mini', '🗑');
-      del.type = 'button'; del.title = '保存から削除';
+      del.type = 'button'; del.setAttribute('aria-label', s.name + 'を保存から外す');
       del.addEventListener('click', function () {
         stores = stores.filter(function (x) { return x.id !== s.id; });
         delete selected[s.id];
@@ -400,6 +410,7 @@
       row.appendChild(b);
       var focus = el('button', 'store-mini', '📍');
       focus.type = 'button';
+      focus.setAttribute('aria-label', o.store.name + 'を地図で見る');
       focus.addEventListener('click', function () {
         if (map) { map.setView([o.store.lat, o.store.lon], 17); mapWrap.hidden = false; }
       });
@@ -418,8 +429,8 @@
   /* ---------- 店内の回り方（売り場順） ---------- */
   function currentListItems() {
     try {
-      return JSON.parse(localStorage.getItem('okaimono.items') || '[]')
-        .filter(function (it) { return !it.checked; });
+      var v = JSON.parse(localStorage.getItem('okaimono.items') || '[]');
+      return (Array.isArray(v) ? v : []).filter(function (it) { return it && it.name && !it.checked; });
     } catch (e) { return []; }
   }
 
@@ -438,7 +449,7 @@
     // 売り場ごとにまとめ、売り場の並び順にステップ表示
     var groups = {};
     items.forEach(function (it) {
-      var key = it.category || (CAT.classify ? CAT.classify(it.name) : 'other');
+      var key = CAT.classify(it.name);
       (groups[key] = groups[key] || []).push(it);
     });
     var step = 0;

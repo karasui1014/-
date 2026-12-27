@@ -1,21 +1,24 @@
 /* =========================================================================
  * sw.js — おかいものメモ Service Worker
- * アプリシェルをキャッシュして、機内モード/電波が弱くてもコア機能を動かす。
- * バージョンを上げると古いキャッシュを掃除して更新される。
+ *  - アプリ一式を端末に置き、機内モードや電波の弱い店内でも必ず開けるようにする。
+ *  - 公開するときは CACHE の番号を上げる。全部のファイルがそろったときだけ新しい版に
+ *    切り替わる（途中で電波が切れても、古い版のまま動き続ける）。
  * ========================================================================= */
-var CACHE = 'okaimono-v18';
+var CACHE = 'okaimono-v19';
+var FONTS = 'okaimono-fonts-v1';      // 文字と地図の部品。アプリを更新しても取り直さない
 
-// アプリの土台になる静的ファイル一式（同一ディレクトリ相対）。
-// ※ お店タブの地図(Leaflet/OSMタイル)は外部・オンライン時のみで、ここには含めない。
+// これがそろわないと動かないもの
 var APP_SHELL = [
-  './',
   './index.html',
   './style.css',
   './theme.js',
   './categories.js',
   './recipes.js',
   './app.js',
-  './stores.js',
+  './stores.js'
+];
+// なくても動くもの（失敗しても更新は続ける）
+var EXTRAS = [
   './manifest.json',
   './favicon.svg',
   './favicon-16.png',
@@ -25,16 +28,20 @@ var APP_SHELL = [
   './icons/apple-touch-icon.png'
 ];
 
+function store(cache, url) {
+  // HTTPキャッシュを避けて、必ず最新を取り込む
+  return fetch(new Request(url, { cache: 'reload' })).then(function (res) {
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    return cache.put(url, res);
+  });
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      // HTTPキャッシュを避けて常に最新を取り込む（更新の取りこぼし防止）。
-      // 一部が失敗してもインストールは続行する。
-      return Promise.all(APP_SHELL.map(function (url) {
-        return fetch(new Request(url, { cache: 'reload' }))
-          .then(function (res) { if (res && res.ok) return cache.put(url, res); })
-          .catch(function () { /* ネット不調などは無視 */ });
-      }));
+      return Promise.all(APP_SHELL.map(function (url) { return store(cache, url); }).concat(
+        EXTRAS.map(function (url) { return store(cache, url).catch(function () {}); })
+      ));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -42,47 +49,44 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) {
-        if (k !== CACHE) return caches.delete(k);
-      }));
+      // 同じサイトにある別のアプリのキャッシュには、さわらない
+      return Promise.all(keys.filter(function (k) {
+        return k.indexOf('okaimono-') === 0 && k !== CACHE && k !== FONTS;
+      }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-// 取得戦略：
-//  - 同一オリジンのGETは cache-first（オフライン優先・高速）。
-//  - 取れたものはキャッシュを更新（stale-while-revalidate 風）。
-//  - Googleフォント等の外部リソースは network-first でフォールバック。
+function fromFonts(event, refresh) {
+  return caches.open(FONTS).then(function (cache) {
+    return cache.match(event.request).then(function (hit) {
+      if (hit && !refresh) return hit;
+      var net = fetch(event.request).then(function (res) {
+        if (res.status === 200) { var copy = res.clone(); event.waitUntil(cache.put(event.request, copy).catch(function () {})); }
+        return res;
+      });
+      if (!hit) return net;
+      event.waitUntil(net.catch(function () {}));
+      return hit;
+    });
+  });
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
-
   var url = new URL(req.url);
-  var sameOrigin = url.origin === self.location.origin;
 
-  if (sameOrigin) {
-    event.respondWith(
-      caches.match(req).then(function (cached) {
-        var network = fetch(req).then(function (res) {
-          if (res && res.status === 200) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(req, copy); });
-          }
-          return res;
-        }).catch(function () { return cached; });
-        return cached || network;
-      })
-    );
-  } else {
-    // フォント等：ネット優先、失敗したらキャッシュ。
-    event.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.status === 200) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return caches.match(req); })
-    );
+  if (url.origin === self.location.origin) {
+    // 画面を開くときは、「?utm=…」などが付いたURLでも、いつも端末の index.html を出す
+    var key = req.mode === 'navigate' ? './index.html' : req;
+    event.respondWith(caches.open(CACHE).then(function (cache) {
+      return cache.match(key, { ignoreSearch: true });
+    }).then(function (hit) { return hit || fetch(req); }));
+    return;
   }
+  // 文字の設定は、あるものをすぐ使って裏で更新。文字の本体と地図の部品は変わらないので使い回す。
+  if (url.hostname === 'fonts.googleapis.com') event.respondWith(fromFonts(event, true));
+  else if (url.hostname === 'fonts.gstatic.com' || url.hostname === 'unpkg.com') event.respondWith(fromFonts(event, false));
+  // それ以外（地図の画像・お店の検索）は、そのままネットへ
 });

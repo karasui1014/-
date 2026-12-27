@@ -16,8 +16,17 @@
        拡大はアクセシビリティのため敢えて禁止しない（入力欄は16pxで自動拡大を防止）。 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffb6c8" />
-  <meta name="description" content="主婦のための、かわいいお買い物リスト。よく買うものはワンタップ、売り場順で店内をスイスイ。" />
+  <meta name="description" content="献立を選ぶだけで材料がリストに入る、かわいいお買い物メモ。売り場順で店内をスイスイ。無料・ログイン不要・オフラインOK。" />
   <title>おかいものメモ 🐱🧺</title>
+
+  <!-- LINE などでURLを送ったときに出るカード -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="おかいものメモ" />
+  <meta property="og:title" content="おかいものメモ 🐱🧺" />
+  <meta property="og:description" content="献立を選ぶだけで材料がリストに入る、かわいいお買い物メモ。無料・ログイン不要。" />
+  <meta property="og:url" content="https://karasui1014.github.io/-/shopping/" />
+  <meta property="og:image" content="https://karasui1014.github.io/-/shopping/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
 
   <!-- スマホでホーム画面に追加すると、アプリのように全画面で起動する -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -38,10 +47,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=9" />
   <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png?v=9" />
 
-  <!-- 丸ゴシック（リポジトリで使用中の Zen Maru Gothic） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- 丸ゴシック（Zen Maru Gothic）は theme.js があとから読み込む（電波が弱くても画面はすぐ出る） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
   <!-- テーマ（ライト/ダーク）を描画前に適用してチラつきを防ぐ -->
@@ -113,7 +121,7 @@
   <header class="app-header">
     <div class="mascot" aria-hidden="true">
       <!-- 買い物かごの子ねこマスコット -->
-      <svg viewBox="0 0 64 64" width="56" height="56" role="img">
+      <svg viewBox="0 0 64 64" width="46" height="46">
         <ellipse cx="32" cy="55" rx="20" ry="4" fill="#000" opacity="0.06"/>
         <!-- かご -->
         <path d="M14 34 h36 l-3 18 a4 4 0 0 1 -4 3 H21 a4 4 0 0 1 -4 -3 Z" fill="#ffd9a0" stroke="#e9a86a" stroke-width="2"/>
@@ -138,153 +146,149 @@
     </div>
   </header>
 
-  <!-- ====== 称号バッジ（料理を作るほど豪華に） ====== -->
-  <div id="titleBadge" class="title-badge" hidden>
-    <span class="tb-icon" id="tbIcon" aria-hidden="true">🍳</span>
-    <span class="tb-text">
-      <span class="tb-label">あなたの称号</span>
-      <span class="tb-name" id="tbName">料理初心者</span>
-    </span>
-    <span class="tb-spark" aria-hidden="true">✨</span>
-  </div>
-
   <!-- ====== ホーム画面に追加バナー（スマホ用） ====== -->
   <div id="installBanner" class="install-banner" hidden>
     <span class="ib-emoji" aria-hidden="true">📲</span>
     <span id="installText" class="ib-text"></span>
-    <button id="installBtn" class="ib-btn" type="button" hidden>追加</button>
-    <button id="installClose" class="ib-close" type="button" aria-label="閉じる">✕</button>
+    <button id="installBtn" class="pill-btn" type="button" hidden>追加</button>
+    <button id="installClose" class="icon-btn" type="button" aria-label="この案内を閉じる">✕</button>
   </div>
-
-  <!-- ====== 予算サマリー ====== -->
-  <section id="budgetBar" class="budget-bar" aria-live="polite">
-    <div class="budget-line">
-      <span class="budget-total">合計 <strong id="totalText">¥0</strong></span>
-      <span class="budget-of" id="budgetOfText"></span>
-    </div>
-    <div class="budget-meter" role="progressbar" aria-label="予算の使用率">
-      <div class="budget-meter-fill" id="budgetFill"></div>
-    </div>
-    <p class="budget-warn" id="budgetWarn" hidden>🐱 予算をちょっとオーバーしてるよ〜</p>
-  </section>
 
   <!-- ====== メイン（タブ切替） ====== -->
   <main class="app-main">
     <!-- リストタブ -->
-    <section id="tab-list" class="tab-panel" data-tab="list" hidden>
-      <!-- 作る献立（上部に表示・人数で量を調整・材料は下にまとめる） -->
+    <section id="tab-list" class="tab-panel" data-tab="list" role="tabpanel" aria-labelledby="tabbtn-list" hidden>
+      <!-- 作る献立（いちばん上に表示・人数で量を調整） -->
       <div id="planArea" class="plan-area" hidden></div>
+
+      <!-- のこり・合計・送る -->
+      <div id="listSummary" class="list-summary" hidden>
+        <div class="ls-main" aria-live="polite">
+          <strong id="leftText"></strong>
+          <span id="leftSub" class="ls-sub"></span>
+        </div>
+        <div id="totalWrap" class="ls-total">合計 <strong id="totalText">¥0</strong> <span id="budgetOfText" class="ls-sub"></span></div>
+        <button id="shareListBtn" class="mini-btn" type="button">📤 送る</button>
+        <div id="budgetMeter" class="budget-meter" role="progressbar" aria-label="予算の使用率" aria-valuemin="0" aria-valuemax="100" hidden>
+          <div id="budgetFill" class="budget-meter-fill"></div>
+        </div>
+        <p id="budgetWarn" class="budget-warn" hidden></p>
+      </div>
+
       <!-- 買い忘れ提案（購入周期から「そろそろ？」） -->
       <div id="dueArea" class="due-area" hidden>
         <div class="due-head">
-          <span>🔔 そろそろ買い忘れ？</span>
-          <button id="dueClose" class="due-close" type="button" aria-label="閉じる">✕</button>
+          <h2>🔔 そろそろ買い忘れ？</h2>
+          <button id="dueClose" class="icon-btn" type="button" aria-label="買い忘れの提案を閉じる">✕</button>
         </div>
-        <div id="dueChips" class="chip-wrap"></div>
+        <div id="dueChips" class="chip-scroll"></div>
       </div>
+
       <div id="completeBanner" class="complete-banner" hidden>
-        <div class="complete-emoji">🎉</div>
+        <div class="complete-emoji" aria-hidden="true">🎉</div>
         <p class="complete-title">コンプリート！</p>
         <p class="complete-sub">今日のお買い物、おつかれさま♪</p>
-        <button id="nextTripBtn" class="big-btn" type="button">🛍️ 次のお買い物に行く？</button>
+        <button id="nextTripBtn" class="big-btn" type="button">🧺 カゴを空にして、おわり</button>
       </div>
+
       <div id="listArea"></div>
       <div id="emptyState" class="empty-state" hidden>
-        <div class="empty-emoji">🧺</div>
+        <div class="empty-emoji" aria-hidden="true">🧺</div>
         <p class="empty-title">リストはまだ空っぽ</p>
-        <p class="empty-sub">下の「＋」から、買うものを追加してね</p>
+        <p class="empty-sub">下の欄に入れるか、「献立」から料理を選んでね。<br />「にんじん、玉ねぎ」のように、まとめて入れてもOK</p>
       </div>
     </section>
 
     <!-- よく買うものタブ -->
-    <section id="tab-staples" class="tab-panel" data-tab="staples" hidden>
+    <section id="tab-staples" class="tab-panel" data-tab="staples" role="tabpanel" aria-labelledby="tabbtn-staples" hidden>
       <h2 class="section-title">⭐ いつもの・よく買うもの</h2>
-      <p class="section-note">タップでリストに追加できます。長く使うほど、よく買うものが上に出てきます。</p>
+      <p class="section-note">タップでリストに入ります。使うほど、よく買うものが増えていきます。</p>
       <div id="staplesArea" class="chip-wrap"></div>
-      <div class="add-staple">
-        <input id="newStapleInput" class="text-input" type="text" inputmode="text"
-               placeholder="「いつもの」に登録（例：牛乳）" maxlength="30" />
-        <button id="addStapleBtn" class="pill-btn" type="button">登録</button>
-      </div>
+      <form id="stapleForm" class="input-row" autocomplete="off">
+        <input id="newStapleInput" class="text-input" type="text" enterkeyhint="done" aria-label="「いつもの」に登録する品名"
+               placeholder="「いつもの」に登録（例：牛乳）" maxlength="60" />
+        <button class="pill-btn" type="submit">登録</button>
+      </form>
     </section>
 
     <!-- 献立タブ（ホーム） -->
-    <section id="tab-menu" class="tab-panel is-active" data-tab="menu">
-      <!-- 称号・スタンプの進捗 -->
-      <div id="cookProgress" class="cook-progress">
-        <div class="cp-top">
-          <span class="cp-title-icon" id="cpIcon" aria-hidden="true">🍳</span>
-          <span class="cp-title-wrap">
-            <span class="cp-title-label">いまの称号</span>
-            <span class="cp-title-name" id="cpName">料理初心者</span>
-          </span>
-          <span class="cp-count" id="cpCount">作った献立 0種類</span>
-        </div>
-        <div class="cp-bar"><div class="cp-bar-fill" id="cpBarFill"></div></div>
+    <section id="tab-menu" class="tab-panel" data-tab="menu" role="tabpanel" aria-labelledby="tabbtn-menu">
+      <!-- 称号（タップでスタンプと称号コレクションを開く） -->
+      <button id="titleBadge" class="title-badge" type="button" aria-expanded="false" aria-controls="cookProgress">
+        <span class="tb-icon" id="tbIcon" aria-hidden="true">🍳</span>
+        <span class="tb-name" id="tbName">料理初心者</span>
+        <span class="tb-count" id="tbCount"></span>
+        <span class="tb-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div id="cookProgress" class="cook-progress" hidden>
+        <p class="cp-count" id="cpCount"></p>
         <p class="cp-next" id="cpNext"></p>
-        <div id="stampCard" class="stamp-card"></div>
+        <div id="stampCard"></div>
       </div>
 
       <!-- 献立／ズボラメシ の切り替え -->
-      <div class="menu-seg">
-        <button id="segRecipes" class="seg-btn is-active" type="button">🍳 献立</button>
-        <button id="segZubora" class="seg-btn" type="button">😋 ズボラメシ</button>
+      <div class="seg" role="group" aria-label="献立の種類">
+        <button id="segRecipes" class="seg-btn is-active" type="button" aria-pressed="true">🍳 献立</button>
+        <button id="segZubora" class="seg-btn" type="button" aria-pressed="false">😋 ズボラメシ</button>
       </div>
 
       <!-- 献立ペイン -->
       <div id="recipesPane">
-        <h2 class="section-title">🍳 作りたい料理から材料を検索</h2>
-        <p class="section-note">料理名を入力して「決定」を押すと、必要な材料を自動で検索。「これを作る」でお買い物リストに入ります（登録にない料理も自動で推定）。</p>
-
         <div class="recipe-search-wrap">
-          <div class="recipe-search">
-            <input id="recipeSearch" class="text-input" type="text" inputmode="text" autocomplete="off"
-                   placeholder="🔍 作りたい料理を入力（例：カレー）" maxlength="24" />
+          <div class="input-row">
+            <input id="recipeSearch" class="text-input" type="text" autocomplete="off" enterkeyhint="search"
+                   aria-label="作りたい料理や食材で探す" placeholder="🔍 料理や食材で探す" maxlength="24" />
             <button id="recipeDecideBtn" class="pill-btn" type="button">決定</button>
           </div>
-          <div id="recipeSuggest" class="recipe-suggest" hidden></div>
+          <div id="recipeSuggest" class="suggest-box is-below" hidden></div>
         </div>
 
-        <div id="recipeResult" class="recipe-result" hidden></div>
+        <div id="genreChips" class="chip-scroll" role="group" aria-label="献立のしぼりこみ"></div>
 
-        <div id="recipeArea" class="recipe-grid"></div>
+        <div class="tool-row">
+          <button id="luckyBtn" class="ghost-btn" type="button">🎲 おまかせで選ぶ</button>
+          <button id="customOpen" class="ghost-btn" type="button" aria-expanded="false" aria-controls="customForm">✏️ 自分の献立</button>
+        </div>
 
+        <form id="customForm" class="custom-form" autocomplete="off" hidden>
+          <h2 id="customTitle">✏️ 自分の献立をつくる</h2>
+          <label class="field">
+            <span class="field-label">献立の名前</span>
+            <input id="recipeName" class="text-input" type="text" maxlength="20" placeholder="例：わが家の鍋" />
+          </label>
+          <label class="field">
+            <span class="field-label">材料（2人分）</span>
+            <span class="field-sub">「、」や改行で区切ってね。数は「たまご×3」のように書けます</span>
+            <textarea id="recipeItems" class="text-input" rows="3" maxlength="600" placeholder="例：白菜、鶏もも肉、豆腐、ねぎ、ポン酢"></textarea>
+          </label>
+          <div class="tool-row">
+            <button id="customCancel" class="ghost-btn" type="button">やめる</button>
+            <button id="saveRecipeBtn" class="pill-btn" type="submit">保存する</button>
+          </div>
+        </form>
+
+        <div id="recipeInfo" class="recipe-info" role="status" hidden></div>
         <div id="recipeNoMatch" class="recipe-nomatch" hidden></div>
-
-        <h2 class="section-title" style="margin-top:18px;">✏️ 自分の献立をつくる</h2>
-        <p class="section-note">保存すると献立の上部に表示され、「これを作る」で材料がリストに入ります。</p>
-        <label class="field" style="margin-bottom:8px;">
-          <span class="field-label">献立の名前</span>
-          <input id="recipeName" class="text-input" type="text" maxlength="20"
-                 placeholder="例：わが家の鍋" style="margin-top:8px;" />
-        </label>
-        <label class="field">
-          <span class="field-label">材料（読点「、」や改行で区切る）</span>
-          <textarea id="recipeItems" class="text-input" rows="3"
-                    placeholder="例：白菜、鶏もも肉、豆腐、ねぎ、ポン酢"
-                    style="margin-top:8px; resize:vertical; line-height:1.6;"></textarea>
-        </label>
-        <button id="saveRecipeBtn" class="ghost-btn" type="button" style="margin:0 4px;">＋ この献立を保存</button>
+        <div id="recipeArea" class="recipe-grid"></div>
       </div>
 
       <!-- ズボラメシペイン -->
       <div id="zuboraPane" hidden>
-        <h2 class="section-title">😋 ズボラメシ（時短・節約）</h2>
-        <p class="section-note">20代ひとり暮らし向けのヘルシー節約めし・米類・麺類などから、かんたんメニューを「これを作る」でリストに追加できます。</p>
-        <div id="zuboraCats" class="chip-wrap"></div>
+        <p class="section-note">時短・節約の一人分メニュー。ひとり暮らしの節約ヘルシーめしもあります。</p>
+        <div id="zuboraCats" class="chip-scroll" role="group" aria-label="ズボラメシの種類"></div>
         <div id="zuboraArea" class="recipe-grid"></div>
       </div>
     </section>
 
-    <!-- お店タブ（Phase 3：位置情報・オンライン時のみ） -->
-    <section id="tab-stores" class="tab-panel" data-tab="stores" hidden>
+    <!-- お店タブ（位置情報・オンライン時のみ） -->
+    <section id="tab-stores" class="tab-panel" data-tab="stores" role="tabpanel" aria-labelledby="tabbtn-stores" hidden>
       <h2 class="section-title">🗺️ 近くのお店</h2>
       <p class="section-note">現在地から近いスーパー・ドラッグストア等を探します。オンライン時のみ・位置情報の許可が必要です（地図データ © OpenStreetMap）。</p>
 
       <div class="store-actions">
         <button id="findStoresBtn" class="big-btn" type="button">📍 近くのお店を探す</button>
       </div>
-      <div id="storeStatus" class="store-status" hidden></div>
+      <div id="storeStatus" class="store-status" role="status" hidden></div>
 
       <div id="mapWrap" class="map-wrap" hidden>
         <div id="map"></div>
@@ -293,14 +297,14 @@
       <div id="storeResults" class="store-results"></div>
 
       <div id="savedWrap" hidden>
-        <h2 class="section-title" style="margin-top:18px;">⭐ 保存したお店</h2>
+        <h2 class="section-title">⭐ 保存したお店</h2>
         <p class="section-note">回りたいお店にチェック → 「効率ルートを計算」で、現在地から近い順の回り方を提案します。</p>
         <div id="savedStores" class="store-results"></div>
         <div class="store-actions">
           <button id="routeBtn" class="big-btn ghost" type="button">🧭 効率ルートを計算</button>
         </div>
         <div id="routeArea" class="route-area" hidden>
-          <div class="route-head">🧭 お店をまわる順番</div>
+          <h3 class="route-head">🧭 お店をまわる順番</h3>
           <div id="routeList"></div>
           <div id="inStoreRoute" class="instore-route"></div>
         </div>
@@ -308,107 +312,122 @@
     </section>
 
     <!-- 設定タブ -->
-    <section id="tab-settings" class="tab-panel" data-tab="settings" hidden>
+    <section id="tab-settings" class="tab-panel" data-tab="settings" role="tabpanel" aria-labelledby="tabbtn-settings" hidden>
       <h2 class="section-title">⚙️ 設定</h2>
 
-      <div class="field" style="margin-bottom:8px;">
+      <div class="field">
         <span class="field-label">🎨 テーマ</span>
-        <span class="field-sub">「おまかせ」は端末の設定に合わせて自動でライト/ダークに</span>
-      </div>
-      <div class="theme-seg" role="group" aria-label="テーマの切り替え">
-        <button class="seg-btn theme-btn" type="button" data-theme-val="auto">🌗 おまかせ</button>
-        <button class="seg-btn theme-btn" type="button" data-theme-val="light">☀️ ライト</button>
-        <button class="seg-btn theme-btn" type="button" data-theme-val="dark">🌙 ダーク</button>
+        <span class="field-sub">「おまかせ」は端末の設定に合わせて切り替わります</span>
+        <div class="seg" role="group" aria-label="テーマの切り替え">
+          <button class="seg-btn theme-btn" type="button" data-theme-val="auto">🌗 おまかせ</button>
+          <button class="seg-btn theme-btn" type="button" data-theme-val="light">☀️ ライト</button>
+          <button class="seg-btn theme-btn" type="button" data-theme-val="dark">🌙 ダーク</button>
+        </div>
       </div>
 
-      <label class="field">
-        <span class="field-label">今回の予算</span>
-        <span class="field-input-yen">
+      <div class="setting-row">
+        <span>
+          <span class="field-label">いつもの人数</span>
+          <span class="field-sub">献立を選んだときの人数</span>
+        </span>
+        <span id="servingsBox"></span>
+      </div>
+
+      <label class="setting-row">
+        <span>
+          <span class="field-label">今回の予算</span>
+          <span class="field-sub">こえると、お知らせします</span>
+        </span>
+        <span class="field-yen">
           <span>¥</span>
-          <input id="budgetInput" class="text-input" type="number" inputmode="numeric"
-                 min="0" step="100" placeholder="例：5000" />
+          <input id="budgetInput" type="number" inputmode="numeric" enterkeyhint="done" min="0" step="100" placeholder="5000" />
         </span>
       </label>
 
-      <label class="toggle-field">
+      <label class="setting-row">
         <span>
           <span class="field-label">売り場順にならべる</span>
-          <span class="field-sub">野菜→お肉→…の順でカード表示</span>
+          <span class="field-sub">野菜 → お魚 → お肉 … の順で表示</span>
         </span>
-        <input id="sortToggle" type="checkbox" class="switch" checked />
+        <input id="sortToggle" type="checkbox" class="switch" />
       </label>
 
-      <label class="toggle-field">
+      <label class="setting-row">
         <span>
-          <span class="field-label">合計金額を表示</span>
-          <span class="field-sub">単価から自動でカゴ合計を計算</span>
+          <span class="field-label">値段と合計を表示</span>
+          <span class="field-sub">単価を入れると、合計が出ます</span>
         </span>
-        <input id="budgetToggle" type="checkbox" class="switch" checked />
+        <input id="budgetToggle" type="checkbox" class="switch" />
       </label>
 
-      <label class="toggle-field">
+      <label class="setting-row">
         <span>
-          <span class="field-label">買い忘れ提案</span>
-          <span class="field-sub">買った周期から「そろそろ？」をお知らせ</span>
+          <span class="field-label">買い忘れのお知らせ</span>
+          <span class="field-sub">買う周期から「そろそろ？」を提案</span>
         </span>
-        <input id="reminderToggle" type="checkbox" class="switch" checked />
+        <input id="reminderToggle" type="checkbox" class="switch" />
       </label>
 
-      <h2 class="section-title" style="margin-top:18px;">🧺 買い忘れ・在庫</h2>
-      <p class="section-note">カゴに入れた品は自動で記録され、買う周期を学習します。周期は調整できます。</p>
-      <div id="inventoryArea" class="inventory-area"></div>
+      <h2 class="section-title">🏠 家にある調味料など</h2>
+      <p class="section-note">ここにあるものは、献立を選んでもリストに入りません。切らしたら ✕ を押してね。</p>
+      <div id="pantryArea" class="chip-wrap"></div>
 
+      <h2 class="section-title">🧺 買い物の記録</h2>
+      <p class="section-note">カゴに入れた品の「買う周期」を覚えます。周期は直せます。</p>
+      <div id="inventoryArea"></div>
+
+      <h2 class="section-title">🧹 リストのおかたづけ</h2>
       <div class="settings-actions">
-        <button id="clearCheckedBtn" class="ghost-btn" type="button">✅ 完了したものを消す</button>
+        <button id="clearCheckedBtn" class="ghost-btn" type="button">✅ カゴに入れたものを片付ける</button>
         <button id="clearAllBtn" class="ghost-btn danger" type="button">🗑 リストを全部消す</button>
       </div>
 
-      <h2 class="section-title" style="margin-top:18px;">💾 バックアップ・お引っこし</h2>
-      <p class="section-note">リスト・献立・写真・称号をファイルに保存できます。機種変更のときは、新しいスマホでこのアプリを開いて「復元」してね。</p>
-      <div class="settings-actions" style="margin-top:8px;">
+      <h2 class="section-title">💾 バックアップ・お引っこし</h2>
+      <p class="section-note">リスト・献立・写真・称号・お店をファイルに保存できます。機種変更のときは、新しいスマホでこのアプリを開いて「復元」してね。</p>
+      <div class="settings-actions">
         <button id="exportBtn" class="ghost-btn" type="button">💾 データをファイルに保存</button>
         <button id="importBtn" class="ghost-btn" type="button">📂 ファイルから復元する</button>
       </div>
-      <input id="importFile" type="file" accept=".json,application/json" hidden />
+      <input id="importFile" type="file" accept=".json,application/json" aria-label="復元するファイル" hidden />
 
       <p class="settings-note">
         データはこの端末の中だけに保存されます（ログイン不要・無料・オフラインOK）。<br />
         ブラウザのデータを消すと、リストも消えるのでご注意ください。
       </p>
-      <p class="settings-ver">おかいものメモ Phase 3 · v2.2.1</p>
+      <p class="settings-ver">おかいものメモ v2.3</p>
     </section>
   </main>
 
   <!-- ====== 下部：追加バー（リストタブのみ表示） ====== -->
-  <div id="addBar" class="add-bar" style="display:none;">
+  <div id="addBar" class="add-bar" hidden>
     <div id="suggestBox" class="suggest-box" hidden></div>
     <form id="addForm" class="add-form" autocomplete="off">
-      <input id="nameInput" class="add-name" type="text" inputmode="text"
-             placeholder="買うものを入力…" maxlength="40" aria-label="買うものの名前" />
-      <input id="qtyInput" class="add-qty" type="number" inputmode="numeric"
-             min="1" step="1" value="1" aria-label="数量" />
-      <button id="addBtn" class="add-submit" type="submit" aria-label="リストに追加">＋</button>
+      <input id="nameInput" class="add-name" type="text" enterkeyhint="done"
+             placeholder="買うものを入れてね" maxlength="200" aria-label="買うものの名前" />
+      <input id="qtyInput" class="add-qty" type="number" inputmode="numeric" enterkeyhint="done"
+             min="1" max="99" step="1" value="1" aria-label="数" />
+      <button class="add-submit" type="submit" aria-label="リストに追加">＋</button>
     </form>
   </div>
 
   <!-- ====== タブバー ====== -->
-  <nav class="tab-bar" role="tablist">
-    <button class="tab-btn" data-target="list" role="tab" aria-selected="false">
-      <span class="tab-ico">🧺</span><span class="tab-lbl">リスト</span>
+  <div class="tab-bar" role="tablist" aria-label="画面の切り替え">
+    <button id="tabbtn-list" class="tab-btn" type="button" data-target="list" role="tab" aria-controls="tab-list" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">🧺</span><span class="tab-lbl">リスト</span><span id="tabBadge" class="tab-badge" hidden></span>
     </button>
-    <button class="tab-btn is-active" data-target="menu" role="tab" aria-selected="true">
-      <span class="tab-ico">🍳</span><span class="tab-lbl">献立</span>
+    <button id="tabbtn-menu" class="tab-btn" type="button" data-target="menu" role="tab" aria-controls="tab-menu" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">🍳</span><span class="tab-lbl">献立</span>
     </button>
-    <button class="tab-btn" data-target="stores" role="tab" aria-selected="false">
-      <span class="tab-ico">🗺️</span><span class="tab-lbl">お店</span>
+    <button id="tabbtn-stores" class="tab-btn" type="button" data-target="stores" role="tab" aria-controls="tab-stores" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">🗺️</span><span class="tab-lbl">お店</span>
     </button>
-    <button class="tab-btn" data-target="staples" role="tab" aria-selected="false">
-      <span class="tab-ico">⭐</span><span class="tab-lbl">よく買う</span>
+    <button id="tabbtn-staples" class="tab-btn" type="button" data-target="staples" role="tab" aria-controls="tab-staples" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">⭐</span><span class="tab-lbl">よく買う</span>
     </button>
-    <button class="tab-btn" data-target="settings" role="tab" aria-selected="false">
-      <span class="tab-ico">⚙️</span><span class="tab-lbl">設定</span>
+    <button id="tabbtn-settings" class="tab-btn" type="button" data-target="settings" role="tab" aria-controls="tab-settings" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true">⚙️</span><span class="tab-lbl">設定</span>
     </button>
-  </nav>
+  </div>
 
   <!-- ご褒美演出のレイヤー -->
   <div id="rewardLayer" class="reward-layer" aria-hidden="true"></div>

@@ -1,11 +1,11 @@
 /* =========================================================================
- * app.js — おかいものメモ Phase 1（コアロジック）
- *  - リストCRUD ＋ localStorage 永続化
+ * app.js — おかいものメモ（コアロジック）
+ *  - リストCRUD ＋ localStorage 永続化（壊れたデータでも必ず起動する）
  *  - 予測入力（学習辞書 catalog）＋ サジェスト ＋「いつもの」
- *  - 売り場順の並び替え（categories.js）
- *  - 予算・合計金額の概算
- *  - ご褒美演出
- * 依存：categories.js（window.OKAIMONO_CATEGORIES）
+ *  - 売り場順の並び替え（categories.js）／予算・合計／買い忘れ・在庫
+ *  - 献立（recipes.js）→ 材料をリストへ。家にある調味料・買い足し・次の買い物の管理
+ *  - 料理写真・称号・シェア・バックアップ・ご褒美演出
+ * 依存：categories.js（window.OKAIMONO_CATEGORIES）、recipes.js（window.OKAIMONO_RECIPES）
  * ========================================================================= */
 /* クリックジャッキング対策（保険）。
  * GitHub Pages ではHTTPヘッダ(X-Frame-Options/CSP frame-ancestors)を付けられないため、
@@ -26,6 +26,9 @@
 
   var APP_START = Date.now();   // ローディング画面の最低表示時間の計測に使う
   var CAT = window.OKAIMONO_CATEGORIES;
+  var R = window.OKAIMONO_RECIPES;
+  var DAY = 86400000;
+  var MAX_QTY = 99;
 
   /* ---------- localStorage キー ---------- */
   var KEYS = {
@@ -38,89 +41,239 @@
     recipes:   'okaimono.recipes',
     cooks:     'okaimono.cooks',     // 献立ごとの「作った回数」
     photos:    'okaimono.photos',    // 献立ごとの料理写真（dataURL）
-    plans:     'okaimono.plans'      // これから作る献立 [{id,name,emoji,servings,items}]
+    plans:     'okaimono.plans',     // これから作る献立
+    pantry:    'okaimono.pantry',    // 「家にある」調味料など（献立から省く）
+    favs:      'okaimono.favs'       // お気に入りの献立
   };
+  var STORES_KEY = 'okaimono.stores';   // stores.js が持つ「保存したお店」（バックアップには含める）
+  var UI_KEY = 'okaimono.ui';           // 最後に見ていたタブ（この端末だけの一時的なもの）
 
   // このアプリのURL（SNSシェアのフォールバック用）
   var APP_URL = location.href.split('#')[0].split('?')[0];
 
-  /* ---------- 状態 ---------- */
-  var state = {
-    items:     load(KEYS.items, []),
-    catalog:   load(KEYS.catalog, []),
-    staples:   load(KEYS.staples, []),
-    budget:    load(KEYS.budget, { amount: 0 }),
-    settings:  load(KEYS.settings, { sortByAisle: true, showBudget: true }),
-    inventory: load(KEYS.inventory, []),   // [{name,lastBought,intervalDays,history,manual}]
-    recipes:   load(KEYS.recipes, []),     // ユーザー自作の献立
-    cooks:     load(KEYS.cooks, {}),       // { recipeId: {count,last} }
-    photos:    load(KEYS.photos, {}),      // { recipeId: dataURL }
-    plans:     load(KEYS.plans, [])        // これから作る献立
+  /* =====================================================================
+   * 読み込んだデータの検査
+   *  - 端末の不調や手で直したバックアップなど、想定外の形でも「使える分だけ」にして必ず起動する。
+   * ===================================================================== */
+  function map() { return Object.create(null); }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function rows(v) { return Array.isArray(v) ? v.filter(isObj) : []; }
+  function text(v, max) {
+    if (typeof v === 'number') v = String(v);
+    return typeof v === 'string' ? v.trim().slice(0, max || 60) : '';
+  }
+  function num(v, lo, hi, dflt) {
+    v = (v === null || v === '' || typeof v === 'boolean') ? NaN : Number(v);
+    return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt;
+  }
+  function int(v, lo, hi, dflt) { v = num(v, lo, hi, dflt); return v === dflt ? v : Math.round(v); }
+  function priceOf(v) { return v == null ? null : num(v, 0, 9999999, null); }
+  function flags(v) {
+    var out = map();
+    if (isObj(v)) Object.keys(v).forEach(function (k) { if (v[k]) out[k] = true; });
+    return out;
+  }
+  function ingredients(v) {
+    var seen = map(), out = [];
+    rows(v).forEach(function (it) {
+      var n = text(it.name, 40);
+      if (!n || seen[n]) return;
+      seen[n] = true;
+      out.push({ name: n, qty: int(it.qty, 1, MAX_QTY, 1), unit: text(it.unit, 10) });
+    });
+    return out;
+  }
+  function names(v) {
+    var seen = map();
+    return (Array.isArray(v) ? v : []).map(function (n) { return text(n, 40); })
+      .filter(function (n) { return n && !seen[n] && (seen[n] = true); });
+  }
+
+  var CLEAN = {
+    items: function (v) {
+      var ids = map();
+      return rows(v).map(function (it) {
+        var name = text(it.name, 40);
+        if (!name) return null;
+        var id = text(it.id, 40);
+        if (!id || ids[id]) id = uid();
+        ids[id] = true;
+        var o = {
+          id: id, name: name, category: CAT.classify(name),
+          qty: int(it.qty, 1, MAX_QTY, 1), unit: text(it.unit, 10),
+          price: priceOf(it.price), prevPrice: priceOf(it.prevPrice),
+          checked: it.checked === true, checkedAt: num(it.checkedAt, 0, Infinity, undefined),
+          addedAt: num(it.addedAt, 0, Infinity, 0)
+        };
+        if (it.fromPlan === true) {
+          o.fromPlan = true;
+          o.need = int(it.need, 0, MAX_QTY, o.qty);
+          o.own = int(it.own, 0, MAX_QTY, 0);
+          o.extra = int(it.extra, 0, MAX_QTY, 0);
+          o.adj = int(it.adj, -MAX_QTY, MAX_QTY, 0);
+        }
+        return o;
+      }).filter(Boolean);
+    },
+    catalog: function (v) {
+      var seen = map();
+      return rows(v).map(function (c) {
+        var name = text(c.name, 40);
+        if (!name || seen[name]) return null;
+        seen[name] = true;
+        return {
+          name: name, category: CAT.classify(name), count: int(c.count, 0, 1e6, 0),
+          lastUsed: num(c.lastUsed, 0, Infinity, 0), defaultUnit: text(c.defaultUnit, 10), defaultPrice: priceOf(c.defaultPrice)
+        };
+      }).filter(Boolean);
+    },
+    staples: names,
+    budget: function (v) { return { amount: isObj(v) ? int(v.amount, 0, 9999999, 0) : 0 }; },
+    settings: function (v) {
+      var s = isObj(v) ? v : {};
+      ['sortByAisle', 'showBudget', 'showReminder'].forEach(function (k) { if (typeof s[k] !== 'boolean') s[k] = true; });
+      s.servings = int(s.servings, 1, 20, 2);
+      if (s.titleSeen !== undefined) s.titleSeen = int(s.titleSeen, 0, 9, 0);
+      return s;
+    },
+    inventory: function (v) {
+      var seen = map();
+      return rows(v).map(function (i) {
+        var name = text(i.name, 40);
+        if (!name || seen[name]) return null;
+        seen[name] = true;
+        return {
+          name: name, lastBought: num(i.lastBought, 0, Infinity, 0), intervalDays: int(i.intervalDays, 1, 365, 7),
+          history: (Array.isArray(i.history) ? i.history : []).filter(function (t) { return typeof t === 'number' && isFinite(t); }).slice(-8),
+          manual: i.manual === true
+        };
+      }).filter(Boolean);
+    },
+    recipes: function (v) {
+      var ids = map();
+      return rows(v).map(function (r) {
+        var name = text(r.name, 40), items = ingredients(r.items);
+        if (!name || !items.length) return null;
+        var id = text(r.id, 40);
+        if (!id || ids[id]) id = 'u' + uid();
+        ids[id] = true;
+        return { id: id, name: name, emoji: text(r.emoji, 8) || '🍽️', custom: true, items: items };
+      }).filter(Boolean);
+    },
+    cooks: function (v) {
+      var out = {};
+      if (isObj(v)) Object.keys(v).forEach(function (k) {
+        var n = isObj(v[k]) ? int(v[k].count, 0, 99999, 0) : 0;
+        if (n > 0) out[k] = { count: n, last: num(v[k].last, 0, Infinity, 0) };
+      });
+      return out;
+    },
+    photos: function (v) {
+      var out = {};
+      if (isObj(v)) Object.keys(v).forEach(function (k) {
+        if (typeof v[k] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v[k])) out[k] = v[k];
+      });
+      return out;
+    },
+    plans: function (v) {
+      return rows(v).map(function (p) {
+        var name = text(p.name, 40), items = ingredients(p.items);
+        if (!name) return null;
+        return {
+          id: text(p.id, 40) || 'p' + uid(), rid: text(p.rid, 80), name: name, emoji: text(p.emoji, 8) || '🍽️',
+          servings: int(p.servings, 1, 20, 2), base: int(p.base, 1, 20, 2), items: items,
+          skip: flags(p.skip), got: flags(p.got), done: p.done === true, doneAt: num(p.doneAt, 0, Infinity, 0),
+          legacy: !isObj(p.got)     // v2.2 以前の形（買った・外したの記録がない）
+        };
+      }).filter(Boolean);
+    },
+    pantry: names,
+    favs: names
   };
-  // 後から増えた設定のデフォルト
-  if (state.settings.showReminder === undefined) state.settings.showReminder = true;
+
+  /* ---------- ストレージ ---------- */
+  var savedJson = map();     // 最後に書いた内容。変わったキーだけを書く（タブを2つ開いていても巻き戻さない）
+  var frozen = false;        // 復元の直後など、もう書いてはいけないとき
+  var lastFullWarn = 0;
+
+  function readRaw(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : undefined;
+    } catch (e) { return undefined; }
+  }
+  function save(key, value) {
+    if (frozen) return false;
+    var json = JSON.stringify(value);
+    if (savedJson[key] === json) return true;
+    try {
+      localStorage.setItem(key, json);
+      savedJson[key] = json;
+      return true;
+    } catch (e) {
+      // だまって消えるのがいちばん困るので、保存できなかったことは必ず伝える。
+      if (Date.now() - lastFullWarn > 20000) {
+        lastFullWarn = Date.now();
+        setTimeout(function () {
+          toast('⚠️ 端末の保存容量がいっぱいで、変更を保存できませんでした。写真を減らしてみてね', { ms: 6000 });
+        }, 0);
+      }
+      return false;
+    }
+  }
+  function persist() {
+    Object.keys(KEYS).forEach(function (k) {
+      if (k !== 'photos') save(KEYS[k], state[k]);   // 写真は大きいので別に保存する
+    });
+  }
+
+  /* ---------- 状態 ---------- */
+  var state = {};
+  Object.keys(KEYS).forEach(function (k) { state[k] = CLEAN[k](readRaw(KEYS[k])); });
+
   // 称号の「演出済みレベル」。初回は今のレベルにそろえて、過去分の連続演出を防ぐ。
   if (state.settings.titleSeen === undefined) {
     state.settings.titleSeen = currentTitleIndex(distinctCookedCount());
   }
-
-  // 初回起動なら「いつもの」のおすすめを少しだけ用意（消してもOK）。
-  if (state.staples.length === 0 && state.items.length === 0 && state.catalog.length === 0) {
-    state.staples = ['牛乳', 'たまご', '食パン', 'お米', 'トイレットペーパー', 'キャベツ'];
-    save(KEYS.staples, state.staples);
-  }
-
-  /* ---------- ストレージ ---------- */
-  function load(key, fallback) {
-    try {
-      var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
+  // 初回起動だけ「いつもの」のおすすめを用意（消したら、もう勝手に戻さない）。
+  if (!state.settings.seeded) {
+    if (!state.staples.length && !state.items.length && !state.catalog.length) {
+      state.staples = ['牛乳', 'たまご', '食パン', 'お米', 'トイレットペーパー', 'キャベツ'];
     }
+    state.settings.seeded = true;
   }
-  function save(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 容量超過など */ }
-  }
-  function persist() {
-    save(KEYS.items, state.items);
-    save(KEYS.catalog, state.catalog);
-    save(KEYS.staples, state.staples);
-    save(KEYS.budget, state.budget);
-    save(KEYS.settings, state.settings);
-    save(KEYS.inventory, state.inventory);
-    save(KEYS.recipes, state.recipes);
-    save(KEYS.cooks, state.cooks);
-    save(KEYS.plans, state.plans);
-  }
-  // 写真は容量が大きいので persist() とは分けて保存する。
-  function savePhotos() {
-    try {
-      localStorage.setItem(KEYS.photos, JSON.stringify(state.photos));
-      return true;
-    } catch (e) {
-      toast('写真の保存容量がいっぱいです🙏');
-      return false;
-    }
-  }
+  migratePlans();
+  persist();
 
   /* ---------- DOM ヘルパ ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
-  function el(tag, cls, text) {
+  function el(tag, cls, txt) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
+    if (txt != null) n.textContent = txt;
     return n;
   }
+  function btn(cls, txt, fn, label) {
+    var b = el('button', cls, txt);
+    b.type = 'button';
+    if (label) b.setAttribute('aria-label', label);
+    if (fn) b.addEventListener('click', fn);
+    return b;
+  }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function yen(n) { return '¥' + Number(n).toLocaleString('ja-JP'); }
+  function clampQty(n) { return Math.max(1, Math.min(MAX_QTY, Math.round(n) || 1)); }
+  function calmMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // 日本語変換の確定の Enter を「決定」と取りちがえない
+  function composing(e) { return e.isComposing || e.keyCode === 229; }
 
   /* =====================================================================
    * 予測学習（catalog）
    * ===================================================================== */
   function catalogEntry(name) {
-    var n = name.trim();
     for (var i = 0; i < state.catalog.length; i++) {
-      if (state.catalog[i].name === n) return state.catalog[i];
+      if (state.catalog[i].name === name) return state.catalog[i];
     }
     return null;
   }
@@ -129,96 +282,128 @@
   function learn(item) {
     var entry = catalogEntry(item.name);
     if (!entry) {
-      entry = {
-        name: item.name,
-        category: item.category,
-        count: 0,
-        lastUsed: 0,
-        defaultUnit: item.unit || '',
-        defaultPrice: null
-      };
+      entry = { name: item.name, category: item.category, count: 0, lastUsed: 0, defaultUnit: item.unit || '', defaultPrice: null };
       state.catalog.push(entry);
     }
     entry.count += 1;
     entry.lastUsed = Date.now();
-    entry.category = item.category;
-    if (item.unit) entry.defaultUnit = item.unit;
-    if (item.price != null && item.price !== '') entry.defaultPrice = Number(item.price);
+    if (item.price != null) entry.defaultPrice = item.price;
   }
 
-  // 単価が後から入力されたら、それも辞書に反映しておく（次回の自動補完用）。
-  function rememberPrice(name, price) {
-    var entry = catalogEntry(name);
-    if (entry && price != null && price !== '') entry.defaultPrice = Number(price);
+  function byUse(a, b) {
+    return (b.count - a.count) || ((b.lastUsed || 0) - (a.lastUsed || 0));
   }
 
-  // 入力文字列に対するサジェスト候補（頻度→最近使った順）。
+  // はじめて使う人でも候補が出るよう、よくある品名も持っておく。
+  var COMMON = (function () {
+    var seen = map(), out = [];
+    ('牛乳 たまご 食パン バナナ りんご みかん いちご ヨーグルト チーズ バター マヨネーズ ケチャップ 納豆 豆腐 キャベツ レタス トマト きゅうり にんじん 玉ねぎ じゃがいも ' +
+     'お茶 コーヒー ビール アイス チョコレート ポテトチップス ハム ベーコン ウインナー 冷凍うどん 冷凍餃子 カップ麺 ' +
+     'トイレットペーパー ティッシュ 洗剤 柔軟剤 シャンプー ハンドソープ 歯磨き粉 ゴミ袋 ラップ アルミホイル キッチンペーパー スポンジ 電池').split(' ')
+      .concat(R.list.concat(R.zubora).reduce(function (a, r) { return a.concat(r.items.map(function (i) { return i.name; })); }, []))
+      .forEach(function (n) { if (!seen[n]) { seen[n] = true; out.push(n); } });
+    return out;
+  })();
+
+  // 入力文字列に対するサジェスト候補（よく買う順 → よくある品名）。
   function suggestFor(query) {
-    var q = query.trim().toLowerCase();
-    var pool = state.catalog.slice();
-    // 既にリストにある名前は候補から外す（重複追加を避ける）。
-    var inList = {};
-    state.items.forEach(function (it) { inList[it.name] = true; });
-
-    var matched = pool.filter(function (c) {
-      if (inList[c.name]) return false;
-      if (!q) return true;
-      return c.name.toLowerCase().indexOf(q) !== -1;
+    var inList = map(), out = [], seen = map();
+    state.items.forEach(function (it) { if (!it.checked) inList[it.name] = true; });
+    function hit(name) { return !query || R.match(name, query) !== -1; }
+    state.catalog.slice().sort(byUse).forEach(function (c) {
+      if (inList[c.name] || seen[c.name] || !hit(c.name)) return;
+      seen[c.name] = true; out.push(c);
     });
-    matched.sort(function (a, b) {
-      if (b.count !== a.count) return b.count - a.count;
-      return (b.lastUsed || 0) - (a.lastUsed || 0);
-    });
-    return matched.slice(0, 8);
+    if (query) {
+      COMMON.map(function (n) { return { n: n, at: R.match(n, query) }; })
+        .filter(function (x) { return x.at !== -1 && !inList[x.n] && !seen[x.n] && x.n !== query; })
+        .sort(function (a, b) { return (a.at > 0) - (b.at > 0) || a.n.length - b.n.length; })
+        .forEach(function (x) { out.push({ name: x.n, category: CAT.classify(x.n), count: 0, defaultPrice: null }); });
+    }
+    return out.slice(0, 8);
   }
 
   /* =====================================================================
    * アイテム操作
    * ===================================================================== */
-  function addItem(name, qty, opts) {
-    name = (name || '').trim();
-    if (!name) return null;
-    opts = opts || {};
-
-    // 同名が未完了で既にあれば数量だけ増やす。
-    var existing = null;
-    for (var i = 0; i < state.items.length; i++) {
-      if (state.items[i].name === name && !state.items[i].checked) { existing = state.items[i]; break; }
-    }
-    if (existing) {
-      existing.qty += (qty || 1);
-      learn(existing);
-      persist();
-      render();
-      flashCard(existing.id);
-      return existing;
-    }
-
-    var entry = catalogEntry(name);
-    var item = {
-      id: uid(),
-      name: name,
-      category: opts.category || (entry && entry.category) || CAT.classify(name),
-      qty: qty || 1,
-      unit: opts.unit || (entry && entry.defaultUnit) || '',
-      price: (opts.price != null ? opts.price
-             : (entry && entry.defaultPrice != null ? entry.defaultPrice : null)),
-      // 前回この場所で買ったときの値段（catalogの値が変わっても比較用にこのまま残す）
-      prevPrice: (entry && entry.defaultPrice != null) ? entry.defaultPrice : null,
-      checked: false,
-      addedAt: Date.now()
-    };
-    state.items.push(item);
-    learn(item);
-    persist();
-    render();
-    flashCard(item.id);
-    return item;
-  }
-
   function findItem(id) {
     for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
     return null;
+  }
+  // まだ買っていない同じ品（たまねぎ／玉ねぎ のような書き方の違いも同じとみなす）。
+  function findOpen(name) {
+    var near = null;
+    for (var i = 0; i < state.items.length; i++) {
+      var it = state.items[i];
+      if (it.checked) continue;
+      if (it.name === name) return it;
+      if (!near && R.sameName(it.name, name)) near = it;
+    }
+    return near;
+  }
+  function makeItem(name, qty) {
+    var entry = catalogEntry(name);
+    var price = entry ? entry.defaultPrice : null;
+    return {
+      id: uid(), name: name, category: CAT.classify(name), qty: clampQty(qty), unit: (entry && entry.defaultUnit) || '',
+      price: price, prevPrice: price,     // 前回の値段は、今回の値段と比べるために残す
+      checked: false, addedAt: Date.now()
+    };
+  }
+
+  // 保存・描画なしの追加。もう入っていれば数を足す。
+  function putItem(name, qty) {
+    var it = findOpen(name), merged = !!it;
+    if (it) {
+      if (it.fromPlan) it.extra = Math.min(MAX_QTY, (it.extra || 0) + qty);
+      it.qty = it.fromPlan ? planQty(it) : clampQty(it.qty + qty);
+    } else {
+      it = makeItem(name, qty);
+      state.items.push(it);
+    }
+    learn(it);
+    return { item: it, merged: merged };
+  }
+  function addItem(name, qty) {
+    name = text(name, 40);
+    if (!name) return null;
+    var res = putItem(name, clampQty(qty || 1));
+    persist();
+    render();
+    flashCard(res.item.id);
+    if (res.merged) toast('「' + res.item.name + '」はもうあるので、×' + res.item.qty + ' にしたよ');
+    return res.item;
+  }
+
+  // 「にんじん、玉ねぎ×2」「牛乳 2本」や、家族から届いたリスト（・で始まる行）を品物に分ける。
+  var COUNTER = '(?:個|本|袋|パック|枚|缶|箱|玉|束|丁|房|切れ|つ|点|セット)';
+  function parseList(str) {
+    var lines = String(str || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var bullets = lines.filter(function (l) { return /^[・●○□☐▢•\-*]/.test(l); });
+    if (bullets.length) lines = bullets;
+    else if (lines.length > 1) lines = lines.filter(function (l) { return !/^(🧺|🍳|✅)/.test(l); });
+    var out = [];
+    lines.forEach(function (line) {
+      line.replace(/^[・●○□☐▢•\-*]\s*/, '').split(/[、,，]/).forEach(function (part) {
+        var name = part.trim(), qty = 0;
+        var half = name.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+        var m = half.match(/^(.*?\S)\s*[×xX✕]\s*(\d{1,2})$/) || half.match(new RegExp('^(.*?[^\\d\\s.])\\s*(\\d{1,2})' + COUNTER + '$'));
+        if (m) { name = m[1].trim(); qty = parseInt(m[2], 10); }
+        name = text(name, 40);
+        if (name) out.push({ name: name, qty: qty });
+      });
+    });
+    return out;
+  }
+  // 入力欄からの追加。複数なら、まとめて入れて「元に戻す」も出す。
+  function addText(str, qty) {
+    var list = parseList(str);
+    if (!list.length) return false;
+    if (list.length === 1) { addItem(list[0].name, list[0].qty || qty || 1); return true; }
+    withUndo(list.length + '品をリストに入れたよ', function () {
+      list.forEach(function (x) { putItem(x.name, clampQty(x.qty || 1)); });
+    });
+    return true;
   }
 
   function toggleChecked(id) {
@@ -229,7 +414,7 @@
       it.checkedAt = Date.now();
       // 対応端末では、カゴに入れた手応えを小さな振動で返す（Android等）。
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
-      recordPurchase(it.name);   // 在庫・購入周期を学習
+      recordPurchase(it.name);          // 在庫・購入周期を学習
       if (!isAllComplete()) reward();   // 全部完了する瞬間はコンプリート演出にまとめる
     }
     persist();
@@ -244,226 +429,475 @@
   function changeQty(id, delta) {
     var it = findItem(id);
     if (!it) return;
-    it.qty = Math.max(1, it.qty + delta);
+    var next = clampQty(it.qty + delta);
+    // 献立の材料は「手で足した/減らした分」を覚えて、献立や人数が変わっても保つ。
+    if (it.fromPlan) it.adj = (it.adj || 0) + (next - it.qty);
+    it.qty = next;
     persist();
     render();
   }
 
-  function setPrice(id, price) {
-    var it = findItem(id);
-    if (!it) return;
-    it.price = (price === '' || price == null) ? null : Number(price);
-    rememberPrice(it.name, it.price);
-    persist();
-    render();
+  // 値段は画面を作り直さずに反映する（入力の直後に別のボタンを押しても、その1回が効くように）。
+  function setPrice(it, value) {
+    it.price = value === '' ? null : priceOf(value);
+    var entry = catalogEntry(it.name);
+    if (entry && it.price != null) entry.defaultPrice = it.price;
+    save(KEYS.items, state.items);
+    save(KEYS.catalog, state.catalog);
+    updateBudget();
   }
 
-  function removeItem(id) {
-    var idx = -1, removed = null;
-    for (var i = 0; i < state.items.length; i++) {
-      if (state.items[i].id === id) { idx = i; removed = state.items[i]; break; }
-    }
-    if (!removed) return;
-    state.items.splice(idx, 1);
+  /* ---------- 元に戻す ---------- */
+  // op を実行し、「元に戻す」つきで知らせる。戻すときは、その間に増えた品・付けたチェックを消さない。
+  function withUndo(msg, op) {
+    var before = clone({ items: state.items, plans: state.plans, pantry: state.pantry });
+    op();
     persist();
     render();
-    // うっかり削除に備えて「元に戻す」を出す。
-    toast('「' + removed.name + '」を消したよ', {
+    var after = map(), afterPlans = map();
+    state.items.forEach(function (i) { after[i.id] = true; });
+    state.plans.forEach(function (p) { afterPlans[p.id] = true; });
+    toast(msg, {
       undo: function () {
-        state.items.splice(Math.min(idx, state.items.length), 0, removed);
+        var now = map(), had = map(), hadPlan = map();
+        state.items.forEach(function (i) { now[i.id] = i; });
+        var items = before.items.filter(function (b) {
+          had[b.id] = true;
+          return now[b.id] || !after[b.id];     // 操作のあとで本人が消したものは戻さない
+        });
+        items.forEach(function (b) {
+          var n = now[b.id];
+          if (n) { b.checked = n.checked; b.checkedAt = n.checkedAt; b.price = n.price; }
+        });
+        state.items.forEach(function (i) { if (!had[i.id] && !after[i.id]) items.push(i); });
+        before.plans.forEach(function (p) { hadPlan[p.id] = true; });
+        state.plans = CLEAN.plans(before.plans).concat(state.plans.filter(function (p) { return !hadPlan[p.id] && !afterPlans[p.id]; }));
+        state.items = mergeSame(items);
+        state.pantry = before.pantry;
+        syncPlanItems();
         persist();
         render();
       }
     });
   }
-
-  function clearChecked() {
-    state.items = state.items.filter(function (it) { return !it.checked; });
-    persist();
-    render();
+  // 同じ名前の未購入品が2行になったら1行にまとめる。
+  function mergeSame(items) {
+    var open = map();
+    return items.filter(function (it) {
+      if (it.checked) return true;
+      var first = open[it.name];
+      if (!first) { open[it.name] = it; return true; }
+      if (first.fromPlan) { first.extra = (first.extra || 0) + (it.fromPlan ? 0 : it.qty); first.qty = planQty(first); }
+      else if (it.fromPlan) { it.extra = (it.extra || 0) + first.qty; Object.keys(it).forEach(function (k) { if (k !== 'id') first[k] = it[k]; }); first.qty = planQty(first); }
+      else first.qty = clampQty(first.qty + it.qty);
+      return false;
+    });
   }
 
-  function clearAll() {
-    state.items = [];
-    persist();
-    render();
+  function removeItem(id) {
+    var it = findItem(id);
+    if (!it) return;
+    var pantry = it.fromPlan && !it.checked && R.isPantry(it.name);
+    withUndo(pantry ? '「' + it.name + '」は家にあるんだね。次の献立でも省くよ' : '「' + it.name + '」を消したよ', function () {
+      state.items = state.items.filter(function (x) { return x !== it; });
+      if (!it.fromPlan) return;
+      if (pantry) setPantry(it.name, true);
+      activePlans().forEach(function (p) {
+        if (!pantry && hasIngredient(p, it.name)) (it.checked ? p.got : p.skip)[it.name] = true;
+      });
+    });
+  }
+
+  // カゴに入れた品を片付ける。献立には「もう買った」と記録し、そろった献立は「これから作る」へ移す。
+  function clearChecked() {
+    var got = map();
+    state.items.forEach(function (it) { if (it.checked) got[it.name] = true; });
+    state.items = state.items.filter(function (it) { return !it.checked; });
+    var waiting = map();
+    state.items.forEach(function (it) { if (it.fromPlan) waiting[it.name] = true; });
+    activePlans().forEach(function (p) {
+      var left = false;
+      p.items.forEach(function (ing) {
+        if (got[ing.name] && !waiting[ing.name]) p.got[ing.name] = true;
+        if (waiting[ing.name] && !p.skip[ing.name] && !p.got[ing.name] && !inPantry(ing.name)) left = true;
+      });
+      if (!left) { p.done = true; p.doneAt = Date.now(); }
+    });
+    syncPlanItems();
   }
 
   /* =====================================================================
-   * レンダリング：リスト
+   * 作る献立 → 必要な材料
+   *  - 献立の材料は1つにまとめる。醤油・お米のような「1つあれば足りるもの」は品数や人数で増やさない。
+   *  - 数量 = max(手で入れた分 own, 献立で要る分 need) + あとから足した分 extra + −/＋ の調整 adj
+   *  - skip=この献立では買わない / got=もう買った / pantry=家にある（どの献立でも省く）
+   * ===================================================================== */
+  function recipeKey(r) { return r.id || ('n:' + r.name); }
+  function activePlans() { return state.plans.filter(function (p) { return !p.done; }); }
+  function donePlans() { return state.plans.filter(function (p) { return p.done; }); }
+  function hasIngredient(p, name) { return p.items.some(function (i) { return i.name === name; }); }
+  function planOf(r) {
+    var key = recipeKey(r);
+    for (var i = 0; i < state.plans.length; i++) if (state.plans[i].rid === key) return state.plans[i];
+    return null;
+  }
+  function activePlan(r) { var p = planOf(r); return p && !p.done ? p : null; }
+
+  function inPantry(name) { return state.pantry.indexOf(name) !== -1; }
+  function setPantry(name, on) {
+    var has = inPantry(name);
+    if (on && !has) state.pantry.push(name);
+    if (!on && has) state.pantry = state.pantry.filter(function (n) { return n !== name; });
+  }
+
+  // 献立1つ分の「買う量」。大きな野菜は使う割合で数える。
+  function amount(ing, servings, base) {
+    if (R.isBulk(ing.name)) return 1;
+    return ing.qty * (servings / (base || 2)) * R.portion(ing.name);
+  }
+  function planNeeds() {
+    var need = map();
+    activePlans().forEach(function (p) {
+      p.items.forEach(function (ing) {
+        var n = ing.name;
+        if (p.skip[n] || p.got[n] || inPantry(n)) return;
+        var e = need[n] || (need[n] = { qty: 0, unit: ing.unit });
+        e.qty = R.isBulk(n) ? 1 : e.qty + amount(ing, p.servings, p.base);
+      });
+    });
+    Object.keys(need).forEach(function (n) { need[n].qty = clampQty(Math.ceil(need[n].qty - 0.01)); });
+    return need;
+  }
+  function planQty(it) {
+    return clampQty(Math.max(it.own || 0, it.need || 0) + (it.extra || 0) + (it.adj || 0));
+  }
+
+  // リストの「献立の材料」を、いまの献立に合わせて直す（チェック・値段・手での調整は保つ）。
+  function syncPlanItems() {
+    var need = planNeeds(), linked = map();
+    state.items = state.items.filter(function (it) {
+      var n = need[it.name];
+      if (n && !linked[it.name] && (it.fromPlan || !it.checked)) {
+        if (!it.fromPlan) { it.fromPlan = true; it.own = it.qty; it.need = 0; it.extra = 0; it.adj = 0; }
+        // もうカゴに入れた品でも、必要な数が増えたら「まだ買うもの」に戻す
+        if (it.checked && n.qty > it.need && !R.isBulk(it.name)) it.checked = false;
+        it.need = n.qty;
+        it.qty = planQty(it);
+        linked[it.name] = true;
+        return true;
+      }
+      if (!it.fromPlan) return true;
+      // 献立では要らなくなった。自分で入れた分があれば、それだけ残す。
+      var mine = (it.own || 0) + (it.extra || 0);
+      delete it.fromPlan; delete it.need; delete it.own; delete it.extra; delete it.adj;
+      it.qty = clampQty(mine);
+      return mine > 0;
+    });
+    Object.keys(need).forEach(function (name) {
+      if (linked[name]) return;
+      var it = makeItem(name, need[name].qty);
+      it.fromPlan = true; it.need = need[name].qty; it.own = 0; it.extra = 0; it.adj = 0;
+      state.items.push(it);
+    });
+  }
+
+  function addPlan(r, servings, skip) {
+    var p = planOf(r);
+    if (!p) { p = { id: 'p' + uid() }; state.plans.push(p); }
+    p.rid = recipeKey(r); p.name = r.name; p.emoji = r.emoji || '🍽️';
+    p.servings = int(servings, 1, 20, 2); p.base = r.base || 2;
+    p.items = ingredients(r.items);
+    p.skip = skip || map(); p.got = map(); p.done = false; p.doneAt = 0;
+    syncPlanItems();
+    persist();
+    render();
+  }
+  function removePlan(id, msg) {
+    withUndo(msg, function () {
+      state.plans = state.plans.filter(function (p) { return p.id !== id; });
+      syncPlanItems();
+    });
+  }
+  function setPlanServings(p, n) {
+    p.servings = int(n, 1, 20, 2);
+    syncPlanItems();
+    persist();
+    render();
+  }
+
+  // v2.2 以前の献立には「買った・外した」の記録がない。いまリストに無い材料は、もう済んだものとして扱う
+  // （次に献立を足したとき、買いおわった材料が全部もどってくるのを防ぐ）。
+  function migratePlans() {
+    var changed = false, now = Date.now(), inList = map();
+    state.items.forEach(function (it) { inList[it.name] = true; });
+    state.plans.forEach(function (p) {
+      if (!p.rid) {
+        var r = searchPool().filter(function (x) { return x.name === p.name; })[0];
+        p.rid = r ? recipeKey(r) : 'g:' + p.name;
+      }
+      if (p.legacy) {
+        changed = true;
+        p.items.forEach(function (i) { if (!inList[i.name]) p.got[i.name] = true; });
+        if (p.items.every(function (i) { return p.got[i.name]; })) { p.done = true; p.doneAt = now; }
+      }
+      delete p.legacy;
+    });
+    // 買い物ずみの献立は2週間でおかたづけ
+    state.plans = state.plans.filter(function (p) { return !p.done || now - p.doneAt < 14 * DAY; });
+    if (changed) syncPlanItems();
+  }
+
+  /* ---------- 作る献立の表示（リストのいちばん上） ---------- */
+  var planArea = $('#planArea');
+  function stepper(value, unit, onChange, label) {
+    var box = el('div', 'stepper');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', label);
+    var out = el('span', 'stepper-num');
+    var minus = btn('stepper-btn', '−', function () { set(value - 1); }, label + 'を減らす');
+    var plus = btn('stepper-btn', '＋', function () { set(value + 1); }, label + 'を増やす');
+    function draw() { out.textContent = value + unit; minus.disabled = value <= 1; plus.disabled = value >= 20; }
+    function set(v) { value = Math.max(1, Math.min(20, v)); draw(); onChange(value); }
+    out.setAttribute('aria-live', 'polite');
+    box.appendChild(minus); box.appendChild(out); box.appendChild(plus);
+    draw();
+    return box;
+  }
+
+  function renderPlan() {
+    var act = activePlans(), done = donePlans();
+    var keep = keepFocus(planArea);
+    planArea.textContent = '';
+    planArea.hidden = !state.plans.length;
+    if (planArea.hidden) return;
+
+    if (act.length) {
+      var head = el('div', 'plan-head');
+      head.appendChild(el('h2', null, '🍳 作る献立'));
+      var seasonings = state.items.filter(function (it) { return it.fromPlan && !it.checked && !it.own && !it.extra && R.isPantry(it.name); });
+      if (seasonings.length >= 2) {
+        head.appendChild(btn('mini-btn', '🧂 調味料は家にある', function () {
+          withUndo('🧂 ' + seasonings.length + '品を「家にある」にしたよ', function () {
+            seasonings.forEach(function (it) { setPantry(it.name, true); });
+            syncPlanItems();
+          });
+        }));
+      }
+      planArea.appendChild(head);
+    }
+    act.forEach(function (p) {
+      var row = el('div', 'plan-row');
+      var open = btn('plan-open', null, function () { openRecipe(recipeOfPlan(p)); }, p.name + 'の作り方と材料');
+      open.appendChild(el('span', 'plan-emoji', p.emoji));
+      open.appendChild(el('span', 'plan-name', p.name));
+      row.appendChild(open);
+      var st = stepper(p.servings, '人前', function (v) { setPlanServings(p, v); }, p.name + 'の人数');
+      st.querySelectorAll('button').forEach(function (b, i) { b.dataset.fk = p.id + i; });
+      row.appendChild(st);
+      row.appendChild(btn('icon-btn', '✕', function () { removePlan(p.id, '「' + p.name + '」を献立から外したよ'); }, p.name + 'を献立から外す'));
+      planArea.appendChild(row);
+    });
+
+    // 買わないことにした材料。タップでリストに戻せる。
+    var off = map();
+    act.forEach(function (p) {
+      p.items.forEach(function (i) { if (!p.got[i.name] && (p.skip[i.name] || inPantry(i.name))) off[i.name] = true; });
+    });
+    var offNames = Object.keys(off);
+    if (offNames.length) {
+      var home = el('div', 'plan-home');
+      home.appendChild(el('span', 'plan-home-label', '🏠 家にある'));
+      offNames.forEach(function (n) {
+        home.appendChild(btn('home-chip', n + ' ＋', function () {
+          setPantry(n, false);
+          activePlans().forEach(function (p) { delete p.skip[n]; });
+          syncPlanItems(); persist(); render();
+          toast('「' + n + '」をリストに戻したよ');
+        }, n + 'をリストに戻す'));
+      });
+      planArea.appendChild(home);
+    }
+
+    if (done.length) {
+      planArea.appendChild(el('h2', 'plan-done-head', '👩‍🍳 材料がそろった献立（これから作る）'));
+      done.forEach(function (p) {
+        var row = el('div', 'plan-row is-done');
+        var open = btn('plan-open', null, function () { openRecipe(recipeOfPlan(p)); }, p.name + 'の作り方を見る');
+        open.appendChild(el('span', 'plan-emoji', p.emoji));
+        open.appendChild(el('span', 'plan-name', p.name));
+        open.appendChild(el('span', 'plan-how', '作り方 ›'));
+        row.appendChild(open);
+        row.appendChild(btn('icon-btn', '✕', function () { removePlan(p.id, '「' + p.name + '」をおかたづけしたよ'); }, p.name + 'を片付ける'));
+        planArea.appendChild(row);
+      });
+    }
+    keep();
+  }
+  // 献立の行から、元のレシピ（消えていたら献立に控えた材料）を取り出す。
+  function recipeOfPlan(p) {
+    return searchPool().filter(function (r) { return recipeKey(r) === p.rid; })[0] ||
+      { id: p.rid, name: p.name, emoji: p.emoji, items: p.items, base: p.base, inferred: true };
+  }
+
+  /* =====================================================================
+   * レンダリング
+   *  - render()    ：リストまわり（よく呼ばれるので軽く）
+   *  - renderMenu()：献立の一覧（検索・お気に入り・写真などが変わったときだけ）
+   *  - 見えていないタブは、開いたときに描く
    * ===================================================================== */
   var listArea = $('#listArea');
   var emptyState = $('#emptyState');
   var completeBanner = $('#completeBanner');
+  var listSummary = $('#listSummary');
   var nextTripBtn = $('#nextTripBtn');
   var wasComplete = isAllComplete();   // 起動時にすでに完了済みなら演出はスキップ
+  var currentTab = '';
+  var stale = map();
 
+  function onTab(tab, fn) { if (currentTab === tab) fn(); else stale[tab] = true; }
   function render() {
+    onTab('list', renderListTab);
+    onTab('staples', renderStaples);
+    onTab('settings', renderSettings);
+    renderTabBadge();
+    markPlanned();
+  }
+  function renderListTab() {
     renderPlan();
+    renderDue();
     renderList();
     updateBudget();
-    renderStaples();
-    renderDue();
-    renderInventory();
-    renderRecipes();
-    renderZubora();
-    renderTitleBadge();
-    renderCookProgress();
+  }
+  function renderSettings() { renderInventory(); renderPantry(); }
+
+  // 描き直しても、キーボードやスイッチ操作の位置（フォーカス）を失わない。
+  function keepFocus(root) {
+    var a = document.activeElement, key = a && root.contains(a) && a.dataset ? a.dataset.fk : null;
+    return function () {
+      if (!key) return;
+      var again = root.querySelector('[data-fk="' + key + '"]');
+      if (again) again.focus({ preventScroll: true });
+    };
   }
 
   function renderList() {
     var complete = isAllComplete();
-    if (completeBanner) {
-      completeBanner.hidden = !complete;
-      if (complete && !wasComplete) celebrateComplete();
-    }
+    completeBanner.hidden = !complete;
+    if (complete && !wasComplete) celebrateComplete();
     wasComplete = complete;
 
-    listArea.innerHTML = '';
-    if (state.items.length === 0) {
-      emptyState.hidden = false;
-      return;
-    }
-    emptyState.hidden = true;
+    var keep = keepFocus(listArea);
+    listArea.textContent = '';
+    emptyState.hidden = state.items.length > 0;
+    listSummary.hidden = !state.items.length;
+    if (!state.items.length) return;
 
-    // リスト上部のツール（のこり点数＋家族に送る）
-    var remaining = state.items.filter(function (i) { return !i.checked; }).length;
-    var tools = el('div', 'list-tools');
-    tools.appendChild(el('span', 'lt-count',
-      remaining > 0
-        ? '🧺 のこり ' + remaining + '点 / 全' + state.items.length + '点'
-        : '🎉 全部カゴに入れたよ！'));
-    var shareListBtn = el('button', 'lt-share', '📤 リストを送る');
-    shareListBtn.type = 'button';
-    shareListBtn.addEventListener('click', shareList);
-    tools.appendChild(shareListBtn);
-    listArea.appendChild(tools);
+    var open = state.items.filter(function (i) { return !i.checked; });
+    var done = state.items.filter(function (i) { return i.checked; });
+    $('#leftText').textContent = open.length ? 'のこり ' + open.length + '点' : '全部カゴに入れたよ';
+    $('#leftSub').textContent = open.length && done.length ? '全' + state.items.length + '点' : '';
+
+    // どの献立に使う品か（🍛 など）を、名前の横に小さく出す
+    var uses = map();
+    activePlans().forEach(function (p) {
+      p.items.forEach(function (i) { (uses[i.name] = uses[i.name] || []).push(p); });
+    });
 
     if (state.settings.sortByAisle) {
-      renderByAisle();
+      var groups = map();
+      open.forEach(function (it) { (groups[it.category] = groups[it.category] || []).push(it); });
+      CAT.list.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (cat) {
+        if (groups[cat.key]) listArea.appendChild(group(cat.emoji, cat.label, groups[cat.key], uses));
+      });
     } else {
-      renderFlat();
+      open.forEach(function (it) { listArea.appendChild(itemCard(it, uses[it.name], true)); });
     }
+    if (done.length) listArea.appendChild(group('🛒', 'カゴに入れた', done, uses));
+    keep();
   }
 
-  // 未完了→売り場順、完了は最後にまとめる。
-  function sortedItems() {
-    var unchecked = state.items.filter(function (i) { return !i.checked; });
-    var checked   = state.items.filter(function (i) { return i.checked; });
-    return { unchecked: unchecked, checked: checked };
-  }
-
-  function renderFlat() {
-    var s = sortedItems();
-    s.unchecked.forEach(function (it) { listArea.appendChild(itemCard(it)); });
-    appendCheckedGroup(s.checked);
-  }
-
-  function renderByAisle() {
-    var s = sortedItems();
-    // 売り場ごとにグループ化
-    var groups = {};
-    s.unchecked.forEach(function (it) {
-      var key = it.category || 'other';
-      (groups[key] = groups[key] || []).push(it);
-    });
-    // CATEGORIES の order 順に表示
-    CAT.list.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (cat) {
-      var arr = groups[cat.key];
-      if (!arr || !arr.length) return;
-      var wrap = el('div', 'aisle');
-      var head = el('div', 'aisle-head');
-      head.appendChild(el('span', 'aisle-emoji', cat.emoji));
-      head.appendChild(el('span', null, cat.label));
-      head.appendChild(el('span', 'aisle-count', arr.length + '点'));
-      wrap.appendChild(head);
-      arr.forEach(function (it) { wrap.appendChild(itemCard(it)); });
-      listArea.appendChild(wrap);
-    });
-    appendCheckedGroup(s.checked);
-  }
-
-  function appendCheckedGroup(checked) {
-    if (!checked.length) return;
-    var wrap = el('div', 'aisle');
-    var head = el('div', 'aisle-head');
-    head.appendChild(el('span', 'aisle-emoji', '🛒'));
-    head.appendChild(el('span', null, 'カゴに入れた'));
-    head.appendChild(el('span', 'aisle-count', checked.length + '点'));
+  function group(emoji, label, items, uses) {
+    var wrap = el('section', 'aisle');
+    var head = el('h2', 'aisle-head');
+    head.appendChild(el('span', 'aisle-emoji', emoji));
+    head.appendChild(el('span', null, label));
+    head.appendChild(el('span', 'aisle-count', items.length + '点'));
     wrap.appendChild(head);
-    checked.forEach(function (it) { wrap.appendChild(itemCard(it)); });
-    listArea.appendChild(wrap);
+    items.forEach(function (it) { wrap.appendChild(itemCard(it, uses[it.name], false)); });
+    return wrap;
   }
 
-  function itemCard(it) {
+  function itemCard(it, usedBy, showCat) {
     var card = el('div', 'item-card' + (it.checked ? ' is-checked' : ''));
     card.dataset.id = it.id;
 
-    // チェックボタン
-    var check = el('button', 'check-btn');
-    check.type = 'button';
-    check.innerHTML = '✓';
-    check.setAttribute('aria-label', it.checked ? 'カゴから戻す' : 'カゴに入れる');
-    check.addEventListener('click', function () { toggleChecked(it.id); });
+    var check = btn('check-btn', '✓', function () { toggleChecked(it.id); }, it.name + 'をカゴに入れる');
+    check.setAttribute('aria-pressed', it.checked ? 'true' : 'false');
+    check.dataset.fk = it.id + 'c';
     card.appendChild(check);
 
-    // 本体（名前＋メタ）
+    // 名前のどこをタップしてもチェックできる（買い物中は片手なので、的を大きく）
     var body = el('div', 'item-body');
     var name = el('div', 'item-name', it.name);
+    if (usedBy && !it.checked) {
+      var tag = el('span', 'item-for', usedBy.map(function (p) { return p.emoji; }).slice(0, 4).join(''));
+      tag.title = usedBy.map(function (p) { return p.name; }).join('、') + ' の材料';
+      name.appendChild(tag);
+    }
     body.appendChild(name);
+    body.addEventListener('click', function (e) { if (!e.target.closest('input')) toggleChecked(it.id); });
 
     var meta = el('div', 'item-meta');
-    var cat = CAT.getCategory(it.category);
-    meta.appendChild(el('span', null, cat.emoji + ' ' + cat.label));
-    if (state.settings.showBudget) {
-      if (it.prevPrice != null) {
-        var prevNum = Number(it.prevPrice);
-        var curNum = it.price != null ? Number(it.price) : null;
-        var prevLabel = '前回¥' + prevNum.toLocaleString('ja-JP');
-        var prevCls = 'item-prev-price';
-        if (curNum != null && curNum !== prevNum) {
-          prevCls += curNum > prevNum ? ' is-up' : ' is-down';
-          prevLabel += curNum > prevNum ? ' ↑' : ' ↓';
-        }
-        meta.appendChild(el('span', prevCls, prevLabel));
-      }
-      var priceInput = el('input', 'item-price-input');
-      priceInput.type = 'number';
-      priceInput.inputMode = 'numeric';
-      priceInput.min = '0';
-      priceInput.placeholder = '単価¥';
-      if (it.price != null) priceInput.value = it.price;
-      priceInput.addEventListener('change', function () { setPrice(it.id, priceInput.value); });
-      priceInput.addEventListener('click', function (e) { e.stopPropagation(); });
-      meta.appendChild(priceInput);
+    if (showCat) {
+      var cat = CAT.getCategory(it.category);
+      meta.appendChild(el('span', null, cat.emoji + ' ' + cat.label));
     }
-    body.appendChild(meta);
+    if (state.settings.showBudget && !it.checked) {
+      var wrap = el('label', 'item-price');
+      wrap.appendChild(el('span', null, '¥'));
+      var input = el('input', 'item-price-input');
+      input.type = 'number'; input.inputMode = 'numeric'; input.min = '0'; input.placeholder = '単価';
+      input.setAttribute('aria-label', it.name + 'の単価');
+      input.setAttribute('enterkeyhint', 'done');
+      input.dataset.fk = it.id + 'p';
+      if (it.price != null) input.value = it.price;
+      wrap.appendChild(input);
+      meta.appendChild(wrap);
+      var prev = el('span', 'item-prev-price');
+      var drawPrev = function () {
+        if (it.prevPrice == null) return;
+        var diff = it.price == null ? 0 : it.price - it.prevPrice;
+        prev.textContent = '前回' + yen(it.prevPrice) + (diff > 0 ? ' ↑' : diff < 0 ? ' ↓' : '');
+        prev.className = 'item-prev-price' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : '');
+      };
+      drawPrev();
+      meta.appendChild(prev);
+      input.addEventListener('input', function () { setPrice(it, input.value); drawPrev(); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !composing(e)) input.blur(); });
+    }
+    if (meta.childNodes.length) body.appendChild(meta);
     card.appendChild(body);
 
-    // 数量
-    var qtyGroup = el('div', 'qty-group');
-    var minus = el('button', 'qty-btn', '−'); minus.type = 'button';
-    var num = el('span', 'qty-num', String(it.qty));
-    var plus = el('button', 'qty-btn', '＋'); plus.type = 'button';
-    minus.addEventListener('click', function () { changeQty(it.id, -1); });
-    plus.addEventListener('click', function () { changeQty(it.id, 1); });
-    qtyGroup.appendChild(minus); qtyGroup.appendChild(num); qtyGroup.appendChild(plus);
-    card.appendChild(qtyGroup);
-
-    // 削除
-    var del = el('button', 'del-btn', '🗑');
-    del.type = 'button';
-    del.setAttribute('aria-label', it.name + 'を削除');
-    del.addEventListener('click', function () { removeItem(it.id); });
-    card.appendChild(del);
-
+    if (it.checked) {
+      if (it.qty > 1) card.appendChild(el('span', 'qty-done', '×' + it.qty));
+    } else {
+      var q = el('div', 'qty-group');
+      var minus = btn('qty-btn', '−', function () { changeQty(it.id, -1); }, it.name + 'の数を減らす');
+      var plus = btn('qty-btn', '＋', function () { changeQty(it.id, 1); }, it.name + 'の数を増やす');
+      minus.disabled = it.qty <= 1;
+      minus.dataset.fk = it.id + 'm'; plus.dataset.fk = it.id + 'a';
+      q.appendChild(minus); q.appendChild(el('span', 'qty-num', String(it.qty))); q.appendChild(plus);
+      card.appendChild(q);
+    }
+    card.appendChild(btn('icon-btn', '🗑', function () { removeItem(it.id); }, it.name + 'を削除'));
     return card;
   }
 
   function flashCard(id) {
+    if (calmMotion()) return;
     requestAnimationFrame(function () {
       var card = listArea.querySelector('.item-card[data-id="' + id + '"]');
-      if (!card) return;
+      if (!card || !card.animate) return;
       card.animate(
         [{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }],
         { duration: 280, easing: 'ease' }
@@ -471,128 +905,92 @@
     });
   }
 
+  // リストタブに「のこり何点」のバッジを出す（献立を選んでいる間も、入ったことが分かる）。
+  var tabBadge = $('#tabBadge');
+  function renderTabBadge() {
+    var n = state.items.filter(function (i) { return !i.checked; }).length;
+    tabBadge.hidden = !n;
+    tabBadge.textContent = n > 99 ? '99+' : n;
+  }
+
   /* =====================================================================
    * 予算・合計
    * ===================================================================== */
-  var totalText = $('#totalText');
-  var budgetOfText = $('#budgetOfText');
-  var budgetFill = $('#budgetFill');
-  var budgetWarn = $('#budgetWarn');
-  var budgetBar = $('#budgetBar');
-
   function calcTotal() {
-    var sum = 0;
-    state.items.forEach(function (it) {
-      if (it.price != null) sum += Number(it.price) * (it.qty || 1);
-    });
-    return sum;
+    return state.items.reduce(function (sum, it) { return sum + (it.price || 0) * it.qty; }, 0);
   }
-
   function updateBudget() {
-    if (!state.settings.showBudget) {
-      budgetBar.hidden = true;
-      return;
-    }
-    budgetBar.hidden = false;
-
-    var total = calcTotal();
-    totalText.textContent = '¥' + total.toLocaleString('ja-JP');
-
-    var budget = Number(state.budget.amount) || 0;
-    if (budget > 0) {
-      budgetOfText.textContent = '/ 予算 ¥' + budget.toLocaleString('ja-JP');
-      var ratio = total / budget;
-      budgetFill.style.width = Math.min(100, ratio * 100) + '%';
-      var over = total > budget;
-      budgetFill.classList.toggle('is-over', over);
-      budgetWarn.hidden = !over;
-      if (over) {
-        var diff = total - budget;
-        budgetWarn.textContent = '🐱 予算を ¥' + diff.toLocaleString('ja-JP') + ' オーバーしてるよ〜';
-      }
-    } else {
-      budgetOfText.textContent = '（予算は設定タブから）';
-      budgetFill.style.width = '0%';
-      budgetFill.classList.remove('is-over');
-      budgetWarn.hidden = true;
-    }
+    var show = state.settings.showBudget, total = calcTotal(), budget = state.budget.amount;
+    $('#totalWrap').hidden = !(show && (total > 0 || budget > 0));
+    $('#totalText').textContent = yen(total);
+    $('#budgetOfText').textContent = budget > 0 ? '/ ' + yen(budget) : '';
+    var over = show && budget > 0 && total > budget;
+    var meter = $('#budgetMeter');
+    meter.hidden = !(show && budget > 0);
+    var pct = budget > 0 ? Math.min(100, Math.round(total / budget * 100)) : 0;
+    meter.setAttribute('aria-valuenow', pct);
+    $('#budgetFill').style.width = pct + '%';
+    $('#budgetFill').classList.toggle('is-over', over);
+    $('#budgetWarn').hidden = !over;
+    if (over) $('#budgetWarn').textContent = '🐱 予算を ' + yen(total - budget) + ' オーバーしてるよ〜';
   }
 
   /* =====================================================================
    * よく買うもの（staples ＋ catalog 上位）
    * ===================================================================== */
   var staplesArea = $('#staplesArea');
-
+  function openNames() {
+    var m = map();
+    state.items.forEach(function (it) { if (!it.checked) m[it.name] = true; });
+    return m;
+  }
   function renderStaples() {
-    if (!staplesArea) return;
-    staplesArea.innerHTML = '';
-
-    var inList = {};
-    state.items.forEach(function (it) { if (!it.checked) inList[it.name] = true; });
-
-    // 「いつもの」＋ catalog 上位（重複は除く）
-    var names = [];
-    var seen = {};
-    state.staples.forEach(function (n) { if (!seen[n]) { seen[n] = true; names.push({ name: n, pinned: true }); } });
-    state.catalog.slice().sort(function (a, b) {
-      if (b.count !== a.count) return b.count - a.count;
-      return (b.lastUsed || 0) - (a.lastUsed || 0);
-    }).slice(0, 16).forEach(function (c) {
-      if (!seen[c.name]) { seen[c.name] = true; names.push({ name: c.name, pinned: false }); }
+    staplesArea.textContent = '';
+    var inList = openNames(), seen = map(), list = [];
+    state.staples.forEach(function (n) { if (!seen[n]) { seen[n] = true; list.push({ name: n, pinned: true }); } });
+    state.catalog.slice().sort(byUse).slice(0, 16).forEach(function (c) {
+      if (!seen[c.name]) { seen[c.name] = true; list.push({ name: c.name, pinned: false }); }
     });
-
-    if (names.length === 0) {
+    if (!list.length) {
       staplesArea.appendChild(el('p', 'chip-empty', 'まだありません。買い物すると、ここに「よく買うもの」がたまります🛒'));
       return;
     }
-
-    names.forEach(function (n) {
-      var entry = catalogEntry(n.name);
-      var catKey = (entry && entry.category) || CAT.classify(n.name);
-      var cat = CAT.getCategory(catKey);
+    list.forEach(function (n) {
       var added = !!inList[n.name];
-
-      var chip = el('button', 'chip' + (added ? ' is-added' : ''));
-      chip.type = 'button';
-      chip.appendChild(el('span', 'chip-cat', cat.emoji));
-      chip.appendChild(el('span', null, n.name));
-      if (n.pinned) {
-        var x = el('span', 'chip-x', '✕');
-        x.title = '「いつもの」から外す';
-        x.addEventListener('click', function (e) {
-          e.stopPropagation();
-          state.staples = state.staples.filter(function (s) { return s !== n.name; });
-          persist();
-          renderStaples();
-        });
-        chip.appendChild(x);
-      }
-      chip.addEventListener('click', function () {
+      var chip = el('span', 'chip is-split' + (added ? ' is-added' : ''));
+      var main = btn('chip-main', null, function () {
+        if (openNames()[n.name]) { toast('「' + n.name + '」はもうリストに入ってるよ'); return; }
         addItem(n.name, 1);
-        chip.classList.add('is-added');
-      });
+        toast('「' + n.name + '」をリストに入れたよ');
+      }, n.name + (added ? '（リストに入っています）' : 'をリストに追加'));
+      main.appendChild(el('span', 'chip-cat', added ? '✓' : CAT.getCategory(CAT.classify(n.name)).emoji));
+      main.appendChild(el('span', null, n.name));
+      chip.appendChild(main);
+      if (n.pinned) {
+        chip.appendChild(btn('chip-x', '✕', function () {
+          var at = state.staples.indexOf(n.name);
+          state.staples = state.staples.filter(function (s) { return s !== n.name; });
+          persist(); renderStaples();
+          toast('「' + n.name + '」を「いつもの」から外したよ', {
+            undo: function () { state.staples.splice(at, 0, n.name); persist(); render(); }
+          });
+        }, n.name + 'を「いつもの」から外す'));
+      }
       staplesArea.appendChild(chip);
     });
   }
 
   /* =====================================================================
-   * 買い忘れ・在庫（Phase 2）
+   * 買い忘れ・在庫
    * ===================================================================== */
   var dueArea = $('#dueArea');
   var dueChips = $('#dueChips');
   var inventoryArea = $('#inventoryArea');
   var dueHidden = false;   // この起動中だけ非表示（リロードで戻る）
 
-  function invEntry(name) {
-    for (var i = 0; i < state.inventory.length; i++) {
-      if (state.inventory[i].name === name) return state.inventory[i];
-    }
-    return null;
-  }
-
   // カゴに入れた（＝買った）ときに在庫・購入周期を記録／学習する。
   function recordPurchase(name) {
-    var inv = invEntry(name);
+    var inv = state.inventory.filter(function (x) { return x.name === name; })[0];
     if (!inv) {
       inv = { name: name, lastBought: 0, intervalDays: 7, history: [], manual: false };
       state.inventory.push(inv);
@@ -600,632 +998,639 @@
     var now = Date.now();
     var last = inv.history.length ? inv.history[inv.history.length - 1] : 0;
     // 直近12時間以内のチェックは同じ買い物とみなし、履歴を増やさない。
-    if (now - last > 12 * 3600 * 1000) {
-      inv.history.push(now);
-      if (inv.history.length > 8) inv.history = inv.history.slice(-8);
-    }
+    if (now - last > DAY / 2) inv.history = inv.history.concat(now).slice(-8);
     inv.lastBought = now;
     // 手動設定がなければ、購入間隔の平均から周期を自動推定。
     if (!inv.manual && inv.history.length >= 2) {
-      var gaps = [];
-      for (var i = 1; i < inv.history.length; i++) {
-        gaps.push((inv.history[i] - inv.history[i - 1]) / 86400000);
-      }
-      var avg = gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length;
+      var avg = (inv.history[inv.history.length - 1] - inv.history[0]) / (inv.history.length - 1) / DAY;
       inv.intervalDays = Math.max(2, Math.min(90, Math.round(avg)));
     }
   }
 
-  function catKeyOf(name) {
-    var e = catalogEntry(name);
-    return (e && e.category) || CAT.classify(name);
-  }
-
   // 周期を過ぎていて、今リストに無いものを「そろそろ」候補に。
   function dueItems() {
-    if (!state.settings.showReminder) return [];
-    var now = Date.now();
-    var inList = {};
-    state.items.forEach(function (it) { if (!it.checked) inList[it.name] = true; });
+    if (!state.settings.showReminder || dueHidden) return [];
+    var now = Date.now(), inList = map();
+    state.items.forEach(function (it) { inList[it.name] = true; });
+    function late(inv) { return (now - inv.lastBought) / (inv.intervalDays * DAY); }
     return state.inventory.filter(function (inv) {
-      if (inv.lastBought <= 0 || inList[inv.name]) return false;
-      return (now - inv.lastBought) >= inv.intervalDays * 86400000;
-    }).sort(function (a, b) {
-      // より「遅れている」ものを上に
-      return (now - b.lastBought) / (b.intervalDays * 86400000) -
-             (now - a.lastBought) / (a.intervalDays * 86400000);
-    }).slice(0, 8);
+      return inv.lastBought > 0 && !inList[inv.name] && late(inv) >= 1;
+    }).sort(function (a, b) { return late(b) - late(a); }).slice(0, 8);
   }
 
   function renderDue() {
-    if (!dueArea) return;
-    var due = dueHidden ? [] : dueItems();
-    if (!due.length) { dueArea.hidden = true; return; }
-    dueArea.hidden = false;
-    dueChips.innerHTML = '';
-    var now = Date.now();
+    var due = dueItems(), now = Date.now();
+    dueArea.hidden = !due.length;
+    dueChips.textContent = '';
     due.forEach(function (inv) {
-      var cat = CAT.getCategory(catKeyOf(inv.name));
-      var days = Math.floor((now - inv.lastBought) / 86400000);
-      var chip = el('button', 'chip');
-      chip.type = 'button';
-      chip.appendChild(el('span', 'chip-cat', cat.emoji));
+      var chip = btn('chip', null, function () { addItem(inv.name, 1); });
+      chip.appendChild(el('span', 'chip-cat', CAT.getCategory(CAT.classify(inv.name)).emoji));
       chip.appendChild(el('span', null, inv.name));
-      chip.appendChild(el('span', 'chip-sub', '(' + days + '日前)'));
-      chip.addEventListener('click', function () { addItem(inv.name, 1); });
+      chip.appendChild(el('span', 'chip-sub', Math.floor((now - inv.lastBought) / DAY) + '日前'));
       dueChips.appendChild(chip);
     });
   }
 
   function renderInventory() {
-    if (!inventoryArea) return;
-    inventoryArea.innerHTML = '';
+    inventoryArea.textContent = '';
     if (!state.inventory.length) {
-      inventoryArea.appendChild(el('p', 'inv-empty',
-        'まだ記録がありません。カゴに入れると、ここに記録されます🧺'));
+      inventoryArea.appendChild(el('p', 'inv-empty', 'まだ記録がありません。カゴに入れると、ここに記録されます🧺'));
       return;
     }
     var now = Date.now();
-    state.inventory.slice().sort(function (a, b) { return b.lastBought - a.lastBought; })
-      .forEach(function (inv) {
-        var cat = CAT.getCategory(catKeyOf(inv.name));
-        var row = el('div', 'inv-row');
-        row.appendChild(el('span', 'inv-emoji', cat.emoji));
-
-        var body = el('div', 'inv-body');
-        body.appendChild(el('div', 'inv-name', inv.name));
-        var days = inv.lastBought ? Math.floor((now - inv.lastBought) / 86400000) : null;
+    state.inventory.slice().sort(function (a, b) { return b.lastBought - a.lastBought; }).forEach(function (inv) {
+      var row = el('div', 'inv-row');
+      row.appendChild(el('span', 'inv-emoji', CAT.getCategory(CAT.classify(inv.name)).emoji));
+      var body = el('div', 'inv-body');
+      body.appendChild(el('div', 'inv-name', inv.name));
+      var meta = el('div', 'inv-meta');
+      function draw() {
+        var days = inv.lastBought ? Math.floor((now - inv.lastBought) / DAY) : null;
         var due = days != null && days >= inv.intervalDays;
-        var when = (days == null) ? '' :
-          ('前回 ' + (days === 0 ? '今日' : days + '日前') + ' · ');
-        var meta = el('div', 'inv-meta' + (due ? ' is-due' : ''),
-          (due ? '🔔 そろそろ · ' : '') + when + '約' + inv.intervalDays + '日ごと');
-        body.appendChild(meta);
-        row.appendChild(body);
+        meta.classList.toggle('is-due', due);
+        meta.textContent = (due ? '🔔 そろそろ · ' : '') +
+          (days == null ? '' : '前回 ' + (days === 0 ? '今日' : days + '日前') + ' · ') + '約' + inv.intervalDays + '日ごと';
+      }
+      draw();
+      body.appendChild(meta);
+      row.appendChild(body);
 
-        var iv = el('div', 'inv-interval');
-        var ivInput = el('input');
-        ivInput.type = 'number'; ivInput.inputMode = 'numeric'; ivInput.min = '1';
-        ivInput.value = inv.intervalDays;
-        ivInput.addEventListener('change', function () {
-          var v = parseInt(ivInput.value, 10);
-          if (v > 0) { inv.intervalDays = v; inv.manual = true; persist(); render(); }
-        });
-        iv.appendChild(ivInput);
-        iv.appendChild(el('span', null, '日'));
-        row.appendChild(iv);
-
-        var del = el('button', 'inv-del', '🗑');
-        del.type = 'button';
-        del.setAttribute('aria-label', inv.name + 'を在庫から削除');
-        del.addEventListener('click', function () {
-          state.inventory = state.inventory.filter(function (x) { return x !== inv; });
-          persist(); render();
-        });
-        row.appendChild(del);
-
-        inventoryArea.appendChild(row);
+      var iv = el('label', 'inv-interval');
+      var input = el('input');
+      input.type = 'number'; input.inputMode = 'numeric'; input.min = '1'; input.max = '365'; input.value = inv.intervalDays;
+      input.setAttribute('aria-label', inv.name + 'を買う周期（日）');
+      input.addEventListener('change', function () {
+        inv.intervalDays = int(input.value, 1, 365, inv.intervalDays);
+        inv.manual = true;
+        input.value = inv.intervalDays;
+        persist(); draw(); stale.list = true;
       });
+      iv.appendChild(input);
+      iv.appendChild(el('span', null, '日'));
+      row.appendChild(iv);
+      row.appendChild(btn('icon-btn', '🗑', function () {
+        state.inventory = state.inventory.filter(function (x) { return x !== inv; });
+        persist(); render();
+        toast('「' + inv.name + '」の記録を消したよ', { undo: function () { state.inventory.push(inv); persist(); render(); } });
+      }, inv.name + 'の記録を削除'));
+      inventoryArea.appendChild(row);
+    });
+  }
+
+  // 「家にある」と覚えている調味料など。切らしたら✕で外すと、また献立から買うようになる。
+  function renderPantry() {
+    var area = $('#pantryArea');
+    area.textContent = '';
+    if (!state.pantry.length) {
+      area.appendChild(el('p', 'chip-empty', 'まだありません。献立の材料から「お醤油」などを消すと、ここに覚えます。'));
+      return;
+    }
+    state.pantry.forEach(function (n) {
+      var chip = el('span', 'chip is-split');
+      chip.appendChild(el('span', 'chip-main', n));
+      chip.appendChild(btn('chip-x', '✕', function () {
+        withUndo('「' + n + '」を切らしたんだね。次の献立から買うよ', function () { setPantry(n, false); syncPlanItems(); });
+      }, n + 'を切らした（また買う）'));
+      area.appendChild(chip);
+    });
   }
 
   /* =====================================================================
-   * 献立（レシピ）（Phase 2 / 作り方・検索を追加）
+   * 下から出るシート（レシピ・シェア共通）
+   *  - Escape／背景タップ／スマホの「戻る」で閉じる。閉じたら元の場所へ戻る。
+   * ===================================================================== */
+  var sheet = null;          // { box, onClose, opener }
+  var sheetInHistory = false;
+  var ignorePop = 0;
+
+  function openSheet(opts) {
+    var opener = sheet ? sheet.opener : document.activeElement;
+    if (sheet) dropSheet();
+    dropGuide();
+    var back = el('div', 'sheet-backdrop');
+    var box = el('div', 'sheet ' + (opts.cls || ''));
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'sheetTitle');
+    box.tabIndex = -1;
+
+    var head = el('div', 'sheet-head');
+    if (opts.emoji) head.appendChild(el('span', 'sheet-emoji', opts.emoji));
+    var title = el('h2', 'sheet-title', opts.title);
+    title.id = 'sheetTitle';
+    head.appendChild(title);
+    if (opts.headButton) head.appendChild(opts.headButton);
+    head.appendChild(btn('icon-btn', '✕', function () { closeSheet(); }, '閉じる'));
+    box.appendChild(head);
+    var body = el('div', 'sheet-body');
+    box.appendChild(body);
+    var foot = el('div', 'sheet-foot');
+    box.appendChild(foot);
+
+    sheet = { back: back, opener: opener, onClose: opts.onClose };
+    opts.build(body, foot);
+    if (!foot.childNodes.length) box.removeChild(foot);
+    back.appendChild(box);
+    back.addEventListener('click', function (e) { if (e.target === back) closeSheet(); });
+    back.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;
+      // キーボードの移動をシートの中だけに保つ
+      var f = Array.prototype.filter.call(box.querySelectorAll('button, a[href], input, textarea'), function (n) { return !n.disabled && n.offsetParent; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    document.body.appendChild(back);
+    document.body.classList.add('has-sheet');
+    if (!sheetInHistory) {
+      try { history.pushState({ sheet: true }, ''); sheetInHistory = true; } catch (e) {}
+    }
+    box.focus({ preventScroll: true });
+  }
+  function dropSheet() {
+    var s = sheet;
+    sheet = null;
+    if (s.back.parentNode) s.back.parentNode.removeChild(s.back);
+    if (s.onClose) s.onClose();
+    return s;
+  }
+  function closeSheet(fromPop) {
+    if (!sheet) return;
+    var s = dropSheet();
+    document.body.classList.remove('has-sheet');
+    if (sheetInHistory) {
+      sheetInHistory = false;
+      if (!fromPop) { ignorePop++; history.back(); }
+    }
+    if (s.opener && s.opener.isConnected && s.opener.focus) s.opener.focus({ preventScroll: true });
+  }
+  window.addEventListener('popstate', function () {
+    if (ignorePop > 0) { ignorePop--; return; }
+    if (sheet) closeSheet(true);
+  });
+
+  /* =====================================================================
+   * 献立（レシピ）
    * ===================================================================== */
   var recipeArea = $('#recipeArea');
   var recipeNoMatch = $('#recipeNoMatch');
-  var recipeResult = $('#recipeResult');
+  var recipeInfo = $('#recipeInfo');
+  var recipeSearch = $('#recipeSearch');
   var recipeQuery = '';
+  var genre = 'all';       // しぼりこみ中のジャンル（all / fav / quick / wa …）
 
-  function baseRecipes() {
-    return (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.list) || [];
-  }
-  function zuboraRecipes() {
-    return (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.zubora) || [];
-  }
-  function allRecipes() {
-    return state.recipes.concat(baseRecipes());   // 自作を先頭に（献立グリッド用）
-  }
-  // 検索・推定・似ているメニューでは ズボラメシも対象にする。
-  function searchPool() {
-    return state.recipes.concat(baseRecipes(), zuboraRecipes());
-  }
-
+  function searchPool() { return state.recipes.concat(R.list, R.zubora); }
   // クックパッドの検索URL（作り方を見る）。
-  function cookpadUrl(name) {
-    return 'https://cookpad.com/search/' + encodeURIComponent(name);
+  function cookpadUrl(name) { return 'https://cookpad.com/search/' + encodeURIComponent(name); }
+  function outLink(cls, label, href) {
+    var a = el('a', cls, label);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    return a;
   }
+  function defaultServings(r) { return r.base === 1 ? 1 : state.settings.servings; }
 
-  /* ---------- あいまい検索（完全一致でなくても近ければ出す） ---------- */
-  // カタカナ→ひらがな・小文字化・空白除去でゆるく正規化する。
-  function normJ(s) {
-    return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '')
-      .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); })
-      .replace(/鶏/g, '鳥');   // 「鶏」と「鳥」を同一視（とり料理の表記ゆれ対策）
+  function isFav(r) { return state.favs.indexOf(recipeKey(r)) !== -1; }
+  function toggleFav(r) {
+    var key = recipeKey(r), on = !isFav(r);
+    state.favs = on ? state.favs.concat(key) : state.favs.filter(function (k) { return k !== key; });
+    persist();
+    if (genre === 'fav') renderRecipes(); else markFavs();
+    toast(on ? '♥「' + r.name + '」をお気に入りに入れたよ' : 'お気に入りから外したよ');
   }
-  function levenshtein(a, b) {
-    var m = a.length, n = b.length;
-    if (!m) return n; if (!n) return m;
-    var prev = [], cur = [], i, j;
-    for (j = 0; j <= n; j++) prev[j] = j;
-    for (i = 1; i <= m; i++) {
-      cur[0] = i;
-      for (j = 1; j <= n; j++) {
-        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-      }
-      for (j = 0; j <= n; j++) prev[j] = cur[j];
-    }
-    return prev[n];
+  function favButton(r) {
+    var b = btn('fav-btn', '', function (e) { e.stopPropagation(); toggleFav(r); });
+    b.dataset.fav = recipeKey(r);
+    b.dataset.name = r.name;
+    drawFav(b);
+    return b;
   }
-  function simRatio(a, b) {
-    var max = Math.max(a.length, b.length);
-    return max ? 1 - levenshtein(a, b) / max : 0;
+  function drawFav(b) {
+    var on = state.favs.indexOf(b.dataset.fav) !== -1;
+    b.textContent = on ? '♥' : '♡';
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', b.dataset.name + 'をお気に入りに' + (on ? '入れています' : '入れる'));
   }
-  // 料理名クエリに対するレシピの一致スコア（0なら不一致）。
-  function recipeScore(r, qNorm) {
-    if (!qNorm) return 1;
-    var name = normJ(r.name);
-    if (name === qNorm) return 100;
-    if (name.indexOf(qNorm) !== -1) return 80;   // 例：かれー → カレーライス
-    if (qNorm.indexOf(name) !== -1) return 75;   // 例：カレーライス → カレー
-    var best = 0;
-    for (var i = 0; i < r.items.length; i++) {
-      var inm = normJ(r.items[i].name);
-      if (inm && (inm.indexOf(qNorm) !== -1 || qNorm.indexOf(inm) !== -1)) best = Math.max(best, 45);
-    }
-    var ratio = simRatio(name, qNorm);           // タイプミス・言い回しのゆれ
-    if (ratio >= 0.5) best = Math.max(best, Math.round(ratio * 60));
-    return best;
-  }
-  function scoredRecipes(q) {
-    var qN = normJ(q);
-    return searchPool().map(function (r) { return { r: r, s: recipeScore(r, qN) }; })
-      .filter(function (x) { return x.s > 0; })
-      .sort(function (a, b) { return b.s - a.s; });
-  }
-  function bestRecipe(q) {
-    var arr = scoredRecipes(q);
-    return arr.length ? arr[0] : null;
-  }
-  // 材料の重なりが多い献立を「似ているメニュー」として返す。
-  function ingredientSet(r) {
-    var s = {}; r.items.forEach(function (it) { s[normJ(it.name)] = true; }); return s;
-  }
+  function markFavs() { document.querySelectorAll('.fav-btn').forEach(drawFav); }
+
+  // 主な食材（どこの家にもある調味料をのぞく）の重なりが多い献立を「似ているメニュー」として返す。
   function similarRecipes(target, n) {
-    var ts = ingredientSet(target);
-    return searchPool().filter(function (r) { return recipeKey(r) !== recipeKey(target); })
-      .map(function (r) {
-        var rs = ingredientSet(r), shared = 0;
-        for (var k in rs) if (ts[k]) shared++;
-        return { r: r, shared: shared };
-      })
-      .filter(function (x) { return x.shared > 0; })
-      .sort(function (a, b) { return b.shared - a.shared; })
+    var mine = map();
+    target.items.forEach(function (it) { if (!R.isBulk(it.name)) mine[it.name] = true; });
+    var related = R.related[target.name] || [];
+    return searchPool().filter(function (r) { return r.name !== target.name; }).map(function (r) {
+      var s = related.indexOf(r.name) !== -1 ? 1.5 : 0;
+      r.items.forEach(function (it) { if (mine[it.name]) s++; });
+      return { r: r, s: s };
+    }).filter(function (x) { return x.s >= 1; })
+      .sort(function (a, b) { return b.s - a.s; })
       .slice(0, n).map(function (x) { return x.r; });
   }
 
-  // 入力した料理名を「作れるレシピ」に解決する。
-  //  1) 登録レシピ/ズボラメシに近いものがあればそれ
-  //  2) 無ければ材料を自動推定（recipes.js の guess）して仮レシピを作る
-  //  3) それも無ければ null（クックパッド導線へ）
-  function resolveRecipe(query) {
-    var q = (query || '').trim();
-    if (!q) return null;
-    var top = bestRecipe(q);
-    if (top && top.s >= 45) {
-      return { recipe: top.r, approx: top.s < 75 || normJ(top.r.name) !== normJ(q), inferred: false };
-    }
-    var guess = (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.guess)
-      ? window.OKAIMONO_RECIPES.guess(q) : null;
-    if (guess && guess.length) {
-      return {
-        recipe: { id: 'g:' + q, name: q, emoji: '🍳',
-                  items: guess.map(function (nm) { return { name: nm, qty: 1 }; }) },
-        approx: true, inferred: true
-      };
-    }
-    if (top) {   // スコアは低いが一応の候補
-      return { recipe: top.r, approx: true, inferred: false };
-    }
-    return null;
-  }
-
-  /* ---------- 「決定」：入力した料理名の材料を検索して表示 ---------- */
-  function decideRecipe(query) {
-    var q = (query || '').trim();
-    if (!q) { toast('作りたい料理を入れてね'); return; }
-    recipeQuery = q;
-    if (recipeSearch) recipeSearch.value = q;
-    var res = resolveRecipe(q);
-    if (res) {
-      renderRecipeResult(res.recipe, q, res.approx, res.inferred);
-    } else {
-      renderRecipeResultNone(q);
-    }
-    renderRecipes();
-    if (recipeResult && recipeResult.scrollIntoView) {
-      recipeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }
-
-  function renderRecipeResult(r, query, approx, inferred) {
-    if (!recipeResult) return;
-    recipeResult.hidden = false;
-    recipeResult.innerHTML = '';
-
-    var head = el('div', 'rr-head');
-    head.appendChild(el('span', 'rr-emoji', r.emoji || '🍽️'));
-    var ht = el('div', 'rr-headtext');
-    ht.appendChild(el('div', 'rr-title', r.name + ' の材料'));
-    if (inferred) ht.appendChild(el('div', 'rr-sub', '🔎 自動検索した予想の材料です（調整できます）'));
-    else if (approx) ht.appendChild(el('div', 'rr-sub', '「' + query + '」に近い献立だよ'));
-    head.appendChild(ht);
-    var close = el('button', 'rr-close', '✕'); close.type = 'button';
-    close.addEventListener('click', function () { recipeResult.hidden = true; });
-    head.appendChild(close);
-    recipeResult.appendChild(head);
-
-    // 材料プレビュー（表示のみ。リスト反映は「これを作る」で）
-    var chips = el('div', 'rr-ings');
-    r.items.forEach(function (it) {
-      var cat = CAT.getCategory(CAT.classify(it.name));
-      var chip = el('span', 'rr-ing');
-      chip.appendChild(el('span', 'rr-ing-emoji', cat.emoji));
-      chip.appendChild(el('span', null, it.name));
-      chips.appendChild(chip);
-    });
-    recipeResult.appendChild(chips);
-
-    // 人数（簡易の量づけに使う）
-    var servWrap = el('div', 'rr-serv');
-    servWrap.appendChild(el('span', 'rr-serv-label', '👥 作る人数'));
-    var servInput = el('input', 'rr-serv-input');
-    servInput.type = 'number'; servInput.inputMode = 'numeric';
-    servInput.min = '1'; servInput.max = '20'; servInput.value = '2';
-    servWrap.appendChild(servInput);
-    servWrap.appendChild(el('span', 'rr-serv-unit', '人前'));
-    recipeResult.appendChild(servWrap);
-
-    var acts = el('div', 'rr-actions');
-    var makeBtn = el('button', 'big-btn', '🍳 これを作る（リストに材料を入れる）'); makeBtn.type = 'button';
-    makeBtn.addEventListener('click', function () {
-      var s = Math.max(1, Math.min(20, parseInt(servInput.value, 10) || 2));
-      makeThis(r, s);
-    });
-    acts.appendChild(makeBtn);
-    var cp = el('a', 'big-btn ghost', '👩‍🍳 作り方を見る（クックパッド ↗）');
-    cp.href = cookpadUrl(r.name); cp.target = '_blank'; cp.rel = 'noopener noreferrer';
-    acts.appendChild(cp);
-    recipeResult.appendChild(acts);
-
-    // 似ているメニュー（タップでその料理の材料に切り替え）
-    var sims = similarRecipes(r, 4);
-    if (sims.length) {
-      recipeResult.appendChild(el('div', 'rr-simhead', '🍳 似ているメニューもどうぞ'));
-      var simWrap = el('div', 'rr-sims');
-      sims.forEach(function (s) {
-        var b = el('button', 'rr-sim', (s.emoji || '🍽️') + ' ' + s.name); b.type = 'button';
-        b.addEventListener('click', function () { decideRecipe(s.name); });
-        simWrap.appendChild(b);
-      });
-      recipeResult.appendChild(simWrap);
-    }
-  }
-
-  function renderRecipeResultNone(query) {
-    if (!recipeResult) return;
-    recipeResult.hidden = false;
-    recipeResult.innerHTML = '';
-    recipeResult.appendChild(el('p', 'rr-none', '「' + query + '」の材料が見つかりませんでした。'));
-    var cp = el('a', 'big-btn', '🍳 クックパッドで「' + query + '」の材料・作り方を見る ↗');
-    cp.href = cookpadUrl(query); cp.target = '_blank'; cp.rel = 'noopener noreferrer';
-    recipeResult.appendChild(cp);
-    var mk = el('button', 'big-btn ghost', '✏️ この名前で自分の献立をつくる'); mk.type = 'button';
-    mk.addEventListener('click', function () {
-      if (recipeName) { recipeName.value = query; recipeName.scrollIntoView({ behavior: 'smooth' }); recipeItems.focus(); }
-    });
-    recipeResult.appendChild(mk);
-  }
-
+  /* ---------- 献立カード ---------- */
   function recipeCard(r) {
-    var key = recipeKey(r);
-    var cnt = cookCount(r);
-    var photo = state.photos[key];
+    var photo = state.photos[recipeKey(r)], cnt = cookCount(r);
+    var card = el('article', 'recipe-card' + (r.custom ? ' is-custom' : ''));
 
-    var card = el('div', 'recipe-card' + (r.custom ? ' is-custom' : ''));
-    card.appendChild(el('div', 'recipe-emoji', r.emoji || '🍽️'));
-    card.appendChild(el('div', 'recipe-name', r.name));
-    card.appendChild(el('div', 'recipe-items',
-      r.items.map(function (it) { return it.name; }).join('、')));
-
-    if (cnt > 0) {
-      var countRow = el('div', 'recipe-count');
-      countRow.appendChild(el('span', null, '🍳 作った ' + cnt + '回'));
-      var undo = el('button', 'recipe-count-undo', '↩︎ 戻す');
-      undo.type = 'button';
-      undo.title = 'カウントを1つ戻す';
-      undo.addEventListener('click', function (e) { e.stopPropagation(); decCook(r); });
-      countRow.appendChild(undo);
-      card.appendChild(countRow);
-    }
-
+    var open = btn('recipe-open', null, function () { openRecipe(r); }, r.name + 'の材料と作り方');
     if (photo) {
-      var pimg = el('img', 'recipe-photo');
-      pimg.src = photo;
-      pimg.alt = r.name + 'の写真';
-      pimg.addEventListener('click', function (e) { e.stopPropagation(); shareDish(r); });
-      card.appendChild(pimg);
-    }
-
-    var actions = el('div', 'recipe-actions');
-    var addBtn = el('button', 'recipe-add-btn', '🍳 これを作る');
-    addBtn.type = 'button';
-    addBtn.addEventListener('click', function () { makeThis(r, 2); });
-    actions.appendChild(addBtn);
-
-    var howBtn = el('button', 'recipe-how-btn', '👩‍🍳 作り方');
-    howBtn.type = 'button';
-    actions.appendChild(howBtn);
-    card.appendChild(actions);
-
-    // 「写真」「シェア」（作ったカウントは写真をのせると自動で +1）
-    var actions2 = el('div', 'recipe-actions2');
-    var photoBtn = el('button', 'recipe-photo-btn', photo ? '📷 写真をかえる' : '📷 写真をのせる（作った+1）');
-    photoBtn.type = 'button';
-    photoBtn.addEventListener('click', function (e) { e.stopPropagation(); pickPhoto(r); });
-    actions2.appendChild(photoBtn);
-
-    if (photo) {
-      var shareBtn = el('button', 'recipe-share-btn', '📤 シェア');
-      shareBtn.type = 'button';
-      shareBtn.addEventListener('click', function (e) { e.stopPropagation(); shareDish(r); });
-      actions2.appendChild(shareBtn);
-    }
-    card.appendChild(actions2);
-
-    // 作り方（手順＋クックパッド）— トグルで開閉
-    var how = el('div', 'recipe-how');
-    how.hidden = true;
-    if (r.steps && r.steps.length) {
-      var ol = el('ol', 'recipe-steps');
-      r.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
-      how.appendChild(ol);
+      var img = el('img', 'recipe-photo');
+      img.src = photo; img.alt = ''; img.loading = 'lazy';
+      open.appendChild(img);
     } else {
-      how.appendChild(el('p', 'recipe-steps-none', 'かんたんな手順は未登録。クックパッドで探してね👇'));
+      open.appendChild(el('span', 'recipe-emoji', r.emoji || '🍽️'));
     }
-    var link = el('a', 'recipe-cookpad', '🍳 クックパッドで作り方を見る ↗');
-    link.href = cookpadUrl(r.name);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    how.appendChild(link);
-    card.appendChild(how);
+    open.appendChild(el('span', 'recipe-name', r.name));
+    var meta = [];
+    if (r.min) meta.push('⏱ 約' + r.min + '分');
+    if (r.custom) meta.push('✏️ 自分の献立');
+    if (cnt) meta.push('🍳 ' + cnt + '回');
+    if (meta.length) open.appendChild(el('span', 'recipe-meta', meta.join('　')));
+    open.appendChild(el('span', 'recipe-items', r.items.map(function (it) { return it.name; }).join('、')));
+    card.appendChild(open);
+    card.appendChild(favButton(r));
 
-    howBtn.addEventListener('click', function () {
-      how.hidden = !how.hidden;
-      howBtn.classList.toggle('is-open', !how.hidden);
+    var make = btn('recipe-add-btn', '', function () {
+      var p = activePlan(r);
+      if (p) removePlan(p.id, '「' + r.name + '」を献立から外したよ');
+      else makeThis(r, defaultServings(r));
     });
-
-    if (r.custom) {
-      var del = el('button', 'recipe-del', '✕');
-      del.type = 'button';
-      del.setAttribute('aria-label', r.name + 'を削除');
-      del.addEventListener('click', function (e) {
-        e.stopPropagation();
-        state.recipes = state.recipes.filter(function (x) { return x.id !== r.id; });
-        persist(); renderRecipes();
-      });
-      card.appendChild(del);
-    }
+    make.dataset.rid = recipeKey(r);
+    make.dataset.name = r.name;
+    drawPlanned(make);
+    card.appendChild(make);
     return card;
+  }
+  function drawPlanned(b) {
+    var on = state.plans.some(function (p) { return !p.done && p.rid === b.dataset.rid; });
+    b.textContent = on ? '✓ 作る予定' : '🍳 これを作る';
+    b.classList.toggle('is-planned', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', b.dataset.name + (on ? '（作る予定に入っています。押すと外します）' : 'を作る。材料をリストに入れる'));
+  }
+  function markPlanned() { document.querySelectorAll('.recipe-add-btn').forEach(drawPlanned); }
+
+  function makeThis(r, servings, skip) {
+    var before = state.items.filter(function (i) { return !i.checked; }).length;
+    addPlan(r, servings, skip);
+    var added = state.items.filter(function (i) { return !i.checked; }).length - before;
+    toast('🍳「' + r.name + '」' + (added > 0 ? 'の材料をリストに入れたよ' : 'を作る献立に入れたよ'), {
+      action: { label: 'リストを見る', fn: function () { selectTab('list'); } }
+    });
+    if (!calmMotion()) {
+      tabBadge.classList.remove('is-pop');
+      void tabBadge.offsetWidth;
+      tabBadge.classList.add('is-pop');
+    }
+  }
+
+  /* ---------- しぼりこみ ---------- */
+  function inGenre(r) {
+    if (genre === 'all') return true;
+    if (genre === 'fav') return isFav(r);
+    if (genre === 'quick') return r.min > 0 && r.min <= 15;
+    return (r.tags || []).indexOf(genre) !== -1;
+  }
+  function chipRow(area, list, current, pick) {
+    area.textContent = '';
+    list.forEach(function (g) {
+      var on = current === g.key;
+      var c = btn('chip' + (on ? ' is-on' : ''), null, function () { pick(g.key); });
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (g.emoji) c.appendChild(el('span', 'chip-cat', g.emoji));
+      c.appendChild(el('span', null, g.label));
+      area.appendChild(c);
+    });
+  }
+  function drawGenres() {
+    chipRow($('#genreChips'), [{ key: 'all', label: 'すべて' }, { key: 'fav', label: 'お気に入り', emoji: '♥' }].concat(R.genres), genre, function (k) {
+      genre = k;
+      drawGenres(); renderRecipes();
+    });
+  }
+  function visibleRecipes() {
+    var q = recipeQuery.trim();
+    // 検索とお気に入りは、ズボラメシや自作もまとめて探す
+    var pool = q || genre === 'fav' || genre === 'quick' ? searchPool() : state.recipes.concat(R.list);
+    return (q ? R.search(q, pool) : pool).filter(inGenre);
   }
 
   function renderRecipes() {
-    if (!recipeArea) return;
-    recipeArea.innerHTML = '';
-    var q = recipeQuery.trim();
-    // 完全一致でなくても、近い名前・材料・タイプミスでもヒットする。
-    var list = q ? scoredRecipes(q).map(function (x) { return x.r; }) : allRecipes();
+    var q = recipeQuery.trim(), list = visibleRecipes();
+    recipeArea.textContent = '';
     list.forEach(function (r) { recipeArea.appendChild(recipeCard(r)); });
 
-    // 検索したのに見つからない → クックパッド導線＋自作のおすすめ
-    if (recipeNoMatch) {
-      if (q && list.length === 0) {
-        recipeNoMatch.hidden = false;
-        recipeNoMatch.innerHTML = '';
-        recipeNoMatch.appendChild(el('p', 'nomatch-title',
-          '「' + recipeQuery.trim() + '」の献立はまだ登録がないよ'));
-        var cp = el('a', 'big-btn', '🍳 クックパッドで「' + recipeQuery.trim() + '」の作り方を見る ↗');
-        cp.href = cookpadUrl(recipeQuery.trim());
-        cp.target = '_blank'; cp.rel = 'noopener noreferrer';
-        recipeNoMatch.appendChild(cp);
-        var mk = el('button', 'ghost-btn', '✏️ この名前で自分の献立をつくる');
-        mk.type = 'button';
-        mk.style.marginTop = '8px';
-        mk.addEventListener('click', function () {
-          if (recipeName) { recipeName.value = recipeQuery.trim(); recipeName.focus(); }
-        });
-        recipeNoMatch.appendChild(mk);
-      } else {
-        recipeNoMatch.hidden = true;
-      }
+    recipeInfo.hidden = !(q || genre !== 'all');
+    recipeInfo.textContent = '';
+    if (!recipeInfo.hidden) {
+      recipeInfo.appendChild(el('span', null, (q ? '「' + q + '」の献立 ' : '') + list.length + '件'));
+      recipeInfo.appendChild(btn('mini-btn', '✕ クリア', function () {
+        recipeQuery = ''; recipeSearch.value = ''; genre = 'all';
+        drawGenres(); renderRecipes();
+      }));
     }
+
+    recipeNoMatch.hidden = list.length > 0;
+    recipeNoMatch.textContent = '';
+    if (list.length) return;
+    if (!q) {
+      recipeNoMatch.appendChild(el('p', 'nomatch-title', genre === 'fav' ? 'まだお気に入りがないよ' : '当てはまる献立がないよ'));
+      if (genre === 'fav') recipeNoMatch.appendChild(el('p', 'section-note', '献立カードの ♡ を押すと、ここに集まります。'));
+      return;
+    }
+    recipeNoMatch.appendChild(el('p', 'nomatch-title', '「' + q + '」は、まだ登録がないよ'));
+    if (R.guess(q)) recipeNoMatch.appendChild(btn('big-btn', '🔎 材料を予想してみる', function () { decideRecipe(q); }));
+    recipeNoMatch.appendChild(outLink('big-btn ghost', '🍳 クックパッドで「' + q + '」を探す ↗', cookpadUrl(q)));
+    recipeNoMatch.appendChild(btn('ghost-btn', '✏️ この名前で自分の献立をつくる', function () { openCustomForm({ name: q, items: [] }); }));
   }
 
-  /* ---------- ズボラメシ（時短・節約メニュー） ---------- */
-  var zuboraArea = $('#zuboraArea');
-  var zuboraCatsEl = $('#zuboraCats');
-  var zuboraCat = 'all';   // 表示中のカテゴリ
-
-  function renderZubora() {
-    if (!zuboraArea) return;
-    var cats = (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.zuboraCats) || [];
-    var list = zuboraRecipes();
-
-    // カテゴリの絞り込みチップ
-    if (zuboraCatsEl) {
-      zuboraCatsEl.innerHTML = '';
-      var all = el('button', 'chip' + (zuboraCat === 'all' ? ' is-added' : ''), 'ぜんぶ');
-      all.type = 'button';
-      all.addEventListener('click', function () { zuboraCat = 'all'; renderZubora(); });
-      zuboraCatsEl.appendChild(all);
-      cats.forEach(function (c) {
-        var chip = el('button', 'chip' + (zuboraCat === c.key ? ' is-added' : ''));
-        chip.type = 'button';
-        chip.appendChild(el('span', 'chip-cat', c.emoji));
-        chip.appendChild(el('span', null, c.label));
-        chip.addEventListener('click', function () { zuboraCat = c.key; renderZubora(); });
-        zuboraCatsEl.appendChild(chip);
-      });
+  /* ---------- 「決定」：入力した料理名の材料を出す ---------- */
+  function decideRecipe(query) {
+    var q = (query || '').trim();
+    if (!q) { toast('作りたい料理や、使いたい食材を入れてね'); recipeSearch.focus(); return; }
+    recipeQuery = q;
+    recipeSearch.value = q;
+    recipeSearch.blur();
+    if (genre !== 'all') { genre = 'all'; drawGenres(); }
+    renderRecipes();
+    var res = /[\s　、,，]/.test(q) ? { ingredient: true } : R.resolve(q, searchPool());
+    if (res && res.recipe) {
+      openRecipe(res.recipe, { query: q, approx: res.approx });
+      return;
     }
+    if (!recipeInfo.hidden) recipeInfo.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' });
+  }
 
-    zuboraArea.innerHTML = '';
-    list.filter(function (r) { return zuboraCat === 'all' || r.cat === zuboraCat; })
-        .forEach(function (r) { zuboraArea.appendChild(recipeCard(r)); });
+  /* ---------- おまかせ：いまのしぼりこみから1つ選ぶ ---------- */
+  var lastLucky = '';
+  function lucky() {
+    var pool = visibleRecipes().filter(function (r) { return !activePlan(r) && recipeKey(r) !== lastLucky; });
+    if (!pool.length) pool = visibleRecipes();
+    if (!pool.length) { toast('えらべる献立がないよ'); return; }
+    // 最近作ったものは出にくくする
+    var week = Date.now() - 7 * DAY;
+    var fresh = pool.filter(function (r) { var c = state.cooks[recipeKey(r)]; return !c || c.last < week; });
+    if (fresh.length) pool = fresh;
+    var r = pool[Math.floor(Math.random() * pool.length)];
+    lastLucky = recipeKey(r);
+    openRecipe(r, { lucky: true });
   }
 
   /* =====================================================================
-   * 作る献立プラン（リスト上部に献立→下に必要な材料）
-   *  - 「これを作る」で献立をプランに追加し、材料を自動でリストに反映
-   *  - 人数で量を簡易スケール（基準2人前）、被る材料は1つにまとめる
+   * レシピのシート：人数・材料（買う/家にある）・作り方・写真・シェア
    * ===================================================================== */
-  function makeThis(r, servings) {
-    addPlan(r, servings || 2);
-    selectTab('list');
-    toast('🍳「' + r.name + '」をリストに追加！材料は上にまとめたよ');
+  function amountText(it, servings, base) {
+    if (R.isPantry(it.name)) return '';
+    var n = clampQty(Math.ceil(amount(it, servings, base) - 0.01));
+    var unit = R.unitOf(it.name) || it.unit;
+    return unit ? n + unit : (n > 1 ? '×' + n : '');
   }
 
-  function addPlan(r, servings) {
-    servings = Math.max(1, Math.min(20, servings || 2));
-    var items = (r.items || []).map(function (it) {
-      return { name: it.name, qty: it.qty || 1, unit: it.unit || '' };
-    });
-    var existing = null;
-    for (var i = 0; i < state.plans.length; i++) {
-      if (state.plans[i].name === r.name) { existing = state.plans[i]; break; }
-    }
-    if (existing) {
-      existing.servings = servings;
-      existing.items = items;
-    } else {
-      state.plans.push({
-        id: 'p' + uid(), name: r.name, emoji: r.emoji || '🍽️',
-        servings: servings, items: items
-      });
-    }
-    recomputePlanItems();
-    render();
-  }
-
-  function removePlan(id) {
-    state.plans = state.plans.filter(function (p) { return p.id !== id; });
-    recomputePlanItems();
-    render();
-  }
-
-  function setPlanServings(id, n) {
-    var p = null;
-    for (var i = 0; i < state.plans.length; i++) if (state.plans[i].id === id) { p = state.plans[i]; break; }
-    if (!p) return;
-    p.servings = Math.max(1, Math.min(20, n || 1));
-    recomputePlanItems();
-    render();
-  }
-
-  // プラン由来の材料を作り直す。手動追加品・チェック状態・単価はできるだけ保つ。
-  function recomputePlanItems() {
-    var prev = {};
-    state.items.forEach(function (it) { if (it.fromPlan) prev[it.name] = it; });
-    // いったんプラン由来を外す
-    state.items = state.items.filter(function (it) { return !it.fromPlan; });
-
-    // 既に手動で入っている（未完了の）品の名前
-    var manual = {};
-    state.items.forEach(function (it) { if (!it.checked) manual[it.name] = true; });
-
-    // 人数でスケールしつつ、同じ材料は数量をまとめる
-    var agg = {};
-    state.plans.forEach(function (p) {
-      var mult = (p.servings || 2) / 2;   // 基準は2人前
-      (p.items || []).forEach(function (ing) {
-        var q = Math.max(1, Math.round((ing.qty || 1) * mult));
-        if (!agg[ing.name]) agg[ing.name] = { name: ing.name, qty: 0, unit: ing.unit || '' };
-        agg[ing.name].qty += q;
-      });
+  function openRecipe(r, info) {
+    info = info || {};
+    var plan = activePlan(r), base = plan ? plan.base : (r.base || 2);
+    var servings = plan ? plan.servings : defaultServings(r);
+    var off = map();     // 今回は買わない材料
+    r.items.forEach(function (it) {
+      if (inPantry(it.name) || (plan && (plan.skip[it.name] || plan.got[it.name]))) off[it.name] = true;
     });
 
-    Object.keys(agg).forEach(function (name) {
-      if (manual[name]) return;   // 手動でもう入っているものは二重にしない
-      var a = agg[name];
-      var entry = catalogEntry(name);
-      var p = prev[name];
-      state.items.push({
-        id: uid(),
-        name: name,
-        category: (entry && entry.category) || CAT.classify(name),
-        qty: a.qty,
-        unit: a.unit || (entry && entry.defaultUnit) || '',
-        price: p ? p.price : (entry && entry.defaultPrice != null ? entry.defaultPrice : null),
-        prevPrice: (entry && entry.defaultPrice != null) ? entry.defaultPrice : null,
-        checked: p ? !!p.checked : false,
-        checkedAt: p ? p.checkedAt : undefined,
-        fromPlan: true,
-        addedAt: p ? p.addedAt : Date.now()
-      });
+    openSheet({
+      title: r.name, emoji: r.emoji || '🍽️', cls: 'recipe-sheet',
+      headButton: r.inferred ? null : favButton(r),
+      onClose: wakeOff,
+      build: function (body, foot) {
+        var note = info.lucky ? '🎲 きょうは、これはどう？' :
+          r.inferred ? '🔎 料理名から予想した材料です。いらないものはタップで外してね' :
+          info.approx ? '「' + info.query + '」に近い献立だよ' : '';
+        if (note) body.appendChild(el('p', 'sheet-note', note));
+
+        var facts = [];
+        if (r.min) facts.push('⏱ 約' + r.min + '分');
+        R.genres.forEach(function (g) { if ((r.tags || []).indexOf(g.key) !== -1) facts.push(g.emoji + ' ' + g.label); });
+        if (facts.length) body.appendChild(el('p', 'sheet-facts', facts.join('　')));
+
+        var photo = state.photos[recipeKey(r)];
+        if (photo) {
+          var img = el('img', 'sheet-photo');
+          img.src = photo; img.alt = r.name + 'の写真';
+          body.appendChild(img);
+        }
+
+        // 材料
+        var ih = el('div', 'sheet-sub');
+        ih.appendChild(el('h3', null, '🧺 材料'));
+        ih.appendChild(stepper(servings, '人前', function (v) {
+          servings = v;
+          if (plan) setPlanServings(plan, v);
+          drawItems();
+        }, r.name + 'の人数'));
+        body.appendChild(ih);
+        body.appendChild(el('p', 'sheet-hint', 'タップで「買う / 買わない」を切りかえ。調味料は「家にある」と覚えるよ'));
+        var ul = el('div', 'ing-list');
+        body.appendChild(ul);
+        var makeBtn = btn('big-btn', '', function () {
+          if (plan) { closeSheet(); removePlan(plan.id, '「' + r.name + '」を献立から外したよ'); return; }
+          var skip = map();
+          r.items.forEach(function (it) { if (off[it.name] && !inPantry(it.name)) skip[it.name] = true; });
+          closeSheet();
+          makeThis(r, servings, skip);
+        });
+        function drawItems() {
+          var focus = keepFocus(ul), buy = 0;
+          ul.textContent = '';
+          r.items.forEach(function (it, i) {
+            var on = !off[it.name], bought = plan && plan.got[it.name];
+            if (on) buy++;
+            var row = btn('ing' + (on ? '' : ' is-off'), null, function () { setBuy(it.name, !on); drawItems(); });
+            row.setAttribute('aria-pressed', on ? 'true' : 'false');
+            row.dataset.fk = 'i' + i;
+            row.appendChild(el('span', 'ing-check', on ? '✓' : ''));
+            row.appendChild(el('span', 'ing-name', CAT.getCategory(CAT.classify(it.name)).emoji + ' ' + it.name));
+            row.appendChild(el('span', 'ing-qty', on ? amountText(it, servings, base) : (bought ? '買った' : R.isPantry(it.name) ? '家にある' : '買わない')));
+            ul.appendChild(row);
+          });
+          makeBtn.className = 'big-btn' + (plan ? ' ghost' : '');
+          makeBtn.textContent = plan ? '✓ 作る予定に入ってるよ（外す）' : '🍳 これを作る' + (buy ? '（' + buy + '品をリストへ）' : '（買うものなし）');
+          focus();
+        }
+        function setBuy(name, on) {
+          if (on) delete off[name]; else off[name] = true;
+          if (on || R.isPantry(name)) setPantry(name, !on);
+          if (plan) {
+            if (on) { delete plan.skip[name]; delete plan.got[name]; }
+            else if (!R.isPantry(name)) plan.skip[name] = true;
+          }
+          syncPlanItems(); persist(); render();
+        }
+        drawItems();
+
+        var more = R.extraSeasonings(r).filter(function (n) { return !inPantry(n); });
+        if (more.length) {
+          var mw = el('div', 'ing-more');
+          mw.appendChild(el('span', 'ing-more-label', '🧂 ほかに使う調味料（なければタップで追加）'));
+          more.forEach(function (n) {
+            var b = btn('home-chip', n + ' ＋', function () {
+              if (!openNames()[n]) addItem(n, 1);
+              b.textContent = n + ' ✓'; b.disabled = true;
+              toast('「' + n + '」をリストに入れたよ');
+            }, n + 'をリストに追加');
+            mw.appendChild(b);
+          });
+          body.appendChild(mw);
+        }
+
+        // 作り方
+        body.appendChild(el('h3', 'sheet-h', '👩‍🍳 作り方'));
+        if (r.steps && r.steps.length) {
+          var ol = el('ol', 'steps');
+          r.steps.forEach(function (s, i) {
+            var li = el('li');
+            var b = btn('step', null, function () {
+              var done = b.classList.toggle('is-done');
+              b.setAttribute('aria-pressed', done ? 'true' : 'false');
+            });
+            b.setAttribute('aria-pressed', 'false');
+            b.appendChild(el('span', 'step-num', String(i + 1)));
+            b.appendChild(el('span', 'step-text', s));
+            li.appendChild(b);
+            ol.appendChild(li);
+          });
+          body.appendChild(ol);
+          var tip = el('p', 'sheet-hint', 'おわった手順はタップで消せるよ');
+          body.appendChild(tip);
+          wakeOn(function () { tip.textContent += '。見ている間は画面が消えません'; });
+        } else {
+          body.appendChild(el('p', 'sheet-hint', 'かんたんな手順はまだ登録がないよ。レシピサイトで探してね👇'));
+        }
+        body.appendChild(outLink('ghost-btn', '🍳 クックパッドで作り方を見る ↗', cookpadUrl(r.name)));
+
+        // 作った記録・写真（予想の献立は、保存してから使える）
+        if (r.inferred) {
+          body.appendChild(btn('ghost-btn', '⭐ 自分の献立に保存する', function () {
+            openCustomForm({ name: r.name, items: r.items.filter(function (it) { return !off[it.name] || inPantry(it.name); }) });
+            closeSheet();
+          }));
+        } else {
+          body.appendChild(el('h3', 'sheet-h', '📷 作ったら記録'));
+          var cnt = cookCount(r);
+          body.appendChild(el('p', 'sheet-hint', cnt ? '🍳 作った ' + cnt + '回' : '料理の写真をのせると「作った +1」。3種類ごとに称号があがるよ'));
+          var acts = el('div', 'sheet-acts');
+          acts.appendChild(btn('ghost-btn', photo ? '📷 また作った（写真をかえる・+1）' : '📷 写真をのせる（作った +1）', function () {
+            pickPhoto(r, function () { if (sheet) openRecipe(r); });
+          }));
+          if (photo) {
+            acts.appendChild(btn('ghost-btn', '📤 写真をシェア', function () { shareDish(r); }));
+            acts.appendChild(btn('ghost-btn', '🗑 写真を消す', function () { removePhoto(r); openRecipe(r); }));
+          }
+          if (cnt) acts.appendChild(btn('ghost-btn', '↩︎ 回数を1つ戻す', function () { decCook(r); openRecipe(r); }));
+          if (r.custom) {
+            acts.appendChild(btn('ghost-btn', '✏️ この献立を直す', function () { openCustomForm(r); closeSheet(); }));
+            acts.appendChild(btn('ghost-btn danger', '🗑 この献立を消す', function () { closeSheet(); removeCustom(r); }));
+          }
+          body.appendChild(acts);
+        }
+
+        var sims = similarRecipes(r, 4);
+        if (sims.length || info.lucky) {
+          body.appendChild(el('h3', 'sheet-h', '🍽️ ほかの献立'));
+          var sw = el('div', 'chip-wrap');
+          if (info.lucky) sw.appendChild(btn('chip', '🎲 もう一回えらぶ', lucky));
+          sims.forEach(function (s) { sw.appendChild(btn('chip', (s.emoji || '🍽️') + ' ' + s.name, function () { openRecipe(s); })); });
+          body.appendChild(sw);
+        }
+        foot.appendChild(makeBtn);
+      }
     });
-    persist();
   }
 
-  /* ---------- 作る献立の表示（リスト上部） ---------- */
-  var planArea = $('#planArea');
-  function renderPlan() {
-    if (!planArea) return;
-    planArea.innerHTML = '';
-    if (!state.plans.length) { planArea.hidden = true; return; }
-    planArea.hidden = false;
-
-    planArea.appendChild(el('div', 'plan-head', '🍳 作る献立'));
-    state.plans.forEach(function (p) {
-      var row = el('div', 'plan-row');
-      row.appendChild(el('span', 'plan-emoji', p.emoji || '🍽️'));
-      row.appendChild(el('span', 'plan-name', p.name));
-
-      var serv = el('div', 'plan-serv');
-      var input = el('input', 'plan-serv-input');
-      input.type = 'number'; input.inputMode = 'numeric'; input.min = '1'; input.max = '20';
-      input.value = p.servings || 2;
-      input.addEventListener('change', function () {
-        setPlanServings(p.id, parseInt(input.value, 10) || 1);
-      });
-      input.addEventListener('click', function (e) { e.stopPropagation(); });
-      serv.appendChild(input);
-      serv.appendChild(el('span', 'plan-serv-unit', '人前'));
-      row.appendChild(serv);
-
-      var del = el('button', 'plan-del', '✕');
-      del.type = 'button';
-      del.setAttribute('aria-label', p.name + 'を献立から外す');
-      del.addEventListener('click', function () { removePlan(p.id); });
-      row.appendChild(del);
-
-      planArea.appendChild(row);
-    });
-    planArea.appendChild(el('p', 'plan-note', '↑ の献立に必要な材料を、下にまとめています（人数で量を調整）'));
+  // 作り方を見ている間、画面が消えないようにする（対応端末のみ）。
+  var wake = null;
+  function wakeOn(ok) {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (w) {
+      if (!sheet) { w.release(); return; }
+      if (wake) wake.release().catch(function () {});
+      wake = w;
+      if (ok) ok();
+    }).catch(function () {});
   }
+  function wakeOff() {
+    if (wake) wake.release().catch(function () {});
+    wake = null;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && sheet && wake) wakeOn();
+  });
 
-  function saveCustomRecipe() {
-    var name = recipeName.value.trim();
-    var raw = recipeItems.value.trim();
-    if (!name) { toast('献立の名前を入れてね'); return; }
-    var parts = raw.split(/[、,，\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!parts.length) { toast('材料を入れてね'); return; }
-    state.recipes.unshift({
-      id: 'u' + uid(), name: name, emoji: '🍽️', custom: true,
-      items: parts.map(function (p) { return { name: p, qty: 1 }; })
+  /* ---------- ズボラメシ（時短・節約メニュー） ---------- */
+  var zuboraCat = 'all';   // 表示中のカテゴリ
+  function renderZubora() {
+    chipRow($('#zuboraCats'), [{ key: 'all', label: 'ぜんぶ' }].concat(R.zuboraCats), zuboraCat, function (k) { zuboraCat = k; renderZubora(); });
+    var area = $('#zuboraArea');
+    area.textContent = '';
+    R.zubora.forEach(function (r) {
+      if (zuboraCat === 'all' || r.cat === zuboraCat) area.appendChild(recipeCard(r));
     });
-    persist();
-    recipeName.value = ''; recipeItems.value = '';
+  }
+  function renderMenu() {
     renderRecipes();
+    if (!$('#zuboraPane').hidden) renderZubora();
+    renderTitle();
+  }
+
+  /* ---------- 自分の献立（つくる・直す・消す） ---------- */
+  var customForm = $('#customForm');
+  var customOpen = $('#customOpen');
+  var recipeName = $('#recipeName');
+  var recipeItems = $('#recipeItems');
+  var editingId = '';
+
+  function showCustom(on) {
+    customForm.hidden = !on;
+    customOpen.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (!on) { editingId = ''; recipeName.value = ''; recipeItems.value = ''; }
+    $('#customTitle').textContent = editingId ? '✏️ 自分の献立を直す' : '✏️ 自分の献立をつくる';
+  }
+  function openCustomForm(r) {
+    selectTab('menu');
+    showMenuPane('recipes');
+    editingId = r.id && r.custom ? r.id : '';
+    recipeName.value = r.name || '';
+    recipeItems.value = (r.items || []).map(function (i) { return i.name + (i.qty > 1 ? '×' + i.qty : ''); }).join('、');
+    showCustom(true);
+    customForm.scrollIntoView({ block: 'center' });
+    setTimeout(function () { (recipeName.value ? recipeItems : recipeName).focus(); }, 60);
+  }
+  function saveCustomRecipe() {
+    var name = text(recipeName.value, 20);
+    var items = ingredients(parseList(recipeItems.value).map(function (x) { return { name: x.name, qty: x.qty || 1 }; }));
+    if (!name) { toast('献立の名前を入れてね'); recipeName.focus(); return; }
+    if (!items.length) { toast('材料を入れてね'); recipeItems.focus(); return; }
+    var old = state.recipes.filter(function (r) { return r.id === editingId; })[0];
+    if (old) {
+      old.name = name; old.items = items;
+      var p = activePlan(old);
+      if (p) { p.name = name; p.items = clone(items); syncPlanItems(); }
+    } else {
+      state.recipes.unshift({ id: 'u' + uid(), name: name, emoji: R.dishEmoji(name), custom: true, items: items });
+    }
+    persist();
+    showCustom(false);
+    recipeQuery = ''; recipeSearch.value = ''; genre = 'all';
+    drawGenres(); render(); renderRecipes();
     toast('「' + name + '」を保存したよ✨');
+  }
+  function removeCustom(r) {
+    var at = state.recipes.indexOf(r);
+    if (at === -1) return;
+    state.recipes.splice(at, 1);
+    persist(); renderRecipes();
+    toast('「' + r.name + '」を消したよ', {
+      undo: function () { state.recipes.splice(at, 0, r); persist(); renderRecipes(); }
+    });
   }
 
   /* =====================================================================
@@ -1245,138 +1650,74 @@
     { name: '料理の創造神',   icon: '👑' }
   ];
 
-  function recipeKey(r) { return r.id || ('n:' + r.name); }
   function cookCount(r) {
     var c = state.cooks[recipeKey(r)];
     return (c && c.count) || 0;
   }
   // 「作った（1回以上）」献立の種類数。
-  function distinctCookedCount() {
-    var n = 0;
-    for (var k in state.cooks) {
-      if (state.cooks.hasOwnProperty(k) && state.cooks[k] && state.cooks[k].count > 0) n++;
-    }
-    return n;
-  }
-  function currentTitleIndex(n) {
-    return Math.min(9, Math.floor(n / 3));   // 9 = TITLES の最終indexと一致
-  }
+  function distinctCookedCount() { return Object.keys(state.cooks).length; }
+  function currentTitleIndex(n) { return Math.min(9, Math.floor(n / 3)); }   // 9 = TITLES の最終index
 
   // 写真をのせたとき自動で +1 する（手動ボタンは廃止）。
   function incCook(r) {
-    var key = recipeKey(r);
-    var c = state.cooks[key] || { count: 0, last: 0 };
-    c.count += 1;
-    c.last = Date.now();
-    state.cooks[key] = c;
-    save(KEYS.cooks, state.cooks);
+    var key = recipeKey(r), c = state.cooks[key] || { count: 0, last: 0 };
+    state.cooks[key] = { count: c.count + 1, last: Date.now() };
+    persist();
     reward();
-    render();
-    maybeCelebrateTitle();
-  }
-
-  // 間違えてカウントしたときに 1つ戻す。
-  function decCook(r) {
-    var key = recipeKey(r);
-    var c = state.cooks[key];
-    if (!c || !c.count) return;
-    c.count -= 1;
-    if (c.count <= 0) delete state.cooks[key];
-    save(KEYS.cooks, state.cooks);
-    render();
-    toast('「' + r.name + '」のカウントを1つ戻したよ');
-  }
-
-  // 新しい称号に到達していたらお祝い演出。
-  function maybeCelebrateTitle() {
+    renderMenu();
     var idx = currentTitleIndex(distinctCookedCount());
-    var seen = state.settings.titleSeen || 0;
-    if (idx > seen) {
+    if (idx > (state.settings.titleSeen || 0)) {      // 新しい称号に到達したらお祝い
       state.settings.titleSeen = idx;
-      save(KEYS.settings, state.settings);
+      persist();
       celebrateTitle(idx);
     }
   }
-
-  function celebrateTitle(idx) {
-    var t = TITLES[idx];
-    if (rewardLayer) {
-      var bubble = el('div', 'reward-bubble reward-title', t.icon + ' 称号「' + t.name + '」獲得！');
-      rewardLayer.appendChild(bubble);
-      for (var i = 0; i < 30; i++) {
-        var c = el('div', 'confetti');
-        c.style.left = (6 + Math.random() * 88) + '%';
-        c.style.top = '24%';
-        c.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-        c.style.animationDelay = (Math.random() * 0.35) + 's';
-        c.style.transform = 'translateX(' + ((Math.random() - 0.5) * 240) + 'px)';
-        rewardLayer.appendChild(c);
-      }
-      setTimeout(function () { rewardLayer.innerHTML = ''; }, 2000);
-    }
-    toast(t.icon + ' 新しい称号「' + t.name + '」を手に入れた！');
+  // 間違えてカウントしたときに 1つ戻す。
+  function decCook(r) {
+    var key = recipeKey(r), c = state.cooks[key];
+    if (!c) return;
+    if (c.count > 1) c.count -= 1; else delete state.cooks[key];
+    persist();
+    renderMenu();
+    toast('「' + r.name + '」のカウントを1つ戻したよ');
   }
 
-  /* ---------- 称号バッジ（ヘッダー上部） ---------- */
+  /* ---------- 称号バッジ（献立タブの上。タップでスタンプと称号コレクションを開く） ---------- */
   var titleBadge = $('#titleBadge');
-  var tbIcon = $('#tbIcon');
-  var tbName = $('#tbName');
+  var cookProgress = $('#cookProgress');
+  titleBadge.addEventListener('click', function () {
+    cookProgress.hidden = !cookProgress.hidden;
+    titleBadge.setAttribute('aria-expanded', cookProgress.hidden ? 'false' : 'true');
+  });
 
-  function renderTitleBadge() {
-    if (!titleBadge) return;
-    var idx = currentTitleIndex(distinctCookedCount());
-    var t = TITLES[idx];
-    tbIcon.textContent = t.icon;
-    tbName.textContent = t.name;
-    titleBadge.hidden = false;
-    titleBadge.className = 'title-badge tl-' + idx +
-      (idx >= 5 ? ' glam' : '') + (idx >= 8 ? ' glam-max' : '');
-  }
+  function renderTitle() {
+    var n = distinctCookedCount(), idx = currentTitleIndex(n), t = TITLES[idx];
+    var maxed = idx >= TITLES.length - 1, within = maxed ? 3 : n - idx * 3;
+    $('#tbIcon').textContent = t.icon;
+    $('#tbName').textContent = t.name;
+    $('#tbCount').textContent = maxed ? '作った ' + n + '種類' : 'あと' + (3 - within) + '種類で次へ';
+    titleBadge.className = 'title-badge tl-' + idx + (idx >= 5 ? ' glam' : '') + (idx >= 8 ? ' glam-max' : '');
 
-  /* ---------- 称号・スタンプの進捗（献立タブ） ---------- */
-  var cpIcon = $('#cpIcon');
-  var cpName = $('#cpName');
-  var cpCount = $('#cpCount');
-  var cpBarFill = $('#cpBarFill');
-  var cpNext = $('#cpNext');
-  var stampCard = $('#stampCard');
-
-  function renderCookProgress() {
-    if (!stampCard) return;
-    var n = distinctCookedCount();
-    var idx = currentTitleIndex(n);
-    if (cpIcon) cpIcon.textContent = TITLES[idx].icon;
-    if (cpName) cpName.textContent = TITLES[idx].name;
-    if (cpCount) cpCount.textContent = '作った献立 ' + n + '種類';
-
-    var maxed = idx >= TITLES.length - 1;
-    if (cpBarFill) cpBarFill.style.width = maxed ? '100%' :
-      Math.min(100, ((n - idx * 3) / 3) * 100) + '%';
+    $('#cpCount').textContent = '作った献立 ' + n + '種類';
     // 次の称号の名前はまだ見せない（獲得したときのお楽しみ）。
-    if (cpNext) cpNext.textContent = maxed
-      ? '最高位の称号を達成！もう料理の神さまです✨'
-      : 'あと ' + ((idx + 1) * 3 - n) + ' 種類で 次の称号 をゲット🌟（名前はお楽しみ）';
+    $('#cpNext').textContent = maxed ? '最高位の称号を達成！もう料理の神さまです✨'
+      : 'あと ' + (3 - within) + ' 種類で 次の称号 をゲット🌟（名前はお楽しみ）';
 
-    stampCard.innerHTML = '';
-    // 今のサイクル（3つ）のスタンプ
-    var within = maxed ? 3 : (n - idx * 3);
+    var card = $('#stampCard');
+    card.textContent = '';
     var row = el('div', 'stamp-row');
-    for (var s = 0; s < 3; s++) {
-      var st = el('div', 'stamp' + (s < within ? ' is-filled' : ''), s < within ? '⭐' : '○');
-      row.appendChild(st);
-    }
-    stampCard.appendChild(row);
-
-    // 称号コレクション（獲得済み＝名前を表示／未獲得＝名前は「？？？」で伏せる）
+    for (var s = 0; s < 3; s++) row.appendChild(el('div', 'stamp' + (s < within ? ' is-filled' : ''), s < within ? '⭐' : '○'));
+    card.appendChild(row);
+    // 称号コレクション（未獲得の名前は「？？？」で伏せる）
     var chips = el('div', 'title-chips');
-    TITLES.forEach(function (t, i) {
-      var unlocked = i <= idx;
-      var chip = el('div', 'title-chip' + (i === idx ? ' is-current' : (unlocked ? '' : ' is-locked')));
-      chip.appendChild(el('span', 'tc-ico', unlocked ? t.icon : '🔒'));
-      chip.appendChild(el('span', null, unlocked ? t.name : '？？？'));
+    TITLES.forEach(function (x, i) {
+      var got = i <= idx;
+      var chip = el('div', 'title-chip' + (i === idx ? ' is-current' : (got ? '' : ' is-locked')));
+      chip.appendChild(el('span', 'tc-ico', got ? x.icon : '🔒'));
+      chip.appendChild(el('span', null, got ? x.name : '？？？'));
       chips.appendChild(chip);
     });
-    stampCard.appendChild(chips);
+    card.appendChild(chips);
   }
 
   /* =====================================================================
@@ -1384,180 +1725,154 @@
    *  - スマホは Web Share API（navigator.share）で各アプリへ直接投稿
    *  - PCはダウンロード＋X/Facebookのフォールバック
    * ===================================================================== */
-  // 写真は端末内に保存するため、長辺1080px・JPEGに圧縮して容量を抑える。
-  function compressImage(file, maxDim, quality) {
+  // 端末内（localStorage・およそ5MB）に保存するため、縮小したJPEGにする。
+  function shrinkImage(src, maxDim, quality) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
-      var url = URL.createObjectURL(file);
       img.onload = function () {
-        URL.revokeObjectURL(url);
-        var w = img.width, h = img.height;
-        var scale = Math.min(1, maxDim / Math.max(w, h));
-        var cw = Math.max(1, Math.round(w * scale));
-        var ch = Math.max(1, Math.round(h * scale));
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         var canvas = document.createElement('canvas');
-        canvas.width = cw; canvas.height = ch;
-        canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
-        try { resolve(canvas.toDataURL('image/jpeg', quality)); }
-        catch (e) { reject(e); }
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { resolve(canvas.toDataURL('image/jpeg', quality)); } catch (e) { reject(e); }
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('load error')); };
-      img.src = url;
+      img.onerror = function () { reject(new Error('load error')); };
+      img.src = src;
     });
   }
 
-  function pickPhoto(r) {
+  // 写真を書き込む。リストの保存に使う余裕（約20万文字）まで食いつぶすなら、保存しない。
+  function writePhotos(photos) {
+    var key = KEYS.photos, old = null, probe = 'okaimono._room';
+    try {
+      old = localStorage.getItem(key);
+      localStorage.setItem(key, JSON.stringify(photos));
+      localStorage.setItem(probe, new Array(200001).join('0'));
+      localStorage.removeItem(probe);
+      return true;
+    } catch (e) {
+      try {
+        localStorage.removeItem(probe);
+        if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old);
+      } catch (e2) {}
+      return false;
+    }
+  }
+  // 入りきらないときは、前からある写真を小さくしてから、もう一度ためす。
+  function storePhoto(key, dataUrl) {
+    var next = {};
+    Object.keys(state.photos).forEach(function (k) { next[k] = state.photos[k]; });
+    next[key] = dataUrl;
+    if (writePhotos(next)) { state.photos = next; return Promise.resolve(true); }
+    var olds = Object.keys(next).filter(function (k) { return k !== key && next[k].length > 70000; });
+    return olds.reduce(function (chain, k) {
+      return chain.then(function () {
+        return shrinkImage(next[k], 600, 0.66).then(function (small) {
+          if (small.length < next[k].length) next[k] = small;
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () {
+      if (!writePhotos(next)) return false;
+      state.photos = next;
+      return true;
+    });
+  }
+
+  function pickPhoto(r, done) {
     var input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
+    input.hidden = true;
+    document.body.appendChild(input);     // 画面に付けておかないと、iPhone で選んだ写真が届かないことがある
+    input.addEventListener('cancel', function () { input.remove(); });
     input.addEventListener('change', function () {
+      input.remove();
       var f = input.files && input.files[0];
       if (!f) return;
-      compressImage(f, 1080, 0.82).then(function (dataUrl) {
-        var key = recipeKey(r);
-        state.photos[key] = dataUrl;
-        if (savePhotos()) {
-          // 写真をのせたら「作った」を自動で +1（間違えたらカードの「↩︎戻す」で戻せる）
-          incCook(r);
-          toast('📷「' + r.name + '」の写真をのせて、作った +1！');
-        } else {
-          delete state.photos[key];
-          renderRecipes();
-        }
-      }).catch(function () { toast('写真を読み込めませんでした😢'); });
+      var url = URL.createObjectURL(f);
+      shrinkImage(url, 900, 0.76).then(function (dataUrl) {
+        return storePhoto(recipeKey(r), dataUrl);
+      }).then(function (ok) {
+        if (!ok) { toast('写真の保存容量がいっぱいです🙏 古い写真を消すと、のせられるよ', { ms: 5000 }); return; }
+        incCook(r);       // 写真をのせたら「作った」を自動で +1（間違えたら「回数を1つ戻す」）
+        toast('📷「' + r.name + '」の写真をのせて、作った +1！');
+        if (done) done();
+      }).catch(function () { toast('写真を読み込めませんでした😢'); })
+        .then(function () { URL.revokeObjectURL(url); });
     });
     input.click();
   }
+  function removePhoto(r) {
+    var key = recipeKey(r), old = state.photos[key];
+    if (!old) return;
+    delete state.photos[key];
+    writePhotos(state.photos);
+    renderMenu();
+    toast('写真を消したよ', {
+      undo: function () { state.photos[key] = old; writePhotos(state.photos); renderMenu(); if (sheet) openRecipe(r); }
+    });
+  }
 
   function dataURLtoFile(dataUrl, name) {
-    var arr = dataUrl.split(',');
-    var mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
-    var bstr = atob(arr[1]);
-    var n = bstr.length;
-    var u8 = new Uint8Array(n);
-    while (n--) u8[n] = bstr.charCodeAt(n);
-    return new File([u8], name, { type: mime });
+    var arr = dataUrl.split(','), bin = atob(arr[1]), n = bin.length, u8 = new Uint8Array(n);
+    while (n--) u8[n] = bin.charCodeAt(n);
+    return new File([u8], name, { type: (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg' });
+  }
+  // ファイルつきの共有ができる端末なら共有して true。
+  function shareFile(file, extra) {
+    if (!navigator.share || !navigator.canShare) return false;
+    try {
+      var data = { files: [file] };
+      if (extra) data.text = extra;
+      if (!navigator.canShare(data)) return false;
+      navigator.share(data).catch(function () {});
+      return true;
+    } catch (e) { return false; }
   }
 
   function shareDish(r) {
     var dataUrl = state.photos[recipeKey(r)];
-    var text = '🍳今日のごはんは「' + r.name + '」♪ #おかいものメモ #おうちごはん';
-    // スマホ：画像つきでネイティブ共有（X・インスタ・Facebook等を選べる）
-    if (dataUrl && navigator.share && navigator.canShare) {
-      try {
-        var file = dataURLtoFile(dataUrl, 'dish.jpg');
-        if (navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], text: text }).catch(function () {});
-          return;
-        }
-      } catch (e) { /* フォールバックへ */ }
-    }
-    openShareFallback(r, dataUrl, text);
-  }
-
-  function openShareFallback(r, dataUrl, text) {
-    var backdrop = el('div', 'share-sheet-backdrop');
-    var sheet = el('div', 'share-sheet');
-    sheet.appendChild(el('h3', null, '📤「' + r.name + '」をシェア'));
-    sheet.appendChild(el('p', 'ss-note', dataUrl
-      ? 'スマホなら「写真でシェア」から、X・インスタ・Facebookに直接投稿できます。'
-      : '先に「📷 写真をのせる」で写真を登録すると、SNSにシェアできます。'));
-
-    function close() { if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop); }
-
-    if (dataUrl && navigator.share && navigator.canShare) {
-      var nativeBtn = el('button', 'ss-btn', '📱 写真でシェア（X・インスタ・Facebook）');
-      nativeBtn.type = 'button';
-      nativeBtn.addEventListener('click', function () {
-        close();
-        try {
-          var file = dataURLtoFile(dataUrl, 'dish.jpg');
-          if (navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], text: text }).catch(function () {});
-            return;
-          }
-        } catch (e) {}
-        navigator.share({ text: text }).catch(function () {});
-      });
-      sheet.appendChild(nativeBtn);
-    }
-
-    if (dataUrl) {
-      var saveLink = el('a', 'ss-btn', '📥 画像を保存（インスタ投稿用）');
-      saveLink.href = dataUrl;
-      saveLink.download = (r.name || 'dish') + '.jpg';
-      sheet.appendChild(saveLink);
-    }
-
-    var x = el('a', 'ss-btn', '🐦 Xに投稿');
-    x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
-    x.target = '_blank'; x.rel = 'noopener noreferrer';
-    sheet.appendChild(x);
-
-    var fb = el('a', 'ss-btn', '📘 Facebookでシェア');
-    fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' +
-      encodeURIComponent(APP_URL) + '&quote=' + encodeURIComponent(text);
-    fb.target = '_blank'; fb.rel = 'noopener noreferrer';
-    sheet.appendChild(fb);
-
-    var insta = el('div', 'ss-btn ss-static', '📷 Instagramは画像を保存→アプリから投稿してね');
-    sheet.appendChild(insta);
-
-    var closeBtn = el('button', 'ss-close', '閉じる');
-    closeBtn.type = 'button';
-    closeBtn.addEventListener('click', close);
-    sheet.appendChild(closeBtn);
-
-    backdrop.appendChild(sheet);
-    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
-    document.body.appendChild(backdrop);
+    var msg = '🍳今日のごはんは「' + r.name + '」♪ #おかいものメモ #おうちごはん';
+    if (dataUrl && shareFile(dataURLtoFile(dataUrl, 'dish.jpg'), msg)) return;
+    openSheet({
+      title: r.name + 'をシェア', emoji: '📤',
+      build: function (body) {
+        var save = el('a', 'big-btn ghost', '📥 画像を保存（インスタ投稿用）');
+        save.href = dataUrl;
+        save.download = r.name + '.jpg';
+        body.appendChild(save);
+        body.appendChild(outLink('big-btn ghost', '𝕏 に投稿 ↗', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(msg)));
+        body.appendChild(outLink('big-btn ghost', '📘 Facebookでシェア ↗', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(APP_URL)));
+        body.appendChild(el('p', 'sheet-hint', 'Instagramは、画像を保存してからアプリで投稿してね。'));
+      }
+    });
   }
 
   /* =====================================================================
    * 買い物リストをテキストで共有（家族にLINE等で送る）
-   *  - スマホは Web Share API、それ以外はクリップボードにコピー
+   *  - 受け取った人は、そのまま入力欄に貼りつけると自分のリストに入れられる（parseList）。
    * ===================================================================== */
   function buildListText() {
-    if (!state.items.length) return '';
-    var lines = ['🧺 おかいものリスト'];
-    if (state.plans.length) {
-      lines.push('🍳 献立：' + state.plans.map(function (p) {
-        return p.name + '（' + (p.servings || 2) + '人前）';
-      }).join('、'));
-    }
+    var open = state.items.filter(function (i) { return !i.checked; });
+    if (!open.length) return '';
+    var lines = ['🧺 おかいものリスト'], act = activePlans(), groups = map();
+    if (act.length) lines.push('🍳 献立：' + act.map(function (p) { return p.name + '（' + p.servings + '人前）'; }).join('、'));
     // 未購入の品を売り場順にまとめる（送られた人が店内を回りやすい順）。
-    var unchecked = state.items.filter(function (i) { return !i.checked; });
-    var groups = {};
-    unchecked.forEach(function (it) {
-      var key = it.category || 'other';
-      (groups[key] = groups[key] || []).push(it);
-    });
+    open.forEach(function (it) { (groups[it.category] = groups[it.category] || []).push(it); });
     CAT.list.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (cat) {
-      var arr = groups[cat.key];
-      if (!arr || !arr.length) return;
-      lines.push('');
-      lines.push(cat.emoji + ' ' + cat.label);
-      arr.forEach(function (it) {
-        lines.push('・' + it.name + (it.qty > 1 ? ' ×' + it.qty : ''));
-      });
+      if (!groups[cat.key]) return;
+      lines.push('', cat.emoji + ' ' + cat.label);
+      groups[cat.key].forEach(function (it) { lines.push('・' + it.name + (it.qty > 1 ? ' ×' + it.qty : '')); });
     });
-    var checkedCount = state.items.length - unchecked.length;
-    if (checkedCount > 0) {
-      lines.push('');
-      lines.push('✅ カゴに入れた ' + checkedCount + '点');
-    }
     return lines.join('\n');
   }
-
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
+  function copyText(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(str);
     return new Promise(function (resolve, reject) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
+      var ta = el('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       var ok = false;
@@ -1566,24 +1881,23 @@
       if (ok) resolve(); else reject(new Error('copy failed'));
     });
   }
+  $('#shareListBtn').addEventListener('click', function () {
+    var str = buildListText();
+    if (!str) { toast('送るものがないよ。買うものを入れてね'); return; }
+    if (navigator.share) { navigator.share({ text: str }).catch(function () {}); return; }
+    copyText(str).then(function () { toast('📋 リストをコピーしたよ！LINEなどに貼ってね'); })
+      .catch(function () { toast('コピーできませんでした😢'); });
+  });
 
-  function shareList() {
-    var text = buildListText();
-    if (!text) { toast('リストはまだ空っぽだよ'); return; }
-    if (navigator.share) {
-      navigator.share({ text: text }).catch(function () {});
-      return;
-    }
-    copyText(text).then(function () {
-      toast('📋 リストをコピーしたよ！LINEなどに貼ってね');
-    }).catch(function () {
-      toast('コピーできませんでした😢');
-    });
-  }
-
-  /* ---------- 小さなトースト（opts.undo で「元に戻す」ボタン付きに） ---------- */
+  /* ---------- 小さなお知らせ（undo＝元に戻す／action＝ボタン つき） ---------- */
   var toastTimer = null;
+  var toastGuide = false;    // 「リストを見る」のような案内つき。画面を移ったら用ずみ
+  function dropGuide() {
+    var t = document.getElementById('appToast');
+    if (toastGuide && t) t.classList.remove('is-show');
+  }
   function toast(msg, opts) {
+    opts = opts || {};
     var t = document.getElementById('appToast');
     if (!t) {
       t = el('div', 'app-toast');
@@ -1591,23 +1905,16 @@
       t.setAttribute('role', 'status');
       document.body.appendChild(t);
     }
-    t.innerHTML = '';
-    var hasUndo = !!(opts && opts.undo);
-    t.classList.toggle('has-undo', hasUndo);
-    t.appendChild(el('span', null, msg));
-    if (hasUndo) {
-      var undoBtn = el('button', 'toast-undo', '元に戻す');
-      undoBtn.type = 'button';
-      undoBtn.addEventListener('click', function () {
-        t.classList.remove('is-show');
-        opts.undo();
-      });
-      t.appendChild(undoBtn);
-    }
+    var action = opts.undo ? { label: '元に戻す', fn: opts.undo } : opts.action;
+    t.textContent = '';
+    t.appendChild(el('span', 'toast-msg', msg));
+    if (action) t.appendChild(btn('toast-undo', action.label, function () { t.classList.remove('is-show'); action.fn(); }));
+    t.classList.toggle('has-undo', !!action);
+    toastGuide = !!opts.action;
     t.classList.add('is-show');
     clearTimeout(toastTimer);
-    // 取り消しできるトーストは、押す余裕があるよう長めに表示する。
-    toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, hasUndo ? 5000 : 1900);
+    // ボタンつきは、押す余裕があるよう長めに表示する。
+    toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, opts.ms || (action ? 6000 : 2200));
   }
   window.okaimonoToast = toast;   // stores.js（お店タブ）からも使う
 
@@ -1616,418 +1923,354 @@
    * ===================================================================== */
   var rewardLayer = $('#rewardLayer');
   var PRAISE = ['えらい！', 'やったね♪', 'ナイス買い物！', 'すてき✨', 'グッジョブ👍', 'かしこい！'];
-  var CONFETTI_COLORS = ['#ffb6c8', '#b9e7d4', '#d8c7f0', '#ffd9a0', '#bfe0ff'];
-
-  function reward() {
-    if (!rewardLayer) return;
-    var bubble = el('div', 'reward-bubble', PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' 🐱');
-    rewardLayer.appendChild(bubble);
-    for (var i = 0; i < 14; i++) {
+  var CONFETTI = ['#ffb6c8', '#b9e7d4', '#d8c7f0', '#ffd9a0', '#bfe0ff'];
+  // msg のふきだし＋紙ふぶき n 枚。動きを減らす設定なら、ふきだしだけを静かに出す。
+  function celebrate(msg, cls, n, spread, top, ms) {
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'reward-bubble ' + cls, msg));
+    for (var i = 0; i < (calmMotion() ? 0 : n); i++) {
       var c = el('div', 'confetti');
-      c.style.left = (35 + Math.random() * 30) + '%';
-      c.style.top = '34%';
-      c.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-      c.style.animationDelay = (Math.random() * 0.15) + 's';
-      c.style.transform = 'translateX(' + ((Math.random() - 0.5) * 120) + 'px)';
-      rewardLayer.appendChild(c);
-    }
-    setTimeout(function () { rewardLayer.innerHTML = ''; }, 1300);
-  }
-
-  // 全品コンプリート時の演出（個別のreward()より大きく・長く表示）。
-  function celebrateComplete() {
-    if (!rewardLayer) return;
-    var bubble = el('div', 'reward-bubble reward-complete', '🎉 コンプリート！🎉');
-    rewardLayer.appendChild(bubble);
-    for (var i = 0; i < 26; i++) {
-      var c = el('div', 'confetti');
-      c.style.left = (8 + Math.random() * 84) + '%';
-      c.style.top = '22%';
-      c.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      c.style.left = (50 - spread / 2 + Math.random() * spread) + '%';
+      c.style.top = top + '%';
+      c.style.background = CONFETTI[i % CONFETTI.length];
       c.style.animationDelay = (Math.random() * 0.3) + 's';
-      c.style.transform = 'translateX(' + ((Math.random() - 0.5) * 220) + 'px)';
-      rewardLayer.appendChild(c);
+      wrap.appendChild(c);
     }
-    setTimeout(function () { rewardLayer.innerHTML = ''; }, 1700);
+    rewardLayer.appendChild(wrap);
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, ms);
+  }
+  function reward() { rewardLayer.textContent = ''; celebrate(PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' 🐱', '', 14, 30, 34, 1300); }
+  function celebrateComplete() { celebrate('🎉 コンプリート！🎉', 'reward-complete', 26, 84, 22, 1700); }
+  function celebrateTitle(idx) {
+    rewardLayer.textContent = '';
+    celebrate(TITLES[idx].icon + ' 称号「' + TITLES[idx].name + '」獲得！', 'reward-title', 30, 88, 24, 2200);
   }
 
   /* =====================================================================
-   * 追加バー ＆ サジェスト
+   * 入力の候補（買うもの・料理名で共通）
+   *  - ↑↓で選んで Enter、Escape で閉じる。読み上げにも候補の数と選択を伝える。
    * ===================================================================== */
-  var addForm = $('#addForm');
+  function comboBox(input, box, find, pick, enter) {
+    var active = -1;
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', box.id);
+    input.setAttribute('aria-expanded', 'false');
+    box.setAttribute('role', 'listbox');
+
+    function options() { return box.querySelectorAll('.suggest-item'); }
+    function hide() {
+      box.hidden = true; active = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+    function show() {
+      var found = find(input.value.trim());
+      box.textContent = '';
+      active = -1;
+      input.removeAttribute('aria-activedescendant');
+      if (!found.rows.length) { hide(); return; }
+      box.appendChild(el('div', 'suggest-hint', found.hint));
+      found.rows.forEach(function (d, i) {
+        var row = el('div', 'suggest-item');
+        row.id = box.id + i;
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', 'false');
+        row.appendChild(el('span', 's-emoji', d.emoji));
+        row.appendChild(el('span', 's-name', d.name));
+        if (d.meta) row.appendChild(el('span', 's-meta', d.meta));
+        // mousedown で受けて、入力欄のフォーカスが外れる前に確定する
+        row.addEventListener('mousedown', function (e) { e.preventDefault(); hide(); pick(d.name); });
+        box.appendChild(row);
+      });
+      box.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function move(d) {
+      var o = options();
+      if (box.hidden || !o.length) return;
+      active = Math.max(0, Math.min(o.length - 1, active + d));
+      o.forEach(function (r, i) {
+        r.classList.toggle('is-active', i === active);
+        r.setAttribute('aria-selected', i === active ? 'true' : 'false');
+      });
+      input.setAttribute('aria-activedescendant', o[active].id);
+      o[active].scrollIntoView({ block: 'nearest' });
+    }
+    input.addEventListener('input', show);
+    input.addEventListener('focus', show);
+    input.addEventListener('blur', function () { setTimeout(hide, 140); });
+    input.addEventListener('keydown', function (e) {
+      if (composing(e)) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Escape') hide();
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        var row = !box.hidden && options()[active];
+        if (row) { hide(); pick(row.querySelector('.s-name').textContent); }
+        else { hide(); enter(); }
+      }
+    });
+    return { show: show, hide: hide };
+  }
+
+  /* ---------- 追加バー ---------- */
   var nameInput = $('#nameInput');
   var qtyInput = $('#qtyInput');
-  var suggestBox = $('#suggestBox');
-  var activeSuggest = -1;
-
-  function showSuggest() {
-    var items = suggestFor(nameInput.value);
-    suggestBox.innerHTML = '';
-    activeSuggest = -1;
-
-    if (nameInput.value.trim() === '' && items.length === 0) { suggestBox.hidden = true; return; }
-
-    if (items.length) {
-      var hint = el('div', 'suggest-hint', nameInput.value.trim() ? 'もしかして…' : 'よく買うもの');
-      suggestBox.appendChild(hint);
-    }
-    items.forEach(function (c) {
-      var cat = CAT.getCategory(c.category);
-      var row = el('div', 'suggest-item');
-      row.appendChild(el('span', 's-emoji', cat.emoji));
-      row.appendChild(el('span', null, c.name));
-      var metaParts = [];
-      if (c.defaultPrice != null) metaParts.push('¥' + c.defaultPrice);
-      metaParts.push(c.count + '回');
-      row.appendChild(el('span', 's-meta', metaParts.join(' · ')));
-      row.addEventListener('mousedown', function (e) { e.preventDefault(); pickSuggest(c.name); });
-      suggestBox.appendChild(row);
-    });
-    suggestBox.hidden = items.length === 0;
-  }
-
-  function pickSuggest(name) {
-    addItem(name, parseInt(qtyInput.value, 10) || 1);
+  function addFromBar(value) {
+    if (!addText(value, int(qtyInput.value, 1, MAX_QTY, 1))) { nameInput.focus(); return; }
     nameInput.value = '';
     qtyInput.value = '1';
-    suggestBox.hidden = true;
     nameInput.focus();
+    addCombo.hide();
   }
-
-  nameInput.addEventListener('input', showSuggest);
-  nameInput.addEventListener('focus', showSuggest);
-  nameInput.addEventListener('blur', function () {
-    setTimeout(function () { suggestBox.hidden = true; }, 120);
-  });
-  nameInput.addEventListener('keydown', function (e) {
-    var rows = suggestBox.querySelectorAll('.suggest-item');
-    if (e.key === 'ArrowDown' && rows.length) {
-      e.preventDefault();
-      activeSuggest = Math.min(rows.length - 1, activeSuggest + 1);
-      highlightSuggest(rows);
-    } else if (e.key === 'ArrowUp' && rows.length) {
-      e.preventDefault();
-      activeSuggest = Math.max(0, activeSuggest - 1);
-      highlightSuggest(rows);
-    } else if (e.key === 'Enter' && activeSuggest >= 0 && rows[activeSuggest]) {
-      e.preventDefault();
-      rows[activeSuggest].dispatchEvent(new MouseEvent('mousedown'));
-    }
-  });
-  function highlightSuggest(rows) {
-    rows.forEach(function (r, i) { r.classList.toggle('is-active', i === activeSuggest); });
-  }
-
-  addForm.addEventListener('submit', function (e) {
+  var addCombo = comboBox(nameInput, $('#suggestBox'), function (q) {
+    // 「にんじん、玉ね」のように続けて入れているときは、最後の言葉で候補を出す
+    var last = q.split(/[、,，]/).pop().trim();
+    return {
+      hint: last ? 'もしかして…' : 'よく買うもの',
+      rows: (q && !last ? [] : suggestFor(last)).map(function (c) {
+        return {
+          name: c.name, emoji: CAT.getCategory(CAT.classify(c.name)).emoji,
+          meta: [c.defaultPrice != null ? yen(c.defaultPrice) : '', c.count ? c.count + '回' : ''].filter(Boolean).join(' · ')
+        };
+      })
+    };
+  }, function (name) {
+    var parts = nameInput.value.split(/[、,，]/);
+    parts[parts.length - 1] = name;
+    addFromBar(parts.join('、'));
+  }, function () { addFromBar(nameInput.value); });
+  $('#addForm').addEventListener('submit', function (e) { e.preventDefault(); addFromBar(nameInput.value); });
+  // 家族から届いたリスト（何行もあるもの）を貼りつけたら、まとめて入れる。
+  nameInput.addEventListener('paste', function (e) {
+    var str = e.clipboardData ? e.clipboardData.getData('text') : '';
+    if (!/\n/.test(str.trim())) return;
     e.preventDefault();
-    var name = nameInput.value.trim();
-    if (!name) { nameInput.focus(); return; }
-    addItem(name, parseInt(qtyInput.value, 10) || 1);
-    nameInput.value = '';
-    qtyInput.value = '1';
-    suggestBox.hidden = true;
-    nameInput.focus();
+    addFromBar(str);
   });
+
+  /* ---------- 料理名の検索 ---------- */
+  comboBox(recipeSearch, $('#recipeSuggest'), function (q) {
+    var registered = map();
+    if (q) searchPool().forEach(function (r) { registered[r.name] = r; });
+    return {
+      hint: '🔎 もしかして…（タップで材料を見る）',
+      rows: (q ? R.predict(q, 8) : []).map(function (n) {
+        return { name: n, emoji: registered[n] ? registered[n].emoji : R.dishEmoji(n), meta: registered[n] ? '作り方あり' : '材料を予想' };
+      })
+    };
+  }, decideRecipe, function () { decideRecipe(recipeSearch.value); });
+  var searchTimer = null;
+  recipeSearch.addEventListener('input', function () {
+    recipeQuery = recipeSearch.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderRecipes, 90);    // 打っている間は、描き直しを少しまとめる
+  });
+  $('#recipeDecideBtn').addEventListener('click', function () { decideRecipe(recipeSearch.value); });
+  $('#luckyBtn').addEventListener('click', lucky);
+  customOpen.addEventListener('click', function () {
+    showCustom(customForm.hidden);
+    if (!customForm.hidden) recipeName.focus();
+  });
+  customForm.addEventListener('submit', function (e) { e.preventDefault(); saveCustomRecipe(); });
+  $('#customCancel').addEventListener('click', function () { showCustom(false); customOpen.focus(); });
+
+  // 献立／ズボラメシ の切り替え
+  function showMenuPane(which) {
+    var zub = which === 'zubora';
+    $('#recipesPane').hidden = zub;
+    $('#zuboraPane').hidden = !zub;
+    [['#segRecipes', !zub], ['#segZubora', zub]].forEach(function (x) {
+      $(x[0]).classList.toggle('is-active', x[1]);
+      $(x[0]).setAttribute('aria-pressed', x[1] ? 'true' : 'false');
+    });
+    if (zub) renderZubora();
+    saveUi();
+  }
+  $('#segRecipes').addEventListener('click', function () { showMenuPane('recipes'); });
+  $('#segZubora').addEventListener('click', function () { showMenuPane('zubora'); });
 
   /* =====================================================================
    * タブ切替
    * ===================================================================== */
-  var tabBtns = document.querySelectorAll('.tab-btn');
-  var panels = document.querySelectorAll('.tab-panel');
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var menuScroll = 0;
+  var TAB_DRAW = { list: renderListTab, staples: renderStaples, settings: renderSettings };
 
   function selectTab(target) {
+    if (currentTab === 'menu') menuScroll = window.scrollY;
+    dropGuide();
+    var again = currentTab === target;
+    currentTab = target;
+    document.body.dataset.tab = target;
     tabBtns.forEach(function (b) {
       var on = b.dataset.target === target;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
     });
-    panels.forEach(function (p) {
-      var on = p.dataset.tab === target;
-      p.hidden = !on;
-      p.classList.toggle('is-active', on);
-    });
-    // 追加バーはリストタブのみ表示
-    $('#addBar').style.display = (target === 'list') ? '' : 'none';
-    // タブを切り替えたら先頭まで戻す（リストなら「作る献立」が一番上に見える）。
-    if (window.scrollTo) {
-      try { window.scrollTo({ top: 0, behavior: 'auto' }); }
-      catch (e) { window.scrollTo(0, 0); }
-    }
+    document.querySelectorAll('.tab-panel').forEach(function (p) { p.hidden = p.dataset.tab !== target; });
+    $('#addBar').hidden = target !== 'list';      // 追加バーはリストタブのみ
+    if (stale[target] && TAB_DRAW[target]) { delete stale[target]; TAB_DRAW[target](); }
+    // 献立は見ていた場所へ戻す。ほかは先頭から（リストなら「作る献立」が一番上に見える）。
+    window.scrollTo(0, target === 'menu' && !again ? menuScroll : 0);
+    saveUi();
   }
-
-  tabBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () { selectTab(btn.dataset.target); });
+  tabBtns.forEach(function (b, i) {
+    b.addEventListener('click', function () { selectTab(b.dataset.target); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      var next = tabBtns[(i + d + tabBtns.length) % tabBtns.length];
+      selectTab(next.dataset.target);
+      next.focus();
+    });
   });
-  // 起動時のホームは「献立」タブ
-  selectTab('menu');
+  function saveUi() {
+    if (frozen || !currentTab) return;
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ tab: currentTab, zubora: !$('#zuboraPane').hidden, t: Date.now() })); } catch (e) {}
+  }
 
   /* =====================================================================
    * 設定 UI
    * ===================================================================== */
-  var budgetInput = $('#budgetInput');
-  var sortToggle = $('#sortToggle');
-  var budgetToggle = $('#budgetToggle');
-
-  budgetInput.value = state.budget.amount || '';
-  sortToggle.checked = !!state.settings.sortByAisle;
-  budgetToggle.checked = !!state.settings.showBudget;
-
-  budgetInput.addEventListener('input', function () {
-    state.budget.amount = parseInt(budgetInput.value, 10) || 0;
-    save(KEYS.budget, state.budget);
-    updateBudget();
+  function drawSettings() {
+    $('#budgetInput').value = state.budget.amount || '';
+    $('#sortToggle').checked = state.settings.sortByAisle;
+    $('#budgetToggle').checked = state.settings.showBudget;
+    $('#reminderToggle').checked = state.settings.showReminder;
+    var box = $('#servingsBox');
+    box.textContent = '';
+    box.appendChild(stepper(state.settings.servings, '人', function (v) { state.settings.servings = v; persist(); }, 'いつもの人数'));
+    var theme = state.settings.theme || 'auto';
+    document.querySelectorAll('.theme-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.themeVal === theme);
+      b.setAttribute('aria-pressed', b.dataset.themeVal === theme ? 'true' : 'false');
+    });
+  }
+  $('#budgetInput').addEventListener('input', function () {
+    state.budget.amount = int(this.value, 0, 9999999, 0);
+    persist(); stale.list = true;
   });
-  sortToggle.addEventListener('change', function () {
-    state.settings.sortByAisle = sortToggle.checked;
-    save(KEYS.settings, state.settings);
-    render();
+  [['#sortToggle', 'sortByAisle'], ['#budgetToggle', 'showBudget'], ['#reminderToggle', 'showReminder']].forEach(function (x) {
+    $(x[0]).addEventListener('change', function () { state.settings[x[1]] = this.checked; persist(); render(); });
   });
-  budgetToggle.addEventListener('change', function () {
-    state.settings.showBudget = budgetToggle.checked;
-    save(KEYS.settings, state.settings);
-    render();
+  document.querySelectorAll('.theme-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.settings.theme = b.dataset.themeVal;
+      persist();
+      if (window.okaimonoTheme) window.okaimonoTheme.set(state.settings.theme);
+      drawSettings();
+    });
   });
 
   $('#clearCheckedBtn').addEventListener('click', function () {
-    if (state.items.some(function (i) { return i.checked; })) {
-      if (confirm('完了したものをリストから消しますか？')) {
-        var before = state.items.slice();
-        clearChecked();
-        toast('完了したものを消したよ', {
-          undo: function () { state.items = before; persist(); render(); }
-        });
-      }
-    }
+    if (!state.items.some(function (i) { return i.checked; })) { toast('カゴに入れたものは、まだないよ'); return; }
+    withUndo('カゴに入れたものを片付けたよ', clearChecked);
   });
   $('#clearAllBtn').addEventListener('click', function () {
-    if (state.items.length && confirm('リストを全部消しますか？')) {
-      var beforeItems = state.items.slice();
-      var beforePlans = state.plans.slice();
-      state.items = [];
-      state.plans = [];   // 献立プランも一緒に片付ける（材料が再生成されないように）
-      persist();
-      render();
-      toast('リストを全部消したよ', {
-        undo: function () {
-          state.items = beforeItems;
-          state.plans = beforePlans;
-          persist();
-          render();
-        }
-      });
-    }
+    if (!state.items.length && !state.plans.length) { toast('リストはもう空っぽだよ'); return; }
+    if (!confirm('リストと「作る献立」を全部消しますか？')) return;
+    withUndo('リストを全部消したよ', function () { state.items = []; state.plans = []; });
   });
+  nextTripBtn.addEventListener('click', function () {
+    withUndo('🛍️ おつかれさま！次のお買い物もいってらっしゃい♪', clearChecked);
+  });
+  $('#dueClose').addEventListener('click', function () { dueHidden = true; renderDue(); });
 
-  /* ---------- テーマ（ライト/ダーク）切り替え ---------- */
-  var themeBtns = document.querySelectorAll('.theme-btn');
-  function renderThemeSeg() {
-    var cur = state.settings.theme || 'auto';
-    themeBtns.forEach(function (b) {
-      b.classList.toggle('is-active', b.dataset.themeVal === cur);
-    });
-  }
-  themeBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.settings.theme = b.dataset.themeVal;
-      save(KEYS.settings, state.settings);
-      if (window.okaimonoTheme) window.okaimonoTheme.set(state.settings.theme);
-      renderThemeSeg();
-    });
+  // 「いつもの」登録
+  var newStaple = $('#newStapleInput');
+  $('#stapleForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var list = parseList(newStaple.value).map(function (x) { return x.name; });
+    if (!list.length) { newStaple.focus(); return; }
+    state.staples = names(list.concat(state.staples));
+    persist();
+    newStaple.value = '';
+    renderStaples();
+    toast('「' + list.join('、') + '」を「いつもの」に登録したよ⭐');
   });
-  renderThemeSeg();
 
   /* ---------- バックアップ（書き出し／復元） ---------- */
   function exportData() {
-    var payload = { app: 'okaimono-memo', format: 1, exportedAt: new Date().toISOString(), data: {} };
-    Object.keys(KEYS).forEach(function (k) {
-      try {
-        var raw = localStorage.getItem(KEYS[k]);
-        if (raw != null) payload.data[KEYS[k]] = JSON.parse(raw);
-      } catch (e) { /* 壊れたキーはスキップ */ }
-    });
-    var d = new Date();
-    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var data = {};
+    Object.keys(KEYS).forEach(function (k) { data[KEYS[k]] = state[k]; });
+    data[STORES_KEY] = readRaw(STORES_KEY) || [];
+    var json = JSON.stringify({ app: 'okaimono-memo', format: 2, exportedAt: new Date().toISOString(), data: data });
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
     var fname = 'okaimono-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
-    var url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = fname;
+    // iPhone のホーム画面アプリでは「ダウンロード」が使いにくいので、共有シート（"ファイル"に保存）を出す
+    if (isIOS() && shareFile(new File([json], fname, { type: 'application/json' }))) return;
+    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    var a = el('a');
+    a.href = url; a.download = fname;
     document.body.appendChild(a);
     a.click();
-    setTimeout(function () {
-      if (a.parentNode) a.parentNode.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 1000);
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
     toast('💾 バックアップを保存したよ');
   }
 
   function importData(file) {
     var reader = new FileReader();
+    reader.onerror = function () { toast('ファイルを読めませんでした😢'); };
     reader.onload = function () {
-      var payload = null;
-      try { payload = JSON.parse(String(reader.result)); } catch (e) {}
-      if (!payload || payload.app !== 'okaimono-memo' ||
-          !payload.data || typeof payload.data !== 'object') {
-        toast('このファイルは復元できません😢');
+      var p = null;
+      try { p = JSON.parse(String(reader.result)); } catch (e) {}
+      if (!isObj(p) || p.app !== 'okaimono-memo' || !isObj(p.data)) { toast('このファイルは復元できません😢'); return; }
+      // 知っているデータだけを、形を検査してから書く（こわれたファイルでアプリが開けなくなるのを防ぐ）
+      var next = {};
+      Object.keys(KEYS).forEach(function (k) { next[KEYS[k]] = CLEAN[k](p.data[KEYS[k]]); });
+      next[KEYS.settings].seeded = true;
+      if (Array.isArray(p.data[STORES_KEY])) next[STORES_KEY] = rows(p.data[STORES_KEY]);
+      // 旧形式の献立は、次に開いたときに引き継ぎ処理をするので、もとの形のまま渡す
+      if (Array.isArray(p.data[KEYS.plans])) next[KEYS.plans] = rows(p.data[KEYS.plans]);
+      if (!confirm('今のデータを、このファイルの内容に置き換えます。よろしいですか？\n\n' +
+        'リスト ' + next[KEYS.items].length + '品・自分の献立 ' + next[KEYS.recipes].length + '件・写真 ' + Object.keys(next[KEYS.photos]).length + '枚')) return;
+
+      var backup = {}, keys = Object.keys(next);
+      keys.forEach(function (k) { backup[k] = localStorage.getItem(k); });
+      try {
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+        keys.forEach(function (k) { localStorage.setItem(k, JSON.stringify(next[k])); });
+      } catch (e) {
+        // 途中で入りきらなくなったら、元のデータに戻す
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+        keys.forEach(function (k) { if (backup[k] !== null) { try { localStorage.setItem(k, backup[k]); } catch (e2) {} } });
+        toast('容量が足りず、復元できませんでした。データは元のままです', { ms: 5000 });
         return;
       }
-      if (!confirm('今のデータを、ファイルの内容でまるごと置き換えます。よろしいですか？')) return;
-      Object.keys(payload.data).forEach(function (k) {
-        if (k.indexOf('okaimono.') !== 0) return;   // アプリのキー以外は書き込まない（安全のため）
-        try { localStorage.setItem(k, JSON.stringify(payload.data[k])); } catch (e) {}
-      });
+      frozen = true;
       toast('📂 復元したよ！読み込み直します…');
       setTimeout(function () { location.reload(); }, 700);
     };
     reader.readAsText(file);
   }
-
-  var exportBtn = $('#exportBtn');
-  var importBtn = $('#importBtn');
   var importFile = $('#importFile');
-  if (exportBtn) exportBtn.addEventListener('click', exportData);
-  if (importBtn) importBtn.addEventListener('click', function () { if (importFile) importFile.click(); });
-  if (importFile) importFile.addEventListener('change', function () {
+  $('#exportBtn').addEventListener('click', exportData);
+  $('#importBtn').addEventListener('click', function () { importFile.click(); });
+  importFile.addEventListener('change', function () {
     var f = importFile.files && importFile.files[0];
     if (f) importData(f);
     importFile.value = '';   // 同じファイルをもう一度選べるように
   });
 
-  // 「いつもの」登録
-  var newStapleInput = $('#newStapleInput');
-  $('#addStapleBtn').addEventListener('click', function () {
-    var n = newStapleInput.value.trim();
-    if (!n) return;
-    if (state.staples.indexOf(n) === -1) state.staples.unshift(n);
-    save(KEYS.staples, state.staples);
-    newStapleInput.value = '';
-    renderStaples();
-  });
-  newStapleInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('#addStapleBtn').click(); }
-  });
-
-  /* ---------- Phase 2 の配線 ---------- */
-  var reminderToggle = $('#reminderToggle');
-  reminderToggle.checked = !!state.settings.showReminder;
-  reminderToggle.addEventListener('change', function () {
-    state.settings.showReminder = reminderToggle.checked;
-    save(KEYS.settings, state.settings);
-    renderDue();
-  });
-
-  var dueClose = $('#dueClose');
-  if (dueClose) dueClose.addEventListener('click', function () {
-    dueHidden = true;
-    dueArea.hidden = true;
-  });
-
-  if (nextTripBtn) nextTripBtn.addEventListener('click', function () {
-    clearChecked();   // 完了した品をリストから片付けて、次のお買い物へ
-    toast('🛍️ 次のお買い物、いってらっしゃい♪');
-  });
-
-  var recipeName = $('#recipeName');
-  var recipeItems = $('#recipeItems');
-  $('#saveRecipeBtn').addEventListener('click', saveCustomRecipe);
-
-  /* ---------- 料理名のサジェスト（文脈から予測して候補表示） ---------- */
-  var recipeSuggest = $('#recipeSuggest');
-  var rsActive = -1;
-
-  function predictDishList(q) {
-    return (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.predict)
-      ? window.OKAIMONO_RECIPES.predict(q, 8) : [];
-  }
-  function dishEmojiOf(name) {
-    return (window.OKAIMONO_RECIPES && window.OKAIMONO_RECIPES.dishEmoji)
-      ? window.OKAIMONO_RECIPES.dishEmoji(name) : '🍽️';
-  }
-  function showRecipeSuggest() {
-    if (!recipeSuggest || !recipeSearch) return;
-    var q = recipeSearch.value;
-    var names = q.trim() ? predictDishList(q) : [];
-    recipeSuggest.innerHTML = '';
-    rsActive = -1;
-    if (!names.length) { recipeSuggest.hidden = true; return; }
-
-    recipeSuggest.appendChild(el('div', 'rs-hint', '🔎 もしかして…（タップで材料を検索）'));
-    names.forEach(function (name) {
-      var row = el('div', 'rs-item');
-      row.appendChild(el('span', 'rs-emoji', dishEmojiOf(name)));
-      row.appendChild(el('span', 'rs-name', name));
-      var known = !!bestRecipe(name);   // 登録ありか自動推定かをひとことで
-      row.appendChild(el('span', 'rs-tag', known ? '材料あり' : '自動検索'));
-      row.addEventListener('mousedown', function (e) {
-        e.preventDefault();
-        recipeSuggest.hidden = true;
-        decideRecipe(name);
-      });
-      recipeSuggest.appendChild(row);
-    });
-    recipeSuggest.hidden = false;
-  }
-  function highlightRecipeSuggest(rows) {
-    rows.forEach(function (r, i) { r.classList.toggle('is-active', i === rsActive); });
-    if (rows[rsActive] && rows[rsActive].scrollIntoView) {
-      rows[rsActive].scrollIntoView({ block: 'nearest' });
-    }
-  }
-
-  var recipeSearch = $('#recipeSearch');
-  if (recipeSearch) recipeSearch.addEventListener('input', function () {
-    recipeQuery = recipeSearch.value;
-    renderRecipes();
-    showRecipeSuggest();
-  });
-  if (recipeSearch) recipeSearch.addEventListener('focus', showRecipeSuggest);
-  if (recipeSearch) recipeSearch.addEventListener('blur', function () {
-    setTimeout(function () { if (recipeSuggest) recipeSuggest.hidden = true; }, 140);
-  });
-  // 「決定」ボタン／Enterで、入力した料理名の材料を検索して表示。
-  var recipeDecideBtn = $('#recipeDecideBtn');
-  if (recipeDecideBtn) recipeDecideBtn.addEventListener('click', function () {
-    if (recipeSuggest) recipeSuggest.hidden = true;
-    decideRecipe(recipeSearch ? recipeSearch.value : '');
-  });
-  if (recipeSearch) recipeSearch.addEventListener('keydown', function (e) {
-    var rows = recipeSuggest ? recipeSuggest.querySelectorAll('.rs-item') : [];
-    if (e.key === 'ArrowDown' && rows.length) {
-      e.preventDefault();
-      rsActive = Math.min(rows.length - 1, rsActive + 1);
-      highlightRecipeSuggest(rows);
-    } else if (e.key === 'ArrowUp' && rows.length) {
-      e.preventDefault();
-      rsActive = Math.max(0, rsActive - 1);
-      highlightRecipeSuggest(rows);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (rsActive >= 0 && rows[rsActive]) {
-        rows[rsActive].dispatchEvent(new MouseEvent('mousedown'));
-      } else {
-        if (recipeSuggest) recipeSuggest.hidden = true;
-        decideRecipe(recipeSearch.value);
+  // 別のタブ（ホーム画面のアプリとブラウザなど）で変わったら、こちらにも反映する。
+  window.addEventListener('storage', function (e) {
+    Object.keys(KEYS).forEach(function (k) {
+      if (KEYS[k] !== e.key || frozen) return;
+      state[k] = CLEAN[k](readRaw(e.key));
+      if (k === 'plans') state.plans.forEach(function (p) { delete p.legacy; });
+      savedJson[e.key] = JSON.stringify(state[k]);
+      render();
+      if (k === 'recipes' || k === 'photos' || k === 'cooks' || k === 'favs') renderMenu();
+      if (k === 'settings') {
+        drawSettings();
+        if (window.okaimonoTheme) window.okaimonoTheme.set(state.settings.theme);
       }
-    } else if (e.key === 'Escape') {
-      if (recipeSuggest) recipeSuggest.hidden = true;
-    }
+    });
   });
-
-  // 献立／ズボラメシ の切り替え
-  var segRecipes = $('#segRecipes');
-  var segZubora = $('#segZubora');
-  var recipesPane = $('#recipesPane');
-  var zuboraPane = $('#zuboraPane');
-  function showMenuPane(which) {
-    var zub = which === 'zubora';
-    if (recipesPane) recipesPane.hidden = zub;
-    if (zuboraPane) zuboraPane.hidden = !zub;
-    if (segRecipes) segRecipes.classList.toggle('is-active', !zub);
-    if (segZubora) segZubora.classList.toggle('is-active', zub);
-    if (zub) renderZubora();
-  }
-  if (segRecipes) segRecipes.addEventListener('click', function () { showMenuPane('recipes'); });
-  if (segZubora) segZubora.addEventListener('click', function () { showMenuPane('zubora'); });
 
   /* =====================================================================
    * ホーム画面に追加（スマホでアプリ化）
@@ -2035,9 +2278,7 @@
    *  - iOS/Safari: 自動プロンプトが無いので、共有メニューの手順を案内
    * ===================================================================== */
   var installBanner = $('#installBanner');
-  var installText = $('#installText');
   var installBtn = $('#installBtn');
-  var installClose = $('#installClose');
   var deferredPrompt = null;
 
   function isStandalone() {
@@ -2045,110 +2286,101 @@
            window.navigator.standalone === true;
   }
   function isIOS() {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent);
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);     // iPadOS は Mac と名乗る
   }
   function dismissInstall() {
     installBanner.hidden = true;
     state.settings.installDismissed = true;
-    save(KEYS.settings, state.settings);
+    persist();
   }
-  function showInstallBanner(kind) {
+  function showInstallBanner(ios) {
     if (isStandalone() || state.settings.installDismissed) return;
-    if (kind === 'ios') {
-      installText.textContent = '共有ボタン → 「ホーム画面に追加」で、アプリのように使えます';
-      installBtn.hidden = true;
-    } else {
-      installText.textContent = 'ホーム画面に追加して、アプリみたいに使えます♪';
-      installBtn.hidden = false;
-    }
+    $('#installText').textContent = ios
+      ? '共有ボタン → 「ホーム画面に追加」で、アプリのように使えます'
+      : 'ホーム画面に追加して、アプリみたいに使えます♪';
+    installBtn.hidden = ios;
     installBanner.hidden = false;
   }
-
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    showInstallBanner('android');
+    showInstallBanner(false);
   });
-  window.addEventListener('appinstalled', function () { dismissInstall(); });
-
+  window.addEventListener('appinstalled', dismissInstall);
   installBtn.addEventListener('click', function () {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function () {
-      deferredPrompt = null;
-      installBanner.hidden = true;
-    });
+    deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBanner.hidden = true; });
   });
-  installClose.addEventListener('click', dismissInstall);
-
-  if (isIOS()) showInstallBanner('ios');
+  $('#installClose').addEventListener('click', dismissInstall);
+  if (isIOS()) showInstallBanner(true);
 
   /* =====================================================================
    * Service Worker 登録（PWA）＋ 自動アップデート
    *  - 新しいバージョンを公開すると、新SWが制御を引き継いだ瞬間に
    *    自動でページを再読み込みして最新版に切り替える。
-   *  - データは localStorage 保存なので、リロードしても内容はそのまま。
-   *  - 入力中はその場で奪わず、操作が一段落してから更新する。
+   *  - 書きかけの入力やレシピを見ている最中は待ち、手が空いてから更新する。
    * ===================================================================== */
   if ('serviceWorker' in navigator) {
-    var swFirstControl = !navigator.serviceWorker.controller;  // 初回はまだ制御者がいない
-    var swReloading = false;
-
-    function reloadForUpdate() {
-      if (swReloading) return;
-      swReloading = true;
-      var ae = document.activeElement;
-      var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') &&
-                   ae.value && ae.value.length > 0;
-      if (typing) {
-        toast('✨ 新しいバージョンに更新します（入力おわりに）');
-        var go = function () { location.reload(); };
-        window.addEventListener('blur', go, { once: true });
-        document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'hidden') go();
-        }, { once: true });
-        setTimeout(go, 60000);   // 念のため、しばらく操作が無ければ更新
-        return;
-      }
+    var swFirst = !navigator.serviceWorker.controller;  // 初回はまだ制御者がいない
+    var updating = false;
+    var busy = function () {
+      var a = document.activeElement;
+      return !!sheet || !!nameInput.value || !!recipeName.value || !!recipeItems.value || !!newStaple.value ||
+        !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value && a.type !== 'checkbox');
+    };
+    var update = function () {
+      if (busy()) { setTimeout(update, 3000); return; }
       location.reload();
-    }
-
-    // 新SWが制御を取った（＝新バージョンが有効化された）らリロード。
+    };
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (swFirstControl) { swFirstControl = false; return; }  // 初回登録の制御取得は除く
-      reloadForUpdate();
+      if (swFirst) { swFirst = false; return; }  // 初回登録の制御取得は除く
+      if (updating) return;
+      updating = true;
+      update();
     });
-
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
-        if (!reg) return;
-        // 開いている間も新バージョンを拾えるよう、起動時＋定期的に更新チェック。
-        try { reg.update(); } catch (e) {}
-        setInterval(function () { try { reg.update(); } catch (e) {} }, 60 * 60 * 1000);
-      }).catch(function () { /* オフライン無効でも動く */ });
-    });
+    var checkUpdate = function () {
+      navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) return reg.update(); }).catch(function () {});
+    };
+    // 画面が出てから登録する。ページの load は待たない（電波が弱いと文字の読み込みで長く待たされる）
+    setTimeout(function () {
+      navigator.serviceWorker.register('sw.js').then(checkUpdate).catch(function () { /* オフライン無効でも動く */ });
+      setInterval(checkUpdate, 60 * 60 * 1000);
+    }, 600);
     // タブに戻ってきたタイミングでも更新を確認（公開直後をすばやく反映）。
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState !== 'visible') return;
-      navigator.serviceWorker.getRegistration().then(function (reg) {
-        if (reg) { try { reg.update(); } catch (e) {} }
-      }).catch(function () {});
-    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
   }
 
-  /* ---------- 初期描画 ---------- */
-  render();
+  /* =====================================================================
+   * 起動
+   *  - ホームは「献立」。ただし30分以内に戻ってきたときは、さっき見ていたタブを開く
+   *    （店内でアプリを切り替えても、リストの続きから見られるように）。
+   * ===================================================================== */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var ui = readRaw(UI_KEY);
+  var recent = isObj(ui) && Date.now() - ui.t < 30 * 60000 && Date.now() >= ui.t;
+  stale.list = stale.staples = stale.settings = true;
+  drawGenres();
+  drawSettings();
+  if (recent && ui.zubora) showMenuPane('zubora');
+  renderMenu();
+  selectTab(recent && tabBtns.some(function (b) { return b.dataset.target === ui.tab; }) ? ui.tab : 'menu');
+  renderTabBadge();
 
   /* ---------- ローディング画面（モフモフ子ねこ）を隠す ---------- */
-  // 最低表示時間を確保してから、ふわっとフェードアウトして取り除く。
+  // はじめはゆっくり、すぐ戻ってきたときは短く。タップすればすぐ始められる。
   (function () {
     var ls = document.getElementById('loadingScreen');
     if (!ls) return;
-    var MIN_MS = 1300;
+    var gone = false;
     function hide() {
+      if (gone) return;
+      gone = true;
       ls.classList.add('is-hidden');
-      setTimeout(function () { if (ls.parentNode) ls.parentNode.removeChild(ls); }, 550);
+      setTimeout(function () { if (ls.parentNode) ls.parentNode.removeChild(ls); }, 500);
     }
-    setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - APP_START)));
+    ls.addEventListener('click', hide);
+    setTimeout(hide, Math.max(0, (recent ? 350 : 1100) - (Date.now() - APP_START)));
   })();
 })();
