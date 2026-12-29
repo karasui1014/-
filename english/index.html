@@ -2444,7 +2444,7 @@ const WORDS = [
   { ja:"借りる", en:"to borrow", alt:["かりる","借りたい"] },
   { ja:"貸す", en:"to lend", alt:["かす","貸して"] },
   { ja:"欲しい", en:"I want", natural:"I'd like / Can I get", note:"店では I'd like が丁寧", alt:["ほしい"] },
-  { ja:"好き", en:"I like", natural:"I love (強調)", alt:["すき","大好き"] },
+  { ja:"好き", en:"I like", natural:"I love", alt:["すき","大好き"] },
   { ja:"嫌い", en:"I do not like", natural:"I'm not a fan of", alt:["きらい"] },
   { ja:"知る", en:"to know", alt:["知っている","しる"] },
   { ja:"思う", en:"to think", alt:["おもう"] },
@@ -2552,7 +2552,7 @@ const WORDS = [
   { p:2, ja:"気をつけて", en:"Be careful", natural:"Take care! / Stay safe!", note:"別れ際は Take care", alt:["きをつけて"] },
   { p:2, ja:"お大事に", en:"Please take care of your health", natural:"Get well soon! / Take care!", alt:["おだいじに"] },
   { p:2, ja:"乾杯", en:"A toast", natural:"Cheers!", alt:["かんぱい","カンパイ"] },
-  { p:2, ja:"よろしく", en:"(直訳なし)", natural:"Nice to meet you / Thanks in advance", note:"場面で言い換える", alt:["宜しく"] },
+  { p:2, ja:"よろしく", en:"Nice to meet you", natural:"Nice to meet you! / Thanks in advance!", note:"初対面のあいさつなら Nice to meet you!、お願いごとのあとなら Thanks in advance! です。", alt:["宜しく","どうぞよろしく","よろしくね","どうぞよろしくお願いします"] },
   { p:2, ja:"おめでとう", en:"Congratulations", natural:"Congrats!", alt:["おめでとうございます"] },
   { ja:"久しぶり", en:"It has been a long time", natural:"Long time no see! / It's been a while!", alt:["ひさしぶり","お久しぶりです"] },
 
@@ -3280,7 +3280,7 @@ const WORDS = [
   { p:1, ja:"出産おめでとう", en:"Congratulations on your new baby.", natural:"Congratulations on your new baby!", alt:["ご出産おめでとうございます","出産おめでとうございます","赤ちゃんおめでとう"] },
   { p:1, ja:"メリークリスマス", en:"Merry Christmas!", alt:["クリスマスおめでとう"] },
   { p:1, ja:"良いお年を", en:"Have a happy New Year.", natural:"Happy New Year!", alt:["よいお年を","良いお年をお迎えください"], note:"年末の別れぎわにも Happy New Year! と言えます。" },
-  { p:1, ja:"無理しないでね", en:"Please do not work too hard.", natural:"Take it easy. / Don't push yourself too hard.", alt:["無理しないで","無理しないでください","むりしないでね","無理するな"] },
+  { p:1, ja:"無理しないでね", en:"Please do not work too hard.", natural:"Take it easy. / Don't push yourself too hard.", alt:["無理しないで","無理しないでください","むりしないでね","無理するな","無理しないでくださいね","無理なさらないでください","あまり無理しないでください"] },
   { p:1, ja:"気をつけてね", en:"Take care.", natural:"Take care! / Be careful!", alt:["気をつけてください","お気をつけて","きをつけてね","気を付けてね","気をつけてお帰りください"], note:"別れぎわの「気をつけてね」は Take care!、危ないときの「気をつけて」は Be careful! です。" },
   { p:1, ja:"どうぞ", en:"Here you are.", natural:"Here you go.", alt:["はい、どうぞ"], note:"物を渡すときは Here you go.、順番をゆずるときは Go ahead. と言います。" },
   { p:1, ja:"こちらこそ", en:"Me, too.", natural:"Likewise. / Thank YOU!", alt:["こちらこそありがとう","こちらこそありがとうございます"], note:"「ありがとう」への返事なら Thank YOU!（you を強く）、「会えてうれしい」への返事なら Likewise. や You too! です。" },
@@ -3326,10 +3326,10 @@ const WORDS = [
   { p:1, ja:"プレゼントです", en:"It is a present.", natural:"It's a gift.", alt:["プレゼント用です","贈り物です"] },
   { p:1, ja:"注文お願いします", en:"I would like to order.", natural:"We're ready to order.", alt:["注文をお願いします","注文いいですか","注文してもいいですか","注文したいのですが","オーダーお願いします"] },
   { p:1, ja:"注文は決まりましたか？", en:"Have you decided on your order?", natural:"Are you ready to order?", alt:["ご注文はお決まりですか","決まりましたか","決まった？","ご注文は"] },
-  { p:1, ja:"まだ決まっていません", en:"I have not decided yet.", natural:"We need a few more minutes.", alt:["まだ決まってない","まだ決めてません","まだ決めていません","まだです"] },
-  { p:1, ja:"同じものをください", en:"The same thing, please.", natural:"I'll have the same.", alt:["同じものをお願いします","私も同じものをください","私も同じのをください","私も同じもので","同じのください"] },
+  { p:1, ja:"まだ決まっていません", en:"I have not decided yet.", natural:"I haven't decided yet. / We need a few more minutes.", alt:["まだ決まってない","まだ決めてません","まだ決めていません","まだです","まだ決まってないです","まだ決まってません"] },
+  { p:1, ja:"同じものをください", en:"The same thing, please.", natural:"I'll have the same.", alt:["同じものをお願いします","私も同じものをください","私も同じのをください","私も同じもので","同じのください","私も同じの","同じのお願いします","私も同じので"] },
   { p:1, ja:"まだ料理が来ません", en:"My food has not come yet.", natural:"I'm still waiting for my food.", alt:["料理がまだ来ません","注文したものがまだ来ません","頼んだものがまだ来ません","料理まだですか"] },
-  { p:1, ja:"別々に払えますか？", en:"Can we pay separately?", natural:"Can we split the bill?", alt:["別々に払いたいです","会計を別々にできますか","お会計は別々にできますか","会計は別々でお願いします","別々に払ってもいいですか"] },
+  { p:1, ja:"別々に払えますか？", en:"Can we pay separately?", natural:"Can we split the bill?", alt:["別々に払いたいです","会計を別々にできますか","お会計は別々にできますか","会計は別々でお願いします","別々に払ってもいいですか","別々で払えますか","別々で払いたいです","別々にできますか"] },
   { p:1, ja:"テイクアウトできますか？", en:"Can I take this out?", natural:"Can I get this to go?", alt:["持ち帰りできますか","持って帰れますか","これ持ち帰れますか","テイクアウトはできますか","持ち帰ってもいいですか"], note:"アメリカでは「持ち帰り」を take out より to go と言うのがふつうです。" },
   { p:1, ja:"持ち帰りで", en:"To take out, please.", natural:"To go, please.", alt:["持ち帰りです","持ち帰ります","テイクアウトで","お持ち帰りで","持ち帰りにします"] },
   { p:1, ja:"店内で食べます", en:"I will eat here.", natural:"For here, please.", alt:["ここで食べます","店内で","店内でお願いします","イートインで","中で食べます"] },
@@ -3630,7 +3630,7 @@ const WORDS = [
   { p:1, ja:"付き合ってるの？", en:"Are you two dating?", natural:"Are you two going out?", alt:["付き合ってるんですか","二人は付き合ってるの","二人は付き合っているんですか","付き合っていますか","付き合ってますか"] },
   { p:1, ja:"告白された", en:"Someone told me they liked me.", natural:"Someone asked me out!", alt:["告白されました","告白されちゃった","告られた","コクられた"] },
   { p:1, ja:"告白しようかな", en:"Should I tell them that I like them?", natural:"I'm thinking of telling them how I feel.", alt:["告白したい","告白しようと思う","告白しようと思ってる","告白するつもり"], note:"この them は、相手が男性でも女性でも使えます。" },
-  { p:1, ja:"推しは誰？", en:"Who is your favorite?", natural:"Who's your favorite?", alt:["推しは誰ですか","推しは誰","誰推し","推し誰","誰が推し","誰推しですか"] },
+  { p:1, ja:"推しは誰？", en:"Who is your favorite?", natural:"Who's your favorite?", alt:["推しは誰ですか","推しは誰","誰推し","推し誰","誰が推し","誰推しですか","推し誰？","推しはいますか","推しいる？"] },
   { p:1, ja:"練習を頑張っています", en:"I am practicing hard.", natural:"I've been practicing hard.", alt:["練習頑張ってる","練習がんばってる","練習頑張ってます","一生懸命練習しています","一生懸命練習してる","練習を頑張ってる"] },
   { p:1, ja:"勉強を頑張っています", en:"I am studying hard.", natural:"I've been studying hard.", alt:["勉強頑張ってる","勉強がんばってる","勉強頑張ってます","一生懸命勉強しています","一生懸命勉強してる","勉強を頑張ってる"] },
   { p:1, ja:"レギュラーになれた", en:"I got into the starting lineup.", natural:"I made the starting lineup!", alt:["レギュラーになった","レギュラーになれました","レギュラーになりました","レギュラー取れた","レギュラーを取った"] },
@@ -3645,7 +3645,7 @@ const WORDS = [
   { p:1, ja:"迎えに来て", en:"Please come to pick me up.", natural:"Can you pick me up?", alt:["迎えに来てください","迎えに来てくれる","迎えに来てもらえますか","迎えに来てくれますか","迎えにきて","迎えに来てほしい"] },
   { p:1, ja:"行けたら行く", en:"I will go if I can.", natural:"I'll be there if I can.", alt:["行けたら行くね","行けたら行きます","行けたら行くよ"] },
   { p:1, ja:"後にして", en:"Please do it later.", natural:"Can it wait?", alt:["後にしてください","あとにして","後にしてくれる","今はやめて"] },
-  { p:1, ja:"足りますか？", en:"Is it enough?", natural:"Is this enough?", alt:["足りる","これで足りますか","これで足りる","これで十分ですか"] },
+  { p:1, ja:"足りますか？", en:"Is it enough?", natural:"Is this enough?", alt:["足りる","これで足りますか","これで足りる","これで十分ですか","足りる？","足りた？","足りてる？","足りてますか？","これで足りますか？","これで足りる？"] },
   /* --- 気持ち・調子 --- */
   { p:1, ja:"わくわくする", en:"I am excited.", natural:"I'm so excited!", alt:["ワクワクする","わくわくします","ワクワクします","わくわくしてる","ワクワクしてる","わくわくしています","ワクワクしています","わくわくしてきた","わくわく","ワクワク"] },
   { p:1, ja:"イライラする", en:"I am irritated.", natural:"I'm so irritated right now.", alt:["いらいらする","イライラしてる","イライラします","イライラしています","いらいらしてる","イライラ"] },
@@ -3745,8 +3745,106 @@ const WORDS = [
   { p:1, ja:"ううん", en:"No.", natural:"Nope. / Uh-uh." },
   { p:1, ja:"やあ", en:"Hello!", natural:"Hey! / Hi there!", alt:["やっほー","ハロー","ハーイ","よっ","やあ！"] },
   { p:1, ja:"ホームシックになりました", en:"I am homesick.", natural:"I'm feeling homesick.", alt:["ホームシックになった","ホームシックかも","ホームシックになっちゃった","日本が恋しいです","日本が恋しい"] },
+  { p:1, ja:"これからどうする？", en:"What are you going to do now?", natural:"What should we do now? / What's next?", alt:["これからどうしますか","このあとどうする？","この後どうしますか","この後どうする？","次は何する？","次は何をしますか"] },
+  { p:1, ja:"よく分かりませんでした", en:"I did not understand it well.", natural:"I didn't really get it.", alt:["よくわからなかった","よく分からなかった","よくわかりませんでした","あまり分かりませんでした","あまり分からなかった"] },
+  { p:1, ja:"足りません", en:"There is not enough.", natural:"There isn't enough.", alt:["足りないです","まだ足りない","まだ足りません","全然足りない"] },
+  { p:1, ja:"いくつですか？", en:"How many are there?", natural:"How many?", alt:["いくつ？","いくつありますか","何個ですか","何個？","何個ありますか"] },
+  { p:1, ja:"お名前は？", en:"What is your name?", natural:"What's your name?", alt:["お名前は","名前は","名前は？","お名前なに","名前なに"] },
+  { p:1, ja:"そうします", en:"I will do that.", natural:"I'll do that. / Let's do that.", alt:["そうする","そうするよ","そうするね","そうしましょう","そうしよう","そうしようか"] },
+  { p:1, ja:"また連絡します", en:"I will contact you again.", natural:"I'll be in touch! / I'll text you later.", alt:["また連絡する","また連絡するね","また連絡するよ","また連絡しますね","あとで連絡します","あとで連絡するね","後で連絡します","後で連絡するね"] },
+  { p:1, ja:"先に寝てて", en:"Please go to bed without me.", natural:"Don't wait up for me!", alt:["先に寝ててね","先に寝ててください","先に寝ていてください","先に寝てていいよ"] },
+  { p:1, ja:"今日は遅くなりそうです", en:"I think I will be late today.", natural:"I think I'll be home late today.", alt:["今日は遅くなりそう","今日遅くなりそう","今日は帰りが遅くなりそう"] },
+  { p:1, ja:"足がパンパンです", en:"My legs are swollen.", natural:"My legs are so swollen!", alt:["足がパンパン","足がむくんでいます","足がむくんでる","足がむくんだ"] },
+  { p:1, ja:"肩こりがひどいです", en:"My shoulders are very stiff.", natural:"My shoulders are so stiff!", alt:["肩こりがひどい","肩がこりました","肩がこった","肩がこってる","肩がこっています","肩こってる","肩が凝りました","肩が凝った","肩が凝ってる","肩がこります"] },
+  { p:1, ja:"全然待っていませんよ", en:"I did not wait long.", natural:"Not at all! I just got here.", alt:["全然待ってないよ","全然待ってないです","待ってないよ","今来たところです","今来たところ","全然待ってない"] },
+  { p:1, ja:"お腹いっぱいで動けません", en:"I am too full to move.", natural:"I'm so full I can't move!", alt:["お腹いっぱいで動けない","お腹がいっぱいで動けない","食べ過ぎて動けない","食べすぎて動けない"] },
+  { p:1, ja:"空いていますね", en:"It is not crowded.", natural:"It's pretty empty!", alt:["空いてるね","空いてますね","すいてるね","すいてますね","ガラガラだね","ガラガラですね"] },
+  { p:1, ja:"ご飯ができました", en:"Dinner is ready.", natural:"Dinner's ready!", alt:["ご飯できてるよ","ご飯ができてるよ","ごはんできてるよ","ご飯ができています","晩ごはんできたよ","夕飯できたよ","ご飯できました","ご飯出来たよ"], note:"朝なら Breakfast's ready!、昼なら Lunch is ready! と言います。" },
+  { p:1, ja:"用事があります", en:"I have something to do.", natural:"I have plans.", alt:["用事がある","用事があるんです","ちょっと用事があります","ちょっと用事がある","用事があるので","予定があります","予定がある","先約があります"] },
+  { p:1, ja:"やっておきます", en:"I will do it.", natural:"I'll take care of it.", alt:["やっておく","やっておくね","やっておくよ","やっときます","やっとく","やっとくね","やっとくよ","私がやっておきます","僕がやっておきます"] },
+  { p:1, ja:"売り切れです", en:"It is sold out.", natural:"Sorry, we're sold out.", alt:["売り切れ","売り切れました","売り切れちゃった","売り切れてる","売り切れています","品切れです","在庫切れです","在庫がありません"] },
+  { p:1, ja:"現金のみです", en:"We only accept cash.", natural:"Cash only, please.", alt:["現金だけです","現金のみとなっております","現金のみになります","支払いは現金のみです","お支払いは現金のみです"] },
+  { p:1, ja:"カードは使えません", en:"We do not accept cards.", natural:"Sorry, cash only.", alt:["カードはご利用いただけません","クレジットカードは使えません","カードはお使いいただけません"] },
+  { p:1, ja:"またお越しください", en:"Please come again.", natural:"Hope to see you again!", alt:["またのお越しをお待ちしております","またのお越しをお待ちしています","またいらしてください","またいらっしゃってください","またお越しくださいませ"] },
+  { p:1, ja:"お席までご案内します", en:"I will take you to your seat.", natural:"I'll show you to your table.", alt:["お席にご案内します","席までご案内します","ご案内します","ご案内いたします","お席へご案内します","お席までご案内いたします"] },
+  { p:1, ja:"次の方どうぞ", en:"Next, please.", natural:"Next, please! / I can help the next person.", alt:["お次の方どうぞ","次の方","お次の方","次のお客様どうぞ","お次のお客様どうぞ"] },
+  { p:1, ja:"本日は定休日です", en:"We are closed today.", natural:"Sorry, we're closed today.", alt:["今日は定休日です","定休日です","今日はお店が休みです","本日は休業です","今日は店が休みです"] },
+  { p:1, ja:"定休日はいつですか", en:"What day are you closed?", natural:"What days are you closed?", alt:["定休日は何曜日ですか","お休みはいつですか","休みは何曜日ですか"] },
+  { p:1, ja:"明日のシフトを代わってもらえますか", en:"Could you take my shift tomorrow?", natural:"Can you cover my shift tomorrow?", alt:["明日のシフト代わってくれない？","明日シフト代わってくれない？","明日のシフトを代わってくれませんか","明日シフト代わって","明日のシフト代わって"] },
+  { p:1, ja:"シフトを代わってもらえますか", en:"Could you take my shift?", natural:"Can you cover my shift?", alt:["シフト代わってくれない？","シフト代わって","シフトを代わってください","シフトを代わってくれませんか"] },
+  { p:1, ja:"電話中です", en:"I am on the phone.", natural:"I'm on the phone right now.", alt:["今電話中です","今、電話中です","電話中","今電話中","今電話してる","今電話しています"] },
+  { p:1, ja:"折り返し電話します", en:"I will call you back.", natural:"I'll call you right back.", alt:["折り返しお電話します","折り返します","折り返しお電話いたします","かけ直します","あとでかけ直します","後でかけ直します","電話をかけ直します","折り返し電話するね","あとでかけ直すね"] },
+  { p:1, ja:"就職が決まりました", en:"I got a job.", natural:"I got a job!", alt:["就職が決まった","仕事が決まりました","仕事が決まった","就職しました","就職した"] },
+  { p:1, ja:"内定をもらいました", en:"I got a job offer.", natural:"I got a job offer!", alt:["内定が出ました","内定もらった","内定が出た"] },
+  { p:1, ja:"どんな仕事をしていますか", en:"What kind of work do you do?", natural:"What do you do?", alt:["どんなお仕事をされていますか","どんな仕事してるの？","お仕事は何をされていますか","仕事は何をしていますか","どんなお仕事ですか","どんなお仕事をしていますか","仕事は何してるの？","何の仕事をしていますか","何のお仕事をされていますか"] },
+  { p:1, ja:"意見を聞かせてください", en:"Please tell me your opinion.", natural:"I'd love to hear what you think.", alt:["意見を教えてください","ご意見をお聞かせください","感想を聞かせてください","感想を教えてください","ご意見をください","意見をください","感想聞かせて"] },
+  { p:1, ja:"今後ともよろしくお願いします", en:"I look forward to working with you.", natural:"Looking forward to working with you!", alt:["これからもよろしくお願いします","今後もよろしくお願いします","これからもよろしく","引き続きよろしくお願いします","今後ともよろしくお願いいたします","これからもよろしくね"] },
+  { p:1, ja:"まだまだ元気です", en:"I am still very healthy.", natural:"I'm still going strong!", alt:["まだまだ元気","まだまだ元気だよ","まだまだ現役です","まだまだ若いです"] },
+  { p:1, ja:"お元気そうですね", en:"You look well.", natural:"You look great!", alt:["元気そうですね","元気そうだね","元気そう","お元気そうで何よりです","元気そうで何よりです","元気そうでよかった","お元気そうでよかったです"] },
+  { p:1, ja:"席を譲ってもらいました", en:"Someone gave me their seat.", natural:"Someone was kind enough to give me their seat.", alt:["席を譲ってくれました","席を譲ってもらった","席を譲ってくれた"] },
+  { p:1, ja:"どうぞ座ってください", en:"Please take this seat.", natural:"Please, have a seat!", alt:["席をどうぞ","この席どうぞ","どうぞお座りください","ここどうぞ","この席に座ってください","よかったら座ってください","よかったらどうぞ座ってください"], note:"電車やバスで席をゆずるときにも、このまま使えます。" },
+  { p:1, ja:"ご親切にありがとうございます", en:"Thank you for your kindness.", natural:"That's so kind of you. Thank you!", alt:["ご親切ありがとうございます","ご親切に","親切にしてくれてありがとう","ご親切にどうも","親切にしていただきありがとうございます","ご親切に感謝します"] },
+  { p:1, ja:"免許を返納しました", en:"I gave up my driver's license.", natural:"I don't drive anymore.", alt:["運転免許を返納しました","免許返納しました","免許を返しました","もう運転していません","もう運転はしていません"] },
+  { p:1, ja:"早寝早起きです", en:"I go to bed early and get up early.", natural:"I'm an early bird.", alt:["早寝早起きしています","早寝早起きをしています","早寝早起きしてます","朝型です","朝型人間です"] },
+  { p:1, ja:"夜型です", en:"I stay up late at night.", natural:"I'm a night owl.", alt:["夜型人間です","夜型なんです"] },
+  { p:1, ja:"雪が積もっています", en:"There is snow on the ground.", natural:"The snow is piling up!", alt:["雪が積もりました","雪が積もった","雪が積もってる","雪積もってる","雪積もった"] },
+  { p:1, ja:"ありがたいことです", en:"I am thankful for that.", natural:"I'm so grateful.", alt:["ありがたいです","ありがたい","ありがたいですね","ありがたいことですね","感謝しています","感謝してます"] },
+  { p:1, ja:"字が小さくて読めません", en:"The letters are too small for me to read.", natural:"The print is too small. I can't read it.", alt:["字が小さくて読めない","文字が小さくて読めない","文字が小さくて読めません","字が小さすぎて読めない","字が小さすぎて読めません","字が小さくて見えない","字が小さくて見えません","文字が小さすぎて読めません"] },
+  { p:1, ja:"手伝ってもらいました", en:"Someone helped me.", natural:"I got some help.", alt:["手伝ってもらった"] },
+  { p:1, ja:"直してもらいました", en:"I had it fixed.", natural:"I got it fixed.", alt:["直してもらった","修理してもらいました","修理してもらった"] },
+  { p:1, ja:"足ります", en:"It is enough.", natural:"That's enough.", alt:["足りてます","足りてる","足りました","これで足ります","十分足ります"] },
+  { p:1, ja:"体を動かすのが好きです", en:"I like being active.", natural:"I like to stay active.", alt:["体を動かすのが好き"] },
+  { p:1, ja:"名前のつづりを教えてください", en:"How do you spell your name?", natural:"How do you spell your name?", alt:["お名前のつづりを教えてください","名前のスペルを教えてください","お名前のスペルを教えてください","名前はどう書きますか","お名前はどう書きますか","名前のスペルは？","名前のつづりは？","お名前の書き方を教えてください"] },
+  { p:1, ja:"嫌いです", en:"I do not like it.", natural:"I don't like it.", alt:["嫌い","きらい","きらいです","好きじゃない","好きじゃないです","好きではありません"] },
+  { p:1, ja:"じゃあね", en:"See you.", natural:"See you! / Bye!", alt:["じゃあ、またね","じゃあまたね","じゃあまた","じゃあ、また","じゃね","バイバイ","ばいばい","じゃあバイバイ"] },
+  { p:1, ja:"部活を引退しました", en:"I finished my club activities.", natural:"I'm done with club activities.", alt:["部活を引退した","部活引退した","部活を引退しました"] },
+  { p:1, ja:"宿題写させて", en:"Please let me copy your homework.", natural:"Can I copy your homework?", alt:["宿題を写させて","宿題写させてください","宿題を写させてください","宿題見せて"] },
+  { p:1, ja:"お弁当のおかずは何？", en:"What is in your lunch box?", natural:"What's in your lunch?", alt:["お弁当のおかず何？","お弁当の中身は何？","お弁当何？","今日のお弁当何？"] },
+  { p:1, ja:"席替えをしました", en:"We changed seats.", natural:"We changed seats in class.", alt:["席替えした","席替えしました","席替えがありました","席替えがあった"] },
+  { p:1, ja:"クラス替えがありました", en:"We were put in new classes.", natural:"We got new classes this year.", alt:["クラス替えがあった","クラス替えした","クラスが変わりました","クラスが変わった"] },
+  { p:1, ja:"同じクラスだね", en:"We are in the same class.", natural:"We're in the same class!", alt:["同じクラスです","同じクラスだ","同じクラスになった","同じクラスになったね","一緒のクラスだね"] },
+  { p:1, ja:"転校生が来ました", en:"A new student joined our class.", natural:"We got a new student!", alt:["転校生が来た","転校生きた","転校生が来たよ"] },
+  { p:1, ja:"転校します", en:"I am moving to a new school.", natural:"I'm changing schools.", alt:["転校する","転校することになりました","転校することになった"] },
+  { p:1, ja:"スマホを取り上げられた", en:"My phone was taken away.", natural:"I got my phone taken away.", alt:["スマホ取り上げられた","スマホを取り上げられました","携帯を取り上げられた","ゲームを取り上げられた"] },
+  { p:1, ja:"推しのライブに行きたい", en:"I want to go to my favorite artist's concert.", natural:"I want to see my favorite artist live!", alt:["推しのライブ行きたい","推しに会いたい","推しのコンサートに行きたい"], note:"「推し」は my favorite ~（アイドル・歌手・キャラクターなど）と言います。" },
+  { p:1, ja:"推しが尊い", en:"My favorite star is so wonderful.", natural:"I love my favorite star so much!", alt:["推しが最高","推し最高","推しがかわいい","推しがかっこいい"] },
+  { p:1, ja:"どっちがいいと思う？", en:"Which do you think is better?", natural:"Which one do you think is better?", alt:["どっちがいいと思いますか","どちらがいいと思いますか","どれがいいと思う？","どれがいいと思いますか","どっちがいいかな"] },
+  { p:1, ja:"片思いしています", en:"I have a crush on someone.", natural:"I have a crush on someone.", alt:["片思いしてる","片思い中です","片思い中","片想いしてる","片思いです"] },
+  { p:1, ja:"いじめはよくない", en:"Bullying is wrong.", natural:"Bullying is not okay.", alt:["いじめはだめ","いじめはいけない","いじめはよくないです","いじめはやめよう"] },
+  { p:1, ja:"それな", en:"I agree with you.", natural:"I know, right?", alt:["それな！","ほんとそれ","わかりみ","それそれ","ほんとにそれ","まさにそれ"], note:"友だちに強く賛成する「それな！」は I know, right? がぴったりです。" },
+  { p:1, ja:"うける", en:"That is very funny.", natural:"That's hilarious!", alt:["ウケる","うけるー","めっちゃウケる","めっちゃうける","まじウケる"] },
+  { p:1, ja:"なんでもない", en:"It is nothing.", natural:"Never mind. / It's nothing.", alt:["なんでもないです","何でもない","何でもないです","なんでもないよ","何でもないよ"] },
+  { p:1, ja:"応援しています", en:"I am cheering for you.", natural:"I'm rooting for you!", alt:["応援してる","応援してるよ","応援してます","応援しています！","応援するよ","応援します"] },
+  { p:1, ja:"もう一回やろう", en:"Let's do it again.", natural:"Let's do it one more time!", alt:["もう一回やろうよ","もう一度やろう","もう一回しよう","もう一回やりたい"] },
+  { p:1, ja:"何時まで遊べる？", en:"How late can you stay?", natural:"How late can you stay out?", alt:["何時までいられる？","何時まで大丈夫？","何時までいれる？","何時までいいの？"] },
+  { p:1, ja:"門限は6時です", en:"My curfew is at six.", natural:"I have to be home by six.", alt:["門限は6時","門限が6時です","門限6時"] },
+  { p:1, ja:"門限は何時ですか", en:"What time is your curfew?", natural:"What time do you have to be home?", alt:["門限は何時？","門限何時？","門限ありますか","門限ある？"] },
+  { p:1, ja:"入国の目的は何ですか", en:"What is the purpose of your visit?", natural:"What brings you here?", alt:["滞在の目的は何ですか","訪問の目的は何ですか","旅行の目的は何ですか","入国目的は何ですか"], note:"入国審査でよく聞かれます。Sightseeing.（観光です）や I'm here to study.（勉強です）のように答えます。" },
+  { p:1, ja:"申告するものはありません", en:"I have nothing to declare.", natural:"Nothing to declare.", alt:["申告するものはないです","申告する物はありません","申告するものはない"] },
+  { p:1, ja:"申告するものはありますか", en:"Do you have anything to declare?", natural:"Anything to declare?", alt:["申告する物はありますか"] },
+  { p:1, ja:"予約なしでも入れますか", en:"Can I get a table without a reservation?", natural:"Do you take walk-ins?", alt:["予約なしで入れますか","予約してないんですけど大丈夫ですか","予約していませんが大丈夫ですか","予約していないのですが入れますか","予約がなくても大丈夫ですか","予約してないんですが入れますか"] },
+  { p:1, ja:"注文したものと違います", en:"This is not what I ordered.", natural:"Excuse me, this isn't what I ordered.", alt:["これは注文したものと違います","頼んだものと違います","注文と違います"] },
+  { p:1, ja:"鍵が開きません", en:"I cannot open the door with my key.", natural:"My key isn't working.", alt:["鍵が開かない","部屋の鍵が開きません","ドアが開きません","鍵が使えません","カードキーが使えません"] },
+  { p:1, ja:"ドアが開かない", en:"The door will not open.", natural:"The door won't open.", alt:["ドアがあきません"] },
+  { p:1, ja:"日本に送れますか", en:"Can I send this to Japan?", natural:"Can you ship this to Japan?", alt:["これを日本に送れますか","日本に送ることはできますか","日本へ送れますか","日本に発送できますか","日本まで送れますか"] },
+  { p:1, ja:"お小遣いちょうだい", en:"Please give me some pocket money.", natural:"Can I have some spending money?", alt:["お小遣いください","お小遣いほしい","お小遣いが欲しい","お小遣いちょうだい！"] },
+  { p:1, ja:"終点まで乗ります", en:"I will ride to the last stop.", natural:"I'm going to the last stop.", alt:["終点まで行きます","終点までです","終点まで乗る"] },
 
 ];
+
+/* =========================================================================
+   画面と検索の両方で使う、小さな部品
+   ========================================================================= */
+const HAS_JA = /[\u3041-\u3096\u30A1-\u30FA\u4E00-\u9FFF々]/;
+/* 例文の種類：reply = 相手のひと言（英語）に、どう返すか ／ say = 自分が言いたいこと（日本語）を、どう言うか ／ scene = 場面だけのもの */
+const SCENE_ONLY = new Set(["g_bless","r_isee"]);
+function kindOf(e){ return SCENE_ONLY.has(e.id) ? "scene" : (/^[\s.…]*[（(]/.test(e.prompt.en) ? "say" : "reply"); }
+
+/* =========================================================================
+   検索のしくみ（単語表・文の組み立て）
+   大きいので、画面を先に出してから用意する（使うときまでにできていなければ、そのときに用意する）
+   ========================================================================= */
+function buildEngine(){
 
 /* =========================================================================
    文を組み立てるための単語表
@@ -3763,7 +3861,7 @@ const NOUN_GROUPS = {
     子供(こども,お子さん,お子様)=child/children 赤ちゃん(あかちゃん)=baby 孫(お孫さん,~まご)=grandchild/grandchildren 祖父(おじいちゃん,おじいさん,そふ)=grandfather 祖母(おばあちゃん,おばあさん,そぼ)=grandmother
     おじさん(叔父,伯父)=uncle おばさん(叔母,伯母)=aunt いとこ(従兄弟)=cousin 家族(かぞく,ご家族)=family/families 友達(ともだち,友人,お友達)=friend 彼氏(かれし)=boyfriend ホストファミリー=host_family 先生(せんせい)=teacher`,
   /* 人・仕事（a / the を付ける） */
-  per:`医者(お医者さん,いしゃ)=doctor 看護師(かんごし)=nurse 会社員(かいしゃいん,サラリーマン)=office_worker 学生(がくせい,生徒)=student 小学生(しょうがくせい)=elementary_school_student 中学生(ちゅうがくせい)=junior_high_school_student
+  per:`転校生=new_student ユーチューバー(YouTuber)=YouTuber インフルエンサー=influencer 声優=voice_actor 医者(お医者さん,いしゃ)=doctor 看護師(かんごし)=nurse 会社員(かいしゃいん,サラリーマン)=office_worker 学生(がくせい,生徒)=student 小学生(しょうがくせい)=elementary_school_student 中学生(ちゅうがくせい)=junior_high_school_student
     高校生(こうこうせい)=high_school_student 大学生(だいがくせい)=college_student 留学生(りゅうがくせい)=international_student 教師(きょうし)=teacher 主婦(しゅふ)=homemaker 主夫=homemaker エンジニア=engineer 公務員(こうむいん)=government_employee
     美容師(びようし)=hairdresser 料理人(シェフ)=chef 運転手(うんてんしゅ)=driver 警察官(おまわりさん)=police_officer 店員(店員さん,てんいん)=store_clerk 観光客(かんこうきゃく)=tourist 大人(おとな)=adult
     男の子(おとこのこ)=boy 女の子(おんなのこ)=girl 歌手(かしゅ)=singer 作家(さっか)=writer 弁護士(べんごし)=lawyer 農家(のうか)=farmer 赤の他人=stranger 通訳(つうやく)=interpreter ガイド(ガイドさん)=guide 駅員(駅員さん)=station_attendant 社長=company_president 上司=boss/bosses 同僚=coworker 隣の人=neighbor 日本人の友達=Japanese_friend`,
@@ -3771,19 +3869,19 @@ const NOUN_GROUPS = {
   body:`頭(あたま)=head 顔(~かお)=face 目(~め)=eye 耳(~みみ)=ear 鼻(~はな)=nose 口(~くち)=mouth 歯(~は)=tooth/teeth 喉(のど)=throat 首(~くび)=neck 肩(~かた)=shoulder 胸(~むね)=chest お腹(おなか,腹)=stomach 背中(せなか)=back 腰(~こし)=lower_back
     腕(~うで)=arm 手(~て)=hand 指(~ゆび)=finger 足(脚,~あし)=leg 膝(ひざ,ヒザ)=knee 足首(あしくび)=ankle 手首(てくび)=wrist 肘(ひじ)=elbow お尻(おしり)=bottom 皮膚(肌,~はだ)=skin:u 髪(髪の毛,~かみのけ)=hair:u 体(身体,からだ)=body/bodies 傷(傷口)=wound まぶた=eyelid 唇(くちびる)=lip おでこ(額)=forehead 太もも=thigh かかと=heel 胃=stomach`,
   /* 場所（the を付ける） */
-  place:`駅(~えき)=station 店(お店,~みせ)=store 病院(びょういん)=hospital 銀行(ぎんこう)=bank トイレ(お手洗い,化粧室,~といれ)=restroom 空港(くうこう)=airport 公園(こうえん)=park スーパー(スーパーマーケット)=supermarket
+  place:`終点=last_stop 駅(~えき)=station 店(お店,~みせ)=store 病院(びょういん)=hospital 銀行(ぎんこう)=bank トイレ(お手洗い,化粧室,~といれ)=restroom 空港(くうこう)=airport 公園(こうえん)=park スーパー(スーパーマーケット)=supermarket
     図書館(としょかん)=library 美術館(びじゅつかん)=art_museum 博物館(はくぶつかん)=museum 郵便局(ゆうびんきょく)=post_office 動物園(どうぶつえん)=zoo 水族館(すいぞくかん)=aquarium 映画館(えいがかん)=movie_theater バス停(ばすてい)=bus_stop 教室(きょうしつ)=classroom
     入口(入り口,いりぐち)=entrance 出口(でぐち)=exit 非常口(ひじょうぐち)=emergency_exit 受付(うけつけ,フロント)=front_desk 駐車場(ちゅうしゃじょう)=parking_lot エレベーター=elevator エスカレーター=escalator 階段(かいだん)=stairs:p プール=pool ジム=gym
     海(~うみ)=beach/beaches 山(~やま)=mountains:p 川(~かわ)=river 湖(みずうみ)=lake 城(お城,~しろ)=castle 市場(いちば)=market 歯医者(はいしゃ)=dentist 警察署(けいさつしょ)=police_station 大使館(たいしかん)=embassy/embassies 観光案内所(案内所)=tourist_information_center
     タクシー乗り場(たくしーのりば)=taxi_stand バス乗り場(ばすのりば)=bus_stop 切符売り場(チケット売り場,きっぷうりば)=ticket_office 改札(改札口,かいさつ)=ticket_gate 搭乗口(ゲート)=gate 試着室(しちゃくしつ)=fitting_room レジ=register 喫煙所(きつえんじょ)=smoking_area
     キッチン(台所,だいどころ)=kitchen リビング(居間)=living_room 庭(お庭,~にわ)=yard 部屋(お部屋,へや)=room 学食(食堂,しょくどう)=cafeteria 運動場(校庭,グラウンド)=playground 体育館(たいいくかん)=gym 会場(かいじょう)=venue 町(街,~まち)=town 橋=bridge
-    ホーム(プラットホーム)=platform 会議室(かいぎしつ)=meeting_room 名刺(めいし)=business_card 資料(しりょう,書類,しょるい)=document 締め切り(締切,しめきり)=deadline 保健室=nurse's_office 職員室=teachers'_room 下駄箱=shoe_rack 屋上=rooftop 地下=basement 売店=gift_shop 救急外来=emergency_room 観光地=tourist_spot 事務所(じむしょ)=office`,
+    ホーム(プラットホーム)=platform 会議室(かいぎしつ)=meeting_room 保健室=nurse's_office 職員室=teachers'_room 下駄箱=shoe_rack 屋上=rooftop 地下=basement 売店=gift_shop 救急外来=emergency_room 観光地=tourist_spot 事務所(じむしょ)=office`,
   /* どこにでもある場所（a を付ける） */
   placeA:`レストラン(飲食店)=restaurant ホテル=hotel コンビニ=convenience_store 薬局(ドラッグストア,薬屋,やっきょく)=pharmacy/pharmacies 遊園地(ゆうえんち)=amusement_park 本屋(本屋さん,ほんや)=bookstore カフェ(喫茶店)=cafe デパート(百貨店)=department_store ショッピングモール(モール)=shopping_mall 美容院(美容室,床屋)=hair_salon
     温泉(おんせん)=hot_spring 神社(じんじゃ)=shrine お寺(寺,おてら)=temple 交番(こうばん)=police_box/police_boxes ロッカー(コインロッカー)=locker ATM=ATM コインランドリー=laundromat ガソリンスタンド=gas_station 免税店(めんぜいてん)=duty-free_shop お土産屋(お土産屋さん,土産物屋)=gift_shop
     パン屋(パン屋さん)=bakery/bakeries 両替所(りょうがえじょ)=currency_exchange 居酒屋(いざかや)=Japanese_pub 古着屋=thrift_store 花屋=flower_shop 百円ショップ(百均)=dollar_store ファストフード店=fast-food_restaurant 展望台=observation_deck 幼稚園(保育園)=preschool 老人ホーム=nursing_home 自動販売機(自販機)=vending_machine`,
   /* 冠詞を付けない場所 */
-  place0:`学校(がっこう)=school 大学(だいがく)=college 高校(こうこう)=high_school 中学(中学校)=junior_high_school 小学校(しょうがっこう)=elementary_school 教会(きょうかい)=church 仕事場(職場,会社,かいしゃ,お仕事)=work`,
+  place0:`塾(じゅく)=cram_school デイサービス(デイケア)=senior_day_care 学校(がっこう)=school 大学(だいがく)=college 高校(こうこう)=high_school 中学(中学校)=junior_high_school 小学校(しょうがっこう)=elementary_school 教会(きょうかい)=church 仕事場(職場,会社,かいしゃ,お仕事)=work`,
   /* 国・町・観光地 */
   area:`日本(にほん,にっぽん)=Japan アメリカ=America ニューヨーク=New_York ロサンゼルス(ロス)=Los_Angeles サンフランシスコ=San_Francisco シカゴ=Chicago ボストン=Boston シアトル=Seattle ラスベガス=Las_Vegas ハワイ=Hawaii グアム=Guam カナダ=Canada バンクーバー=Vancouver トロント=Toronto
     イギリス=the_UK ロンドン=London フランス=France パリ=Paris ドイツ=Germany イタリア=Italy ローマ=Rome スペイン=Spain ポルトガル=Portugal オランダ=the_Netherlands スイス=Switzerland オーストラリア=Australia シドニー=Sydney メルボルン=Melbourne ニュージーランド=New_Zealand
@@ -3793,7 +3891,7 @@ const NOUN_GROUPS = {
     鎌倉(かまくら)=Kamakura 沖縄(おきなわ)=Okinawa 北海道(ほっかいどう)=Hokkaido 九州(きゅうしゅう)=Kyushu 四国(しこく)=Shikoku 千葉(ちば)=Chiba 埼玉(さいたま)=Saitama 神奈川(かながわ)=Kanagawa 渋谷(しぶや)=Shibuya 新宿(しんじゅく)=Shinjuku 浅草(あさくさ)=Asakusa 秋葉原(アキバ)=Akihabara 銀座(ぎんざ)=Ginza
     富士山(ふじさん)=Mt._Fuji 東京タワー=Tokyo_Tower スカイツリー=Tokyo_Skytree ディズニーランド(ディズニー)=Disneyland 成田空港(成田)=Narita_Airport 羽田空港(羽田)=Haneda_Airport 関西空港(関空)=Kansai_Airport 金閣寺(きんかくじ)=Kinkaku-ji_Temple 清水寺(きよみずでら)=Kiyomizu-dera_Temple 浅草寺(せんそうじ)=Senso-ji_Temple 銀閣寺=Ginkaku-ji_Temple 東大寺=Todai-ji_Temple 明治神宮=Meiji_Shrine 伊勢神宮(お伊勢さん)=Ise_Shrine 出雲大社=Izumo_Shrine 宮島(厳島神社)=Miyajima 皇居=the_Imperial_Palace 伏見稲荷大社(伏見稲荷)=Fushimi_Inari_Shrine 嵐山(あらしやま)=Arashiyama 東京駅(とうきょうえき)=Tokyo_Station 京都駅=Kyoto_Station 新宿駅=Shinjuku_Station 渋谷駅=Shibuya_Station 大阪駅=Osaka_Station 原宿(はらじゅく)=Harajuku 上野(うえの)=Ueno 池袋(いけぶくろ)=Ikebukuro 六本木=Roppongi お台場=Odaiba 築地(つきじ)=Tsukiji 日光(にっこう)=Nikko 箱根(はこね)=Hakone 熱海(あたみ)=Atami 軽井沢=Karuizawa 大阪城=Osaka_Castle 姫路城=Himeji_Castle 名古屋城=Nagoya_Castle ユニバーサルスタジオジャパン(ユニバ,USJ)=Universal_Studios_Japan ディズニーシー=Tokyo_DisneySea 甲子園=Koshien_Stadium 静岡=Shizuoka 新潟(にいがた)=Niigata 長野=Nagano 熊本=Kumamoto 鹿児島=Kagoshima 岡山=Okayama 宮崎県=Miyazaki 青森=Aomori 秋田=Akita 石垣島=Ishigaki_Island 宮古島=Miyako_Island 屋久島=Yakushima 自由の女神=the_Statue_of_Liberty エッフェル塔=the_Eiffel_Tower グランドキャニオン=the_Grand_Canyon タイムズスクエア=Times_Square セントラルパーク=Central_Park ホノルル=Honolulu`,
   /* 食べ物 */
-  food:`寿司(お寿司,すし)=sushi:u ラーメン=ramen:u うどん=udon:u そば(お蕎麦,蕎麦)=soba:u カレー(カレーライス)=curry:u サラダ=salad スープ=soup:u 味噌汁(みそしる)=miso_soup:u サンドイッチ=sandwich/sandwiches ハンバーガー=hamburger ピザ=pizza:u パスタ(スパゲッティ,スパゲティ)=pasta:u ステーキ=steak チーズ=cheese:u
+  food:`給食(きゅうしょく)=school_lunch:n 漬物(お漬物,漬け物,お漬け物,つけもの)=Japanese_pickles:p 寿司(お寿司,すし)=sushi:u ラーメン=ramen:u うどん=udon:u そば(お蕎麦,蕎麦)=soba:u カレー(カレーライス)=curry:u サラダ=salad スープ=soup:u 味噌汁(みそしる)=miso_soup:u サンドイッチ=sandwich/sandwiches ハンバーガー=hamburger ピザ=pizza:u パスタ(スパゲッティ,スパゲティ)=pasta:u ステーキ=steak チーズ=cheese:u
     肉(お肉,~にく)=meat:u 牛肉(ぎゅうにく,ビーフ)=beef:u 豚肉(ぶたにく,ポーク)=pork:u 鶏肉(とりにく,チキン)=chicken:u ハム=ham:u ソーセージ=sausage ベーコン=bacon:u 魚(お魚,さかな)=fish:u 生魚(なまざかな)=raw_fish:u 刺身(お刺身,さしみ)=sashimi:u エビ(海老,えび)=shrimp:u カニ(蟹,~かに)=crab:u 貝(~かい)=shellfish:u
     卵(たまご,玉子)=egg 野菜(やさい)=vegetables:p 果物(くだもの,フルーツ)=fruit:u りんご(林檎,リンゴ)=apple みかん(ミカン)=mandarin_orange オレンジ=orange バナナ=banana いちご(苺,イチゴ)=strawberry/strawberries ぶどう(葡萄,ブドウ)=grapes:p 桃(~もも)=peach/peaches すいか(スイカ)=watermelon メロン=melon
     レモン=lemon パイナップル=pineapple マンゴー=mango/mangoes じゃがいも(ジャガイモ)=potato/potatoes にんじん(人参,ニンジン)=carrot 玉ねぎ(たまねぎ,タマネギ)=onion トマト=tomato/tomatoes きゅうり(キュウリ)=cucumber キャベツ=cabbage:u レタス=lettuce:u きのこ(キノコ)=mushroom ナス=eggplant ニンニク(にんにく)=garlic:u
@@ -3806,7 +3904,7 @@ const NOUN_GROUPS = {
   drink:`水(お水,おみず,~みず)=water:u お湯(~おゆ)=hot_water:u 氷(~こおり)=ice:u お茶(おちゃ)=tea:u 緑茶(りょくちゃ)=green_tea:u 紅茶(こうちゃ)=tea:u コーヒー=coffee:u アイスコーヒー=iced_coffee:u ホットコーヒー=hot_coffee:u カフェラテ(ラテ)=latte 牛乳(ぎゅうにゅう,ミルク)=milk:u ジュース=juice:u オレンジジュース=orange_juice:u
     りんごジュース=apple_juice:u コーラ=Coke 炭酸水(炭酸)=sparkling_water:u ビール=beer:u ワイン=wine:u 赤ワイン=red_wine:u 白ワイン=white_wine:u 日本酒(にほんしゅ)=sake:u お酒(おさけ,~さけ,アルコール)=alcohol:u ココア=hot_chocolate:u スムージー=smoothie 飲み物(ドリンク,のみもの)=drink 麦茶=barley_tea:u カフェオレ=cafe_au_lait カクテル=cocktail ジンジャーエール=ginger_ale:u`,
   /* 身につける物・持ち物（なくす・忘れる・借りるとき my / your になる） */
-  own:`財布(お財布,さいふ)=wallet 髪型(ヘアスタイル,かみがた)=hairstyle 鍵(カギ,~かぎ)=key スマホ(携帯,携帯電話,けいたい,スマートフォン)=phone パスポート=passport 荷物(お荷物,にもつ)=luggage:u スーツケース=suitcase かばん(鞄,カバン,バッグ)=bag リュック(リュックサック)=backpack 傘(かさ,カサ)=umbrella 帽子(ぼうし)=hat めがね(眼鏡,メガネ)=glasses:p 老眼鏡(ろうがんきょう)=reading_glasses:p
+  own:`体操服(体操着,ジャージ)=gym_clothes:p お小遣い(おこづかい,小遣い)=allowance 門限(もんげん)=curfew はんこ(印鑑,ハンコ,判子)=personal_seal 名刺(めいし)=business_card 財布(お財布,さいふ)=wallet 髪型(ヘアスタイル,かみがた)=hairstyle 鍵(カギ,~かぎ)=key スマホ(携帯,携帯電話,けいたい,スマートフォン)=phone パスポート=passport 荷物(お荷物,にもつ)=luggage:u スーツケース=suitcase かばん(鞄,カバン,バッグ)=bag リュック(リュックサック)=backpack 傘(かさ,カサ)=umbrella 帽子(ぼうし)=hat めがね(眼鏡,メガネ)=glasses:p 老眼鏡(ろうがんきょう)=reading_glasses:p
     サングラス=sunglasses:p コンタクト(コンタクトレンズ)=contact_lenses:p 時計(腕時計,とけい)=watch/watches 指輪(ゆびわ)=ring ネックレス=necklace 切符(チケット,きっぷ)=ticket お金(~おかね)=money:u クレジットカード=credit_card カード=card カメラ=camera パソコン(PC,ノートパソコン)=computer タブレット=tablet
     充電器(じゅうでんき)=charger イヤホン(ヘッドホン)=earphones:p 電話(お電話,でんわ)=phone 電話番号(でんわばんごう)=phone_number 住所(じゅうしょ)=address/addresses 名前(お名前,なまえ)=name メールアドレス(メアド)=email_address/email_addresses 予約(ご予約,よやく)=reservation 席(お席,座席,~せき)=seat 自転車(じてんしゃ,チャリ)=bike
     コート=coat ジャケット(上着)=jacket セーター=sweater シャツ=shirt Tシャツ=T-shirt ズボン(パンツ)=pants:p スカート=skirt ワンピース=dress/dresses 下着(したぎ)=underwear:u 靴下(くつした)=socks:p 靴(~くつ)=shoes:p スニーカー=sneakers:p サンダル=sandals:p スリッパ=slippers:p 手袋(てぶくろ)=gloves:p マフラー=scarf/scarves
@@ -3815,7 +3913,7 @@ const NOUN_GROUPS = {
   home:`窓(~まど)=window ドア(扉,玄関のドア)=door カーテン=curtain 電気(明かり,照明,でんき)=light テレビ=TV リモコン=remote エアコン(冷房,クーラー)=air_conditioner 暖房(ヒーター,だんぼう)=heater 冷蔵庫(れいぞうこ)=fridge 電子レンジ(レンジ)=microwave 洗濯機(せんたくき)=washing_machine 乾燥機(かんそうき)=dryer 掃除機(そうじき)=vacuum_cleaner
     アイロン=iron ドライヤー(ヘアドライヤー)=hair_dryer シャワー=shower お風呂(風呂,おふろ,~ふろ)=bath 鏡(かがみ)=mirror 机(つくえ)=desk テーブル=table 椅子(いす,イス)=chair ソファ(ソファー)=sofa ベッド=bed 音楽(おんがく)=music:u 音(~おと)=sound ゴミ箱(ごみ箱)=trash_can コンセント=outlet 蛇口=faucet 炊飯器=rice_cooker やかん=kettle トースター=toaster コピー機=copy_machine プリンター=printer 目覚まし時計(目覚まし)=alarm_clock 音量=volume ストーブ=heater 扇風機=fan こたつ=kotatsu`,
   /* そのほかの物（a / some を付ける） */
-  thing:`ペン=pen 機械(きかい)=machine 誕生日プレゼント(誕生日のプレゼント)=birthday_present おすすめ(お勧め,オススメ)=recommendation 洗濯物(せんたくもの)=laundry:u 国(くに)=country 税金(消費税)=tax:u 生活(暮らし,くらし)=life 割引(わりびき)=discount 単語(たんご,英単語)=word 漢字(かんじ)=kanji:u 声(こえ)=voice 予算(よさん)=budget 文章(ぶんしょう)=sentence 歴史(れきし)=history:u 自然(しぜん)=nature:u 地震(じしん)=earthquake 事故(じこ)=accident 火事(かじ)=fire 病気(びょうき)=illness 運動(うんどう)=exercise:u 健康(けんこう)=health:u 黒板(こくばん)=blackboard ホワイトボード=whiteboard 答え(こたえ)=answer 食器(しょっき)=dishes:p 文化(ぶんか)=culture:u 伝統(でんとう)=tradition 習慣(しゅうかん)=custom 戦争(せんそう)=war 成績(せいせき)=grades:p 入場料=admission_fee 杖(つえ)=cane 車椅子(車いす)=wheelchair 補聴器=hearing_aid 入れ歯=dentures:p ファイル=file スペアキー(合鍵)=spare_key モーニングコール=wake-up_call インスタ(インスタグラム)=Instagram:n グーグルマップ=Google_Maps:n 鉛筆(えんぴつ)=pencil 消しゴム(けしごむ)=eraser ノート=notebook 紙=piece_of_paper/pieces_of_paper はさみ(ハサミ)=scissors:p テープ=tape:u 本(~ほん)=book 辞書(じしょ)=dictionary/dictionaries 教科書(きょうかしょ)=textbook 新聞(しんぶん)=newspaper 雑誌(ざっし)=magazine 漫画(まんが,マンガ)=comic_book
+  thing:`シャーペン(シャープペン)=mechanical_pencil シャーペンの芯(シャー芯)=pencil_lead:u 学生割引(学割)=student_discount シニア割引=senior_discount 割引(わりびき)=discount 場所(ばしょ)=place 血圧の薬(高血圧の薬)=blood_pressure_medicine:u 資料(しりょう,書類,しょるい)=documents:p ペン=pen 機械(きかい)=machine 誕生日プレゼント(誕生日のプレゼント)=birthday_present おすすめ(お勧め,オススメ)=recommendation 洗濯物(せんたくもの)=laundry:u 国(くに)=country 税金(消費税)=tax:u 生活(暮らし,くらし)=life 割引(わりびき)=discount 単語(たんご,英単語)=word 漢字(かんじ)=kanji:u 声(こえ)=voice 予算(よさん)=budget 文章(ぶんしょう)=sentence 歴史(れきし)=history:u 自然(しぜん)=nature:u 地震(じしん)=earthquake 事故(じこ)=accident 火事(かじ)=fire 病気(びょうき)=illness 運動(うんどう)=exercise:u 健康(けんこう)=health:u 黒板(こくばん)=blackboard ホワイトボード=whiteboard 答え(こたえ)=answer 食器(しょっき)=dishes:p 文化(ぶんか)=culture:u 伝統(でんとう)=tradition 習慣(しゅうかん)=custom 戦争(せんそう)=war 成績(せいせき)=grades:p 入場料=admission_fee 杖(つえ)=cane 車椅子(車いす)=wheelchair 補聴器=hearing_aid 入れ歯=dentures:p ファイル=file スペアキー(合鍵)=spare_key モーニングコール=wake-up_call インスタ(インスタグラム)=Instagram:n グーグルマップ=Google_Maps:n 鉛筆(えんぴつ)=pencil 消しゴム(けしごむ)=eraser ノート=notebook 紙=piece_of_paper/pieces_of_paper はさみ(ハサミ)=scissors:p テープ=tape:u 本(~ほん)=book 辞書(じしょ)=dictionary/dictionaries 教科書(きょうかしょ)=textbook 新聞(しんぶん)=newspaper 雑誌(ざっし)=magazine 漫画(まんが,マンガ)=comic_book
     手紙(てがみ)=letter メール=email メッセージ=message 切手(きって)=stamp はがき(葉書,ハガキ)=postcard 絵はがき=postcard 封筒(ふうとう)=envelope 電池(乾電池,でんち)=battery/batteries 現金(げんきん)=cash:u 小銭(こぜに)=change:u お釣り(おつり)=change:u レシート(領収書)=receipt ビザ=visa 袋(ふくろ)=bag レジ袋=plastic_bag 箱(~はこ)=box/boxes
     タオル=towel 毛布(もうふ)=blanket 布団(ふとん)=futon 枕(まくら)=pillow シーツ=sheets:p 石けん(石鹸,せっけん)=soap:u シャンプー=shampoo:u リンス(コンディショナー)=conditioner:u 歯ブラシ(はぶらし)=toothbrush/toothbrushes 歯磨き粉(はみがきこ)=toothpaste:u ティッシュ=tissues:p トイレットペーパー=toilet_paper:u 日焼け止め(ひやけどめ)=sunscreen:u
     絆創膏(ばんそうこう,バンドエイド)=Band-Aid 薬(お薬,くすり)=medicine:u 痛み止め(いたみどめ,頭痛薬)=painkillers:p 風邪薬(かぜぐすり,風邪の薬)=cold_medicine:u 生理痛の薬(生理の薬)=medicine_for_cramps:u 頭痛の薬=headache_medicine:u 酔い止め(酔い止めの薬,よいどめ)=motion_sickness_medicine:u 咳止め(咳の薬,せきどめ)=cough_medicine:u 胃薬(いぐすり)=stomach_medicine:u 酔い止め(よいどめ)=motion_sickness_medicine:u 目薬(めぐすり)=eye_drops:p 体温計(たいおんけい)=thermometer 生理用品(ナプキン)=pads:p
@@ -3824,15 +3922,15 @@ const NOUN_GROUPS = {
     インターネット(ネット)=internet:u Wi-Fi(ワイファイ)=Wi-Fi:u パスワード=password アプリ=app 質問(しつもん)=question 問題(もんだい)=problem 夢(~ゆめ)=dream 言葉(ことば)=word 意味(いみ)=meaning 色(~いろ)=color サイズ=size 値段(ねだん)=price 時間(お時間,じかん)=time:u 仕事(お仕事,しごと)=job アルバイト(バイト)=part-time_job
     番号(ばんごう)=number クーポン(割引券)=coupon 紙袋=paper_bag 車椅子(くるまいす)=wheelchair ベビーカー=stroller 蚊取り線香=mosquito_coil 補聴器(ほちょうき)=hearing_aid 杖(つえ)=cane 日本語メニュー(日本語のメニュー)=Japanese_menu 英語のメニュー(英語メニュー)=English_menu 宿題のプリント=worksheet プリント=handout ホチキス=stapler のり(糊)=glue:u カッター=box_cutter 定規=ruler 電卓=calculator マーカー=marker 飴(キャンディー)=candy:u ガム=gum:u 風船=balloon 絵本=picture_book 小説=novel 歯間ブラシ=dental_floss:u カイロ=hand_warmer 湿布=pain_relief_patch/pain_relief_patches 包帯=bandage 氷枕=ice_pack 処方箋=prescription 診断書=medical_certificate 申込書=application_form 用紙=form 小包(宅配便)=package カート=cart ラップ=plastic_wrap:u 洗剤=detergent:u スポンジ=sponge ほうき=broom エプロン=apron 花束=bouquet 動画=video 曲=song ニュース=news:u 噂=rumor 秘密=secret 冗談=joke 間違い=mistake 学生証=student_ID 定期券(定期)=commuter_pass/commuter_passes 一日乗車券=one-day_pass/one-day_passes 往復切符=round-trip_ticket 片道切符=one-way_ticket`,
   /* 予定・行事（What time does ~ start? と聞けるもの） */
-  event:`会議(ミーティング,かいぎ)=meeting 塾(じゅく)=cram_school:n 授業(じゅぎょう)=class/classes テスト=test 試験(しけん)=exam 試合(しあい)=game コンサート(ライブ)=concert お祭り(祭り,おまつり)=festival パーティー=party/parties 結婚式(けっこんしき)=wedding 卒業式(そつぎょうしき)=graduation_ceremony 花火(花火大会,はなび)=fireworks:p ショー=show イベント=event
+  event:`高校受験=high_school_entrance_exam 大学受験=college_entrance_exam 受験(入試,入学試験)=entrance_exam ホームステイ=homestay 昼休み(お昼休み,ひるやすみ)=lunch_break 海外旅行(かいがいりょこう)=trip_abroad/trips_abroad 給料日(きゅうりょうび)=payday:n 健康診断(けんこうしんだん)=health_checkup シフト=shift 春(~はる)=spring:n 夏(~なつ)=summer:n 秋(~あき)=fall:n 冬(~ふゆ)=winter:n 締め切り(締切,しめきり)=deadline ゴミの日(ごみの日,燃えるゴミの日)=garbage_day 会議(ミーティング,かいぎ)=meeting 塾(じゅく)=cram_school:n 授業(じゅぎょう)=class/classes テスト=test 試験(しけん)=exam 試合(しあい)=game コンサート(ライブ)=concert お祭り(祭り,おまつり)=festival パーティー=party/parties 結婚式(けっこんしき)=wedding 卒業式(そつぎょうしき)=graduation_ceremony 花火(花火大会,はなび)=fireworks:p ショー=show イベント=event
     レッスン=lesson 面接(めんせつ)=interview 旅行(ご旅行,りょこう)=trip 出張(しゅっちょう)=business_trip 夏休み(なつやすみ)=summer_vacation 冬休み(ふゆやすみ)=winter_vacation 春休み(はるやすみ)=spring_break 休み(お休み,やすみ)=day_off/days_off 休憩(きゅうけい)=break 誕生日(たんじょうび)=birthday クリスマス=Christmas:n お正月(正月)=New_Year's:n
     約束(やくそく)=plans:p 予定(よてい)=plans:p ツアー=tour 発表(はっぴょう)=presentation 引っ越し=move 診察(しんさつ)=doctor's_appointment チェックイン=check-in:n チェックアウト=check-out:n 文化祭(学園祭)=school_festival 運動会(体育祭)=sports_day 修学旅行=school_trip 入学式=entrance_ceremony 同窓会=class_reunion 飲み会=drinking_party/drinking_parties バーベキュー=barbecue 歓迎会=welcome_party/welcome_parties 送別会=farewell_party/farewell_parties 発表会=recital 手術=surgery:u ワークショップ=workshop`,
   /* すること・趣味（My hobby is ~ と言えるもの） */
-  act:`読書(どくしょ)=reading:n 釣り(つり)=fishing:n キャンプ=camping:n 登山(山登り,とざん,ハイキング)=hiking:n 水泳(すいえい)=swimming:n ダンス=dancing:n ヨガ=yoga:n ジョギング(ランニング)=jogging:n カラオケ=karaoke:n 買い物(お買い物,ショッピング,かいもの)=shopping:n 散歩(お散歩,さんぽ)=taking_walks:n ドライブ=driving:n 料理(お料理,りょうり)=cooking:n お菓子作り=baking:n
+  act:`受験勉強=studying_for_entrance_exams:n いじめ=bullying:n ラジオ体操=radio_exercises:p 読書(どくしょ)=reading:n 釣り(つり)=fishing:n キャンプ=camping:n 登山(山登り,とざん,ハイキング)=hiking:n 水泳(すいえい)=swimming:n ダンス=dancing:n ヨガ=yoga:n ジョギング(ランニング)=jogging:n カラオケ=karaoke:n 買い物(お買い物,ショッピング,かいもの)=shopping:n 散歩(お散歩,さんぽ)=taking_walks:n ドライブ=driving:n 料理(お料理,りょうり)=cooking:n お菓子作り=baking:n
     掃除(お掃除,そうじ)=cleaning:n 洗濯(お洗濯,せんたく)=laundry:n 勉強(お勉強,べんきょう)=studying:n 運動(うんどう)=exercising:n 園芸(ガーデニング)=gardening:n 編み物(あみもの)=knitting:n 映画鑑賞=watching_movies:n 音楽鑑賞=listening_to_music:n 写真撮影=photography:n 茶道(さどう)=tea_ceremony:n 書道(習字,しょどう)=calligraphy:n 生け花(いけばな)=flower_arranging:n 折り紙(おりがみ)=origami:n 運転(うんてん)=driving:n
-    スキー=skiing:n スノーボード(スノボ)=snowboarding:n スケート=skating:n サーフィン=surfing:n ボウリング=bowling:n 筋トレ=working_out:n 将棋(しょうぎ)=shogi:n 囲碁(いご)=go:n 部活(部活動,ぶかつ)=club_practice:u 旅行(りょこう)=traveling:n 食べ歩き=eating_out:n ウォーキング=walking:n サイクリング=cycling:n 昼寝=napping:n 俳句=haiku:n 盆栽=bonsai:n 陶芸=pottery:n 手芸=handicrafts:p`,
+    スキー=skiing:n スノーボード(スノボ)=snowboarding:n スケート=skating:n サーフィン=surfing:n ボウリング=bowling:n 筋トレ=working_out:n 将棋(しょうぎ)=shogi:n 囲碁(いご)=Go:n 部活(部活動,ぶかつ)=club_practice:u 旅行(りょこう)=traveling:n 食べ歩き=eating_out:n ウォーキング=walking:n サイクリング=cycling:n 昼寝=napping:n 俳句=haiku:n 盆栽=bonsai:n 陶芸=pottery:n 手芸=handicrafts:p`,
   /* スポーツ（play を使うもの） */
-  sport:`サッカー=soccer:n 野球(やきゅう)=baseball:n テニス=tennis:n バスケットボール(バスケ)=basketball:n バレーボール(バレー)=volleyball:n 卓球(たっきゅう)=table_tennis:n バドミントン=badminton:n ゴルフ=golf:n ラグビー=rugby:n ソフトボール=softball:n ハンドボール=handball:n ホッケー=hockey:n ゲートボール=gateball:n スポーツ=sports:p`,
+  sport:`相撲(お相撲,すもう)=sumo:n サッカー=soccer:n 野球(やきゅう)=baseball:n テニス=tennis:n バスケットボール(バスケ)=basketball:n バレーボール(バレー)=volleyball:n 卓球(たっきゅう)=table_tennis:n バドミントン=badminton:n ゴルフ=golf:n ラグビー=rugby:n ソフトボール=softball:n ハンドボール=handball:n ホッケー=hockey:n ゲートボール=gateball:n スポーツ=sports:p`,
   /* 習い事のスポーツ（do を使うもの） */
   martial:`柔道(じゅうどう)=judo:n 剣道(けんどう)=kendo:n 空手(からて)=karate:n 体操(たいそう)=gymnastics:n 陸上(りくじょう)=track_and_field:n`,
   /* 楽器（play the ~） */
@@ -3853,11 +3951,14 @@ const NOUN_GROUPS = {
 const ADJ_TABLE = `暑い(あつい)=hot>hotter 寒い(さむい)=cold>colder 暖かい(あたたかい,温かい)=warm>warmer 涼しい(すずしい)=cool>cooler 蒸し暑い(むしあつい)=hot_and_humid 楽しい(たのしい)=fun>more_fun 面白い(おもしろい)=interesting>more_interesting つまらない=boring 難しい(むずかしい)=difficult>more_difficult
   大きい(おおきい)=big>bigger 小さい(ちいさい)=small>smaller 高い(たかい)=expensive>more_expensive 安い(やすい)=cheap>cheaper 新しい(あたらしい)=new>newer 古い(ふるい)=old>older 悪い(わるい)=bad>worse おいしい(美味しい,旨い,うまい)=delicious まずい(不味い)=bad 甘い(あまい)=sweet>sweeter 辛い(からい)=spicy>spicier しょっぱい(塩辛い)=salty 苦い(にがい)=bitter 酸っぱい(すっぱい)=sour
   冷たい(つめたい)=cold>colder 熱い=hot>hotter 重い(おもい)=heavy>heavier 軽い(かるい)=light>lighter 長い(ながい)=long>longer 短い(みじかい)=short>shorter 速い(はやい)=fast>faster 早い=early>earlier 遅い(おそい)=late>later 近い(ちかい)=close>closer 遠い(とおい)=far>farther 広い(ひろい)=spacious>bigger 狭い(せまい)=small 明るい(あかるい)=bright>brighter 暗い(くらい)=dark>darker 固い(硬い,かたい)=hard 柔らかい(やわらかい)=soft>softer
-  厚い=thick>thicker 薄い(うすい)=thin>thinner 濃い(こい)=strong きつい=tight ゆるい=loose 強い(つよい)=strong>stronger 弱い(よわい)=weak 若い(わかい)=young>younger 優しい(やさしい)=kind>kinder かわいい(可愛い)=cute>cuter かっこいい=cool>cooler うるさい=noisy 危ない(あぶない)=dangerous 汚い(きたない)=dirty すごい(凄い)=amazing ひどい=terrible 珍しい(めずらしい)=unusual
+  厚い=thick>thicker 薄い(うすい)=thin>thinner 濃い(こい)=strong きつい=tight ゆるい=loose 強い(つよい)=strong>stronger 弱い(よわい)=weak 若い(わかい)=young>younger 優しい(やさしい)=kind>kinder かわいい(可愛い)=cute>cuter かっこいい=cool>cooler うるさい=noisy 危ない(あぶない)=dangerous 汚い(きたない)=dirty すごい(凄い)=amazing ひどい=terrible 背が高い(せがたかい)=tall>taller 背が低い(せがひくい)=short>shorter 珍しい(めずらしい)=unusual 厳しい(きびしい)=strict>stricter
   うれしい(嬉しい)=happy:f 悲しい(かなしい)=sad:f 寂しい(さびしい,さみしい)=lonely:f 怖い(こわい)=scared:f:scary 眠い(ねむい)=sleepy:f:boring 忙しい(いそがしい)=busy:f 恥ずかしい(はずかしい)=embarrassed:f:embarrassing 悔しい(くやしい)=frustrated:f だるい=tired:f 羨ましい(うらやましい)=jealous:f 恋しい=homesick:f 懐かしい(なつかしい)=nostalgic 美しい=beautiful>more_beautiful 素晴らしい(すばらしい)=wonderful やばい(ヤバい)=crazy まぶしい(眩しい)=bright くすぐったい=ticklish:f 詳しい=detailed 細い=thin>thinner 太い=thick>thicker 深い=deep>deeper 浅い=shallow 丸い=round ぬるい=lukewarm 油っこい=greasy 眠たい=sleepy:f:boring ありがたい=grateful:f`;
 /* 「な」が付く形容詞・状態を表す言葉（「です」につながるもの） */
 const NA_TABLE = `簡単(かんたん)=easy>easier 便利(べんり)=convenient>more_convenient 不便(ふべん)=inconvenient 有名(ゆうめい)=famous>more_famous きれい(綺麗)=beautiful>more_beautiful 静か(しずか)=quiet>quieter 大変(たいへん)=tough 大切(大事,たいせつ,だいじ)=important 必要(ひつよう)=necessary 安全(あんぜん)=safe>safer 危険(きけん)=dangerous 変(~へん)=strange 残念(ざんねん)=too_bad 無理(むり)=impossible 最高(さいこう)=the_best 最悪(さいあく)=the_worst 同じ(おなじ)=the_same 無料(むりょう)=free 人気(にんき)=popular 特別(とくべつ)=special 十分(じゅうぶん)=enough
   親切(しんせつ)=kind 上手(じょうず)=good 真面目(まじめ)=serious 丈夫(じょうぶ)=strong 複雑(ふくざつ)=complicated 元気(げんき)=fine:f 暇(ひま,ヒマ)=free:f 心配(しんぱい)=worried:f 幸せ(しあわせ)=happy:f 不安(ふあん)=nervous:f 緊張=nervous:f 病気(びょうき)=sick:f 独身(どくしん)=single:f 満足=satisfied:f 迷子(まいご)=lost:f 妊娠中=pregnant:f 妊娠=pregnant:f ベジタリアン=vegetarian:f 菜食主義=vegetarian:f 左利き=left-handed:f 右利き=right-handed:f 既婚=married:f ハッピー=happy:f 退屈(たいくつ)=bored:f:boring びしょ濡れ=soaked:f 正直=honest 失礼=rude 完璧=perfect 普通(ふつう)=normal 素敵(すてき)=nice>nicer おしゃれ=stylish ユニーク=unique 新鮮(しんせん)=fresh 贅沢=luxurious 健康(けんこう)=healthy:f 清潔(せいけつ)=clean 可能=possible 不可能=impossible 二日酔い=hungover:f 風邪気味=a_little_sick:f 日本人(にほんじん)=Japanese:f アメリカ人=American:f 韓国人=Korean:f 中国人=Chinese:f`;
+
+/* ひらがなだけで入れたときのための読み。読み:見出し */
+const NOUN_YOMI = `りょうりにん:料理人 えきいん:駅員 しゃちょう:社長 じょうし:上司 どうりょう:同僚 きず:傷 ふともも:太もも ばいてん:売店 びよういん:美容院 おみやげや:お土産屋 はなや:花屋 ぱんや:パン屋 ようちえん:幼稚園 ろうじんほーむ:老人ホーム じどうはんばいき:自動販売機 ちゅうがく:中学 かんこくりょうり:韓国料理 おもち:お餅 わがし:和菓子 やきとり:焼き鳥 ぎょうざ:餃子 めだまやき:目玉焼き みかん:蜜柑 ほうれんそう:ほうれん草 むぎちゃ:麦茶 めんきょしょう:免許証 ほけんしょう:保険証 まどがわのせき:窓側の席 つうろがわのせき:通路側の席 でんしれんじ:電子レンジ ごみばこ:ゴミ箱 すいはんき:炊飯器 めざましどけい:目覚まし時計 おんりょう:音量 せんぷうき:扇風機 ぜいきん:税金 にゅうじょうりょう:入場料 くるまいす:車椅子 ほちょうき:補聴器 いれば:入れ歯 えはがき:絵はがき おかいけい:お会計 ばんぐみ:番組 かみぶくろ:紙袋 じょうぎ:定規 でんたく:電卓 ふうせん:風船 えほん:絵本 しょうせつ:小説 しっぷ:湿布 ほうたい:包帯 しょほうせん:処方箋 しんだんしょ:診断書 もうしこみしょ:申込書 ようし:用紙 こづつみ:小包 せんざい:洗剤 はなたば:花束 どうが:動画 うわさ:噂 ひみつ:秘密 じょうだん:冗談 まちがい:間違い がくせいしょう:学生証 ていきけん:定期券 おうふくきっぷ:往復切符 かたみちきっぷ:片道切符 おしょうがつ:お正月 ひっこし:引っ越し ぶんかさい:文化祭 うんどうかい:運動会 しゅうがくりょこう:修学旅行 にゅうがくしき:入学式 どうそうかい:同窓会 のみかい:飲み会 かんげいかい:歓迎会 そうべつかい:送別会 はっぴょうかい:発表会 しゅじゅつ:手術 おかしづくり:お菓子作り ひるね:昼寝 きんとれ:筋トレ しはつ:始発 しゅうでん:終電 きゅうこう:急行 しゅわ:手話 びじゅつ:美術 きんぎょ:金魚 べんぴ:便秘 むしば:虫歯 ねんざ:捻挫 せいりつう:生理痛 はくぶつかん:博物館`;
 
 /* 動詞：見出し(読み) 活用 英語 印…
    活用：1 = 一段（食べる） 5 = 五段（行く） s = 〜する k = 来る
@@ -3866,7 +3967,7 @@ const NA_TABLE = `簡単(かんたん)=easy>easier 便利(べんり)=convenient>
    nat:have … 会話でよく使う言い方   we … 「〜ましょうか」が Shall we になる   svc … 「〜できますか」が Can I になる
    st … 「〜ている」が今の状態を表す   day … 毎日すること   exp:been … 「〜したことがある」の形   with:- … 「〜と」に前置詞なし  k:種類 … 目的語がこの種類のときだけ使う */
 const VERB_TABLE = `
-行く(いく) 5 go to:to exp:been we svc|来る(くる) k come to:to exp:been|帰る(かえる) 5 go_home far:go_back to:to we|戻る(もどる) 5 go_back to:to we|出かける(でかける) 1 go_out we|旅行に行く 5 go_on_a_trip to:to we|買い物に行く(かいものにいく) 5 go_shopping we|散歩に行く 5 go_for_a_walk we|遊びに行く(あそびにいく) 5 go_out far:go to:to we|遊びに来る k come_over far:come to:to|食べに行く 5 go_out_to_eat we|飲みに行く 5 go_out_for_a_drink we
+髪を染める(髪染める,髪の毛を染める) 1 dye_my_hair|ピアスを開ける(ピアスをあける,ピアス開ける) 1 get_my_ears_pierced|赤点を取る(赤点をとる) 5 fail_the_test|片思いする(片想いする,片思いをする) s have_a_crush_on_someone st|両替する(両替をする) s exchange_money svc|眼鏡をかける(めがねをかける,メガネをかける) 1 put_on_my_glasses st:wear_glasses|老眼鏡をかける(老眼鏡を掛ける) 1 put_on_my_reading_glasses st:wear_reading_glasses|健康診断を受ける(健康診断をする) 1 have_a_health_checkup|手術をする(手術する,手術を受ける) s have_surgery|検査を受ける(検査をする) 1 have_some_tests|予防接種を受ける(予防接種をする,ワクチンを打つ,ワクチンを受ける) 1 get_a_shot|お花見に行く(花見に行く) k go_see_the_cherry_blossoms|お花見をする(花見をする,お花見する,花見する) s go_see_the_cherry_blossoms|終わらせる(おわらせる,終わらす) 1 finish|体操をする(体操する) s do_exercises|お茶を入れる(お茶を淹れる,お茶をいれる) 1 make_some_tea|コーヒーを入れる(コーヒーを淹れる,コーヒーをいれる) 1 make_some_coffee|フォローする s follow_@|待ち合わせる(待ちあわせる) 1 meet svc we|二度寝する s go_back_to_sleep|ゆっくりする(のんびりする,リラックスする) s relax we|くつろぐ 5 relax we|行く(いく) 5 go to:to exp:been we svc|来る(くる) k come to:to exp:been|帰る(かえる) 5 go_home far:go_back to:to we|戻る(もどる) 5 go_back to:to we|出かける(でかける) 1 go_out we|旅行に行く 5 go_on_a_trip to:to we|買い物に行く(かいものにいく) 5 go_shopping we|散歩に行く 5 go_for_a_walk we|遊びに行く(あそびにいく) 5 go_out far:go to:to we|遊びに来る k come_over far:come to:to|食べに行く 5 go_out_to_eat we|飲みに行く 5 go_out_for_a_drink we
 食べる(たべる) 1 eat nat:have we|食う 5 eat we|召し上がる 5 eat nat:have|飲む(のむ) 5 drink nat:have we k:drink|薬を飲む(くすりをのむ) 5 take_my_medicine|飲む(のむ) 5 take k:thing|見る(観る,みる) 1 watch k:watch we|見る(みる) 1 see svc we|聴く(聞く,きく) 5 listen_to k:music we|聞く(訊く,きく) 5 ask to:-|話す(はなす) 5 speak k:lang|話す(はなす,しゃべる) 5 talk to:to with:to|読む(よむ) 5 read|書く(かく) 5 write o:my|買う(かう) 5 buy nat:get svc|使う(つかう) 5 use o:the svc|待つ(まつ) 5 wait for:for|会う(あう) 5 meet nat:see to:- with:- we
 寝る(ねる) 1 go_to_bed st:be_sleeping day|眠る(ねむる) 5 sleep|昼寝する s take_a_nap|起きる(おきる) 1 get_up nat:wake_up st:be_awake day|起こす(おこす) 5 wake_@_up|働く(はたらく) 5 work st|仕事をする s work|仕事する s work|休む(やすむ) 5 rest nat:take_a_break we|学校を休む(がっこうをやすむ) 5 stay_home_from_school|仕事を休む 5 take_the_day_off|会社を休む 5 take_the_day_off|遊ぶ(あそぶ) 5 play nat:hang_out we|手伝う(てつだう) 5 help_@|助ける(たすける) 1 help_@|借りる(かりる) 1 borrow o:your svc|貸す(かす) 5 lend_@ o:my
 作る(つくる) 5 make|走る(はしる) 5 run i|歩く(あるく) 5 walk i we to:to|泳ぐ(およぐ) 5 swim|洗う(あらう) 5 wash o:the|お皿を洗う(皿を洗う,皿洗いする,おさらをあらう) 5 wash_the_dishes nat:do_the_dishes|歯磨きする(歯磨きをする,はみがきする) s brush_my_teeth|受験勉強する(受験勉強をする) s study_for_entrance_exams|じゃんけんする(じゃんけんをする) s play_rock-paper-scissors we|食事に行く(外食する,食事に出かける) 5 go_out_to_eat we|手を洗う(てをあらう) 5 wash_my_hands|顔を洗う 5 wash_my_face|髪を洗う 5 wash_my_hair|開ける(あける) 1 open o:the|閉める(しめる) 1 close o:the|つける 1 turn_on o:the|消す(けす) 5 turn_off o:the
@@ -3876,7 +3977,7 @@ const VERB_TABLE = `
 渡す 5 give_@ o:the|あげる 1 give_@|もらう(貰う) 5 get svc|触る(さわる) 5 touch o:your svc|飼う(かう) 5 have st k:anim|弾く(ひく) 5 play o:the|する(やる) s do k:wh we|する(やる) s play k:sport we|する(やる) s do k:martial we|する(やる) s play k:game we|習う(ならう) 5 learn|練習する(れんしゅうする) s practice|運動する(うんどうする) s exercise|掃除する(そうじする) s clean o:the|洗濯する(せんたくする) s do_the_laundry|洗濯をする s do_the_laundry
 片付ける(かたづける) 1 clean_up o:the|捨てる(すてる) 1 throw_away o:the|ゴミを捨てる(ごみをすてる) 1 take_out_the_trash|ゴミを出す(ごみを出す,ごみをだす) 5 take_out_the_trash|洗濯物を取り込む(洗濯物取り込む) 5 bring_in_the_laundry|洗濯物を洗濯物を干す(洗濯を干す) 5 hang_out_the_laundry nat:hang_up_the_laundry|干す(ほす) 5 hang o:the|洗濯物をたたむ(洗濯物を畳む,洗濯をたたむ) 5 fold_the_laundry|犬の散歩をする(犬の散歩する) s walk_the_dog|犬の散歩に行く 5 walk_the_dog nat:take_the_dog_for_a_walk|水やりをする(花に水をやる,水やりする) s water_the_plants|切る(きる) 5 cut o:the|髪を切る(かみをきる) 5 get_a_haircut|押す(おす) 5 push o:the|直す(なおす) 5 fix o:the|壊す(こわす) 5 break o:the|落とす(おとす) 5 drop o:my|なくす(無くす,失くす) 5 lose o:my|拾う 5 pick_up o:the|呼ぶ(よぶ) 5 call|電話する(でんわする) s call_@ to:- svc|電話をかける(電話かける) 1 make_a_phone_call|電話を借りる 1 use_your_phone|トイレを借りる(といれをかりる) 1 use_your_bathroom|シャワーを借りる 1 use_your_shower
 電話に出る 1 answer_the_phone|電話を切る 5 hang_up|連絡する(れんらくする) s contact_@ nat:text_@ to:-|メールする s email_@ to:-|相談する(そうだんする) s talk with:to to:to|質問する(しつもんする) s ask_a_question svc|説明する(せつめいする) s explain o:the|確認する(かくにんする) s check o:the|紹介する(しょうかいする) s introduce o:my|案内する(あんないする) s show_@_around|止まる(とまる) 5 stop i to:at|止める(とめる) 1 stop o:the|車を止める(車を停める) 1 park_the_car svc|曲がる(まがる) 5 turn
-渡る(わたる) 5 cross o:the|着く(つく) 5 arrive i nat:get_there to:at|出発する(しゅっぱつする) s leave we x|間に合う(まにあう) 5 be_in_time nat:make_it to:for|遅れる(おくれる) 1 be_late to:for|急ぐ(いそぐ) 5 hurry_up|泊まる(とまる) 5 stay to:at svc|チェックインする(チェックインをする) s check_in svc|チェックアウトする s check_out svc|キャンセルする s cancel o:my svc|交換する(こうかんする) s exchange o:the svc|返品する(へんぴんする) s return o:the svc|試着する(しちゃくする) s try_on bare:try_this_on svc|両替する(りょうがえする) s exchange_money svc|預ける(あずける) 1 leave o:my svc|預かる(あずかる) 5 keep o:your|荷物を預ける(にもつをあずける) 1 leave_my_luggage nat:leave_my_bags svc|受け取る 5 pick_up o:the svc|並ぶ(ならぶ) 5 wait_in_line
+渡る(わたる) 5 cross o:the|着く(つく) 5 arrive i nat:get_there to:at|出発する(しゅっぱつする) s leave we x|間に合う(まにあう) 5 be_in_time nat:make_it to:for|遅れる(おくれる) 1 be_late to:for|急ぐ(いそぐ) 5 hurry_up st:be_in_a_hurry|泊まる(とまる) 5 stay to:at svc|チェックインする(チェックインをする) s check_in svc|チェックアウトする s check_out svc|キャンセルする s cancel o:my svc|交換する(こうかんする) s exchange o:the svc|返品する(へんぴんする) s return o:the svc|試着する(しちゃくする) s try_on bare:try_this_on svc|両替する(りょうがえする) s exchange_money svc|預ける(あずける) 1 leave o:my svc|預かる(あずかる) 5 keep o:your|荷物を預ける(にもつをあずける) 1 leave_my_luggage nat:leave_my_bags svc|受け取る 5 pick_up o:the svc|並ぶ(ならぶ) 5 wait_in_line
 入れる(いれる) 1 put_in|歌う(うたう) 5 sing we|踊る(おどる) 5 dance we|描く(えがく) 5 draw|絵を描く(えをかく) 5 draw_pictures|笑う(わらう) 5 laugh|泣く(なく) 5 cry|怒る(おこる) 5 get_angry nat:get_mad st:be_angry|考える(かんがえる) 1 think about:about|決める(きめる) 1 decide_on bare:decide|続ける(つづける) 1 keep_going|やめる(辞める,止める) 1 quit o:my|試す(ためす) 5 try svc|心配する(しんぱいする) s worry|頑張る(がんばる) 5 do_my_best|楽しむ(たのしむ) 5 enjoy o:the
 登る(のぼる) 5 climb to:-|結婚する(けっこんする) s get_married st:be_married with:to|引っ越す(ひっこす) 5 move to:to|引っ越しする s move to:to|卒業する(そつぎょうする) s graduate i from:from|転ぶ(ころぶ) 5 fall_down|吐く(はく) 5 throw_up|怪我する(けがする,怪我をする,けがをする) s get_hurt|風邪をひく(風邪を引く,風邪ひく,かぜをひく) 5 catch_a_cold|太る(ふとる) 5 gain_weight|痩せる(やせる) 1 lose_weight|休憩する(きゅうけいする) s take_a_break we|充電する(じゅうでんする) s charge o:my bare:charge_my_phone svc|買い物する(買い物をする,かいものする) s go_shopping we
 宿題をする(宿題する,宿題やる,宿題をやる,しゅくだいをする) s do_my_homework|歯を磨く(歯磨きする,歯磨きをする,はをみがく) 5 brush_my_teeth|予約をする s make_a_reservation svc|料理をする s cook|勉強をする s study we|友達を作る 5 make_friends|お金をおろす(お金を下ろす) 5 withdraw_money svc|お金を払う 5 pay|電車を乗り換える(電車乗り換える) 1 change_trains|乗り換える(のりかえる) 1 transfer|早起きする s get_up_early|夜更かしする s stay_up_late|日焼けする s get_sunburned|お酒を飲む(おさけをのむ) 5 drink nat:have_a_drink we|タバコを吸う(たばこを吸う,煙草を吸う) 5 smoke svc
@@ -3894,7 +3995,7 @@ const VERB_TABLE = `
 /* 不規則な過去形・過去分詞（ここに無い動詞は -ed） */
 const IRREGULAR = (function(){
   const m = {};
-  ("be was been|withdraw withdrew withdrawn|sweep swept swept|feed fed fed|hide hid hidden|shake shook shaken|tear tore torn|ring rang rung|oversleep overslept overslept|hit hit hit|hold held held|bite bit bitten|become became become|spread spread spread|fly flew flown|bend bent bent|fight fought fought|spend spent spent|go went gone|eat ate eaten|drink drank drunk|see saw seen|come came come|get got gotten|take took taken|make made made|buy bought bought|sell sold sold|have had had|do did done|read read read|write wrote written|speak spoke spoken|tell told told|think thought thought|find found found|lose lost lost|forget forgot forgotten|leave left left|sleep slept slept|wake woke woken|meet met met|sit sat sat|stand stood stood|swim swam swum|run ran run|sing sang sung|drive drove driven|break broke broken|catch caught caught|hear heard heard|feel felt felt|send sent sent|lend lent lent|pay paid paid|put put put|cut cut cut|teach taught taught|bring brought brought|give gave given|know knew known|wear wore worn|keep kept kept|fall fell fallen|throw threw thrown|understand understood understood|draw drew drawn|grow grew grown|choose chose chosen|hang hung hung|quit quit quit|steal stole stolen|show showed shown|win won won|knit knit knit|ride rode ridden|forgive forgave forgiven|set set set")
+  ("be was been|withdraw withdrew withdrawn|sweep swept swept|feed fed fed|hide hid hidden|shake shook shaken|tear tore torn|ring rang rung|oversleep overslept overslept|hit hit hit|split split split|hold held held|bite bit bitten|become became become|spread spread spread|fly flew flown|bend bent bent|fight fought fought|spend spent spent|go went gone|eat ate eaten|drink drank drunk|see saw seen|come came come|get got gotten|take took taken|make made made|buy bought bought|sell sold sold|have had had|do did done|read read read|write wrote written|speak spoke spoken|tell told told|think thought thought|find found found|lose lost lost|forget forgot forgotten|leave left left|sleep slept slept|wake woke woken|meet met met|sit sat sat|stand stood stood|swim swam swum|run ran run|sing sang sung|drive drove driven|break broke broken|catch caught caught|hear heard heard|feel felt felt|send sent sent|lend lent lent|pay paid paid|put put put|cut cut cut|teach taught taught|bring brought brought|give gave given|know knew known|wear wore worn|keep kept kept|fall fell fallen|throw threw thrown|understand understood understood|draw drew drawn|grow grew grown|choose chose chosen|hang hung hung|quit quit quit|steal stole stolen|show showed shown|win won won|knit knit knit|ride rode ridden|forgive forgave forgiven|set set set")
     .split("|").forEach(x=>{ const [a,b,c] = x.split(" "); m[a] = [b, c]; });
   return m;
 })();
@@ -3998,7 +4099,6 @@ function normalize(s){
   return fold(s).replace(/[.,!?;:"'()\[\]、。「」『』]/g," ").replace(/\s+/g," ").trim();
 }
 function stripJa(s){ return fold(s).replace(/\(.*?\)/g,"").replace(/[\s、。，．！？!?.,「」『』…～~]/g,""); }
-const HAS_JA = /[\u3041-\u3096\u30A1-\u30FA\u4E00-\u9FFF々]/;
 const HAS_KANJI = /[\u4E00-\u9FFF々]/;
 const HAS_CONTENT_JA = /[\u30A1-\u30FA\u4E00-\u9FFF々]/;   // 漢字・カタカナ＝意味を持つ文字
 
@@ -4024,9 +4124,11 @@ const SPELL = [
   [/沢山/g,"たくさん"],[/可愛い/g,"かわいい"],[/嬉し/g,"うれし"],[/[綺奇]麗/g,"きれい"],[/良い/g,"いい"],[/良(?=[かくさ])/g,"よ"],[/無い/g,"ない"],[/居(?=[るまなてた])/g,"い"],
   [/子ども|こども/g,"子供"],[/お子さん/g,"子供"],[/ご飯|御飯/g,"ごはん"],[/お早う/g,"おはよう"],[/お腹/g,"おなか"],[/確かに/g,"たしかに"],[/頑張/g,"がんば"],[/付け/g,"つけ"],
   [/お?手洗い/g,"トイレ"],[/携帯電話|携帯|スマートフォン/g,"スマホ"],[/夕ごはん|夜ごはん|夕飯|夕食(?!べ)|晩飯|ディナー/g,"晩ごはん"],[/朝食(?!べ)/g,"朝ごはん"],[/お?昼食(?!べ)|お昼ごはん|ランチ|お昼(?=[をに食]|ごはん)/g,"昼ごはん"],[/ケガ|けが/g,"怪我"],
-  [/ワイファイ|wifi|wi-fi/g,"wi-fi"],[/初めまして|始めまして/g,"はじめまして"],[/もう一回/g,"もう一度"],[/なん(?=[時人歳曜分回個枚月日年円番才])/g,"何"],[/やっぱり/g,"やはり"],[/ほんと(?=[うに?]|$)/g,"本当"],[/本当う/g,"本当"],
+  [/ワイファイ|wifi|wi-fi/g,"wi-fi"],[/初めまして|始めまして/g,"はじめまして"],[/もう一回/g,"もう一度"],[/なん(?=[時人歳曜分回個枚月日年円番才])/g,"何"],[/なんじ(?![ゅょゃ])/g,"何時"],[/なんにん/g,"何人"],[/なんさい/g,"何歳"],[/なんようび/g,"何曜日"],[/なんがつ/g,"何月"],[/なんぷん/g,"何分"],[/なんねん/g,"何年"],
+  [/(^|[、。 ])(?:わたし|あたし)(?=[はのもがをに])/g,"$1私"],[/(^|[、。 ])ぼく(?=[はのもがをに])/g,"$1僕"],[/もういちど/g,"もう一度"],[/もう一度いって/g,"もう一度言って"],[/また(?=きて|きま|きた)/g,"また来"],[/また来き/g,"また来"],[/お?なまえ/g,"名前"],[/にほんじん/g,"日本人"],[/にほんご/g,"日本語"],[/しゅくだい/g,"宿題"],[/(^|[、。 ])きょう(?=がっこう|しごと)/g,"$1今日"],[/(^|[^う])がっこう/g,"$1学校"],[/(が|は)おおい/g,"$1多い"],[/(が|は)すくない/g,"$1少ない"],[/しごと/g,"仕事"],[/ともだち/g,"友達"],[/(^|[、。 ])きょう(?=[はのもに])/g,"$1今日"],[/(^|[、。 ])あした(?=[はのもにか]|[^ぁ-ん])/g,"$1明日"],[/(^|[、。 ])あした(?=学校|仕事)/g,"$1明日"],[/(^|[、。 ])きのう/g,"$1昨日"],[/やっぱり/g,"やはり"],[/ほんと(?=[うに?]|$)/g,"本当"],[/本当う/g,"本当"],
 ];
-const spell = f => SPELL.reduce((t,[re,to])=>t.replace(re,to), f);
+const SPELL_ANY = new RegExp(SPELL.map(x=>x[0].source).join("|"));      // どれにも当たらない文は、1回で見分けて先へ進む
+const spell = f => SPELL_ANY.test(f) ? SPELL.reduce((t,[re,to])=>t.replace(re,to), f) : f;
 /* 文末の動詞の形をそろえる：行きます＝行く、行きました＝行った、わかりません＝わからない */
 const ROW_I = "いきぎしじちにびみり", ROW_A = "わかがさたなばまら";
 const cutI = t => t.length>=2 && ROW_I.includes(t.slice(-1)) ? t.slice(0,-1) : t;
@@ -4341,12 +4443,8 @@ function findPatterns(query){
 }
 
 /* =========================================================================
-   例文さがし
-   例文は2種類ある：
-   reply = 相手のひと言（英語）に、どう返すか ／ say = 自分が言いたいこと（日本語）を、どう言うか ／ scene = 場面だけのもの
+   例文さがし（例文の種類 kindOf は、画面側と共通）
    ========================================================================= */
-const SCENE_ONLY = new Set(["g_bless","r_isee"]);
-function kindOf(e){ return SCENE_ONLY.has(e.id) ? "scene" : (/^[\s.…]*[（(]/.test(e.prompt.en) ? "say" : "reply"); }
 const PHRASE_INDEX = PHRASES.map(e=>{
   const enHay = normalize([e.prompt.en, e.school.en, e.natural.en, e.keywords.join(" ")].join(" ")), reply = kindOf(e)==="reply";
   const heads = [e.prompt.ja].concat((e.prompt.ja.replace(/（.*?）/g,"").match(/[^。！？!?]+[。！？!?]*/g)||[]).filter((t,i,all)=>all.length>1 && stripJa(t).length>=5));   // 2文ある見出しは、1文ずつでも見つかる
@@ -4645,7 +4743,7 @@ const TIMES = {
   今週:["this week"], 来週:["next week","fut"], 再来週:["the week after next","fut"], 先週:["last week","past"], 今月:["this month"], 来月:["next month","fut"], 先月:["last month","past"], 今年:["this year"], 来年:["next year","fut"], 去年:["last year","past"], 昨年:["last year","past"],
   週末:["this weekend","","this weekend"], 今週末:["this weekend"], 来週末:["next weekend","fut"], 先週末:["last weekend","past"], 毎日:["every day","hab"], 毎朝:["every morning","hab"], 毎晩:["every night","hab"], 毎週:["every week","hab"], 毎月:["every month","hab"], 毎年:["every year","hab"], 平日:["on weekdays","hab"],
   朝:["in the morning"], 昼間:["during the day"], 夕方:["in the evening"], 夜:["at night"], 午前中:["in the morning"], 午後:["in the afternoon"], あとで:["later","fut"], 後で:["later","fut"], もうすぐ:["soon","fut"], これから:["now","fut"], 今から:["now","fut"], 最近:["lately"], いつか:["someday","fut"], 将来:["in the future","fut"],
-  夜中:["in the middle of the night"], 夜中に:["in the middle of the night"], 真夜中:["in the middle of the night"], 明け方:["early in the morning"], 若い頃:["when I was young","past"], 若いころ:["when I was young","past"], 子供の頃:["when I was a child","past"], 子どもの頃:["when I was a child","past"], 小さい頃:["when I was little","past"], 学生時代:["when I was a student","past"], 学生の頃:["when I was a student","past"],
+  夜中:["in the middle of the night"], 夜中に:["in the middle of the night"], 真夜中:["in the middle of the night"], 明け方:["early in the morning"], 若い頃:["when I was young","past"], 若いころ:["when I was young","past"], 子供の頃:["when I was a child","past"], 子供のころ:["when I was a child","past"], 子どものころ:["when I was a child","past"], 子供の時:["when I was a child","past"], 子供のとき:["when I was a child","past"], 小さいころ:["when I was little","past"], 小さい時:["when I was little","past"], 学生のころ:["when I was a student","past"], 学生の時:["when I was a student","past"], 高校生の時:["when I was in high school","past"], 高校生のころ:["when I was in high school","past"], 高校の時:["when I was in high school","past"], 中学生の時:["when I was in junior high school","past"], 中学の時:["when I was in junior high school","past"], 小学生の時:["when I was in elementary school","past"], 若い時:["when I was young","past"], 子どもの頃:["when I was a child","past"], 小さい頃:["when I was little","past"], 学生時代:["when I was a student","past"], 学生の頃:["when I was a student","past"],
   さっき:["a little while ago","past"], この前:["the other day","past"], この間:["the other day","past"], 先日:["the other day","past"], 昔:["a long time ago","past"], 前に:["before","past"], 以前:["before","past"], 夏休み:["during summer vacation"], 冬休み:["during winter vacation"], 春休み:["during spring break"], クリスマス:["on Christmas"], お正月:["during the New Year holidays"], 誕生日:["on my birthday"],
   春:["in the spring"], 夏:["in the summer"], 秋:["in the fall"], 冬:["in the winter"], 休みの日:["on my days off","hab"], 放課後:["after school"], 夕食後:["after dinner"], 晩ごはんの後:["after dinner"], 食後:["after meals"], 初めて:["for the first time"], はじめて:["for the first time"],
 };
@@ -4657,6 +4755,10 @@ function readTime(s){                  // s ぜんたいが時の言葉なら { 
     const part = { 朝:"morning", 昼:"noon", 午前:"morning", 午前中:"morning", 午後:"afternoon", 夕方:"evening", 夜:"night", 晩:"night" }[m[2]];
     const en = part==="noon" ? `at noon ${TIMES[m[1]][0]}` : m[1]==="今日" ? (part==="night" ? "tonight" : "this "+part) : m[1]==="昨日" && part==="night" ? "last night" : TIMES[m[1]][0]+" "+part;
     return { en, t:TIMES[m[1]][1]||"", noun:en };
+  }
+  if((m = /^(今年|去年|昨年|来年|今度)の(春|夏|秋|冬|夏休み|冬休み|春休み|お正月|クリスマス)$/.exec(s))){
+    const w = { 今年:"this ", 去年:"last ", 昨年:"last ", 来年:"next ", 今度:"this coming " }[m[1]], n = { 春:"spring", 夏:"summer", 秋:"fall", 冬:"winter", 夏休み:"summer vacation", 冬休み:"winter vacation", 春休み:"spring break", お正月:"New Year's", クリスマス:"Christmas" }[m[2]];
+    return { en:(/vacation|break/.test(n) ? "during " : "")+w+n, t:/last/.test(w) ? "past" : m[1]==="今年" ? "" : "fut", noun:w+n };
   }
   if((m = /^(?:(今週|来週|先週|次|今度)の)?([月火水木金土日])曜日?$/.exec(s))){
     const d = DAYS[m[2]], w = { 今週:"this ", 来週:"next ", 次:"next ", 今度:"this coming ", 先週:"last " }[m[1]];
@@ -4708,6 +4810,7 @@ const ADJ = new Map();                 // 形容詞の見出し・読み → { e
 }));
 ["赤い","青い","白い","黒い","黄色い","茶色い"].forEach(k=>ADJ.set(jaKey(k), { ja:k, en:OF_COUNTRY[k], it:OF_COUNTRY[k], more:"", f:false, na:false }));
 Object.keys(PRONOUN).forEach(k=>{ const key = jaKey(k); if(key!==k) PRONOUN[key] = PRONOUN[k]; });
+NOUN_YOMI.split(" ").forEach(x=>{ const [y, h] = x.split(":"), a = jaKey(y), b = NOUN.get(jaKey(h)); if(b && !NOUN.has(a)) NOUN.set(a, b); });
 const nounsOf = s => NOUN.get(s) || (/^[おご]/.test(s) ? NOUN.get(s.slice(1)) : null) || [];
 /* ---- 人の名前 ---- */
 const NAMES = new Map();               // 書き方 → { en, sur:名字か, weak:1文字などで、ふつうの言葉と見分けにくい }
@@ -4735,7 +4838,7 @@ function readName(s, how){
   const who = (en, extra) => Object.assign({ en, pl:en, g:"n", k:"who", name:1 }, extra);
   if(known && (sure || !known.weak)) return who(known.sur && m && !/^(?:ちゃん|くん|君)$/.test(m[2]) ? "Mr. "+known.en : known.en);
   for(let i=1; i<base.length; i++){ const a = NAMES.get(base.slice(0,i)), b = NAMES.get(base.slice(i)); if(a && b && a.sur && !b.sur) return who(b.en+" "+a.en); }      // 山田花子 → Hanako Yamada
-  if(!sure || NOUN.has(base) || NOUN.has(s) || ADJ.has(base) || PRONOUN[base] || PLAIN_HEAD.has(base) || /^(?:お|ご)/.test(s)) return null;
+  if(!sure || NOUN.has(base) || NOUN.has(s) || ADJ.has(base) || PRONOUN[base] || PLAIN_HEAD.has(base) || /^(?:お|ご)/.test(s) || (m && m[2]==="先生" && /の$/.test(base)) || base.length>7) return null;
   const en = roman(base); return en ? who(en) : null;
 }
 const COUNTER = new RegExp("^"+NUM+"(?:つ|個|枚|本|杯|人|名|冊|台|匹|着|足|皿|人分|人前)の?");
@@ -4743,6 +4846,7 @@ const COUNTER = new RegExp("^"+NUM+"(?:つ|個|枚|本|杯|人|名|冊|台|匹|�
 function readNPs(s){
   if(!s || s.length>18) return [];
   if(PRONOUN[s]) return [{ n:PRONOUN[s] }];
+  if(/^(?:駅前|えきまえ)$/.test(s)) return [{ n:it("in front of the station","spot") }];
   const own = nounsOf(s).map(n=>n.k==="fam" && /^[おご]|さん$|奥さん/.test(s) ? { n, hon:1 } : { n });       // hon =「お母さん・息子さん」のように、相手の家族にも使う呼び方
   if(own.length) return own;
   const c = COUNTER.exec(s);
@@ -4768,6 +4872,8 @@ function readNPs(s){
   // 友達の家・父の車・Wi-Fiのパスワード・猫の写真
   m = /^(.+?)の(.+)$/.exec(s);
   if(m){
+    const at0 = /^(?:先生|教師|生徒|学生)$/.test(m[2]) && readNPs(m[1]).find(x=>(x.n.k==="place0" || /^(?:college|university)$/.test(x.n.en)) && !x.adj && !x.det);
+    if(at0){ const w = (at0.n.en==="school" ? "school" : at0.n.en)+(/^(?:生徒|学生)$/.test(m[2]) ? " student" : " teacher"); return [{ n:{ ja:s, en:w, pl:w+"s", g:"c", k:"fam" } }]; }
     const what0 = readNPs(m[2]).filter(x=>!x.det && !x.adj), a = readNPs(m[1]).find(x=>/^(?:place|placeA|home|thing|event|veh|food|drink|sport|subj|lang|own)$/.test(x.n.k) && !x.adj && !x.num);
     if(a && what0.length){
       const hit = what0.map(x=>{
@@ -4845,7 +4951,7 @@ VERB_TABLE.trim().split(/\s*[\n|]\s*/).forEach(line=>{
   const v = { ja:m[1], en:us(m[4]) };
   m[5].trim().split(" ").filter(Boolean).forEach(f=>{ const i = f.indexOf(":"); if(i<0) v[f] = true; else v[f.slice(0,i)] = us(f.slice(i+1)); });
   const names = [m[1]].concat(m[2] ? m[2].split(",") : []).map(jaKey);
-  names.slice().forEach(k=>{ if(/[^をに]する$/.test(k) && m[3]==="s") names.push(k.slice(0,-2)+"をする"); if(/を/.test(k)) names.push(k.replace("を","")); });
+  names.slice().forEach(k=>{ if(/[^をに]する$/.test(k) && m[3]==="s") names.push(k.slice(0,-2)+"をする"); if(/を/.test(k)) names.push(k.replace("を","")); else if(/^(?:お?風呂|買い物|学校|仕事|会社|トイレ|旅行|散歩|遊び)に/.test(k)) names.push(k.replace("に","")); });
   v.form = {};                         // 見出しの活用（te → 食べて）
   names.forEach((k, nth)=>{
     const st = k.slice(0,-1), end = k.slice(-1), cut = k.length-(/(?:する|くる|来る)$/.test(k) ? 2 : 1), put = (f, t) => { addTo(SURFACE, f+":"+t, v); if(!nth && !v.form[f]) v.form[f] = m[1].slice(0, cut)+t.slice(cut); };
@@ -4884,7 +4990,7 @@ const ASKING = [
   [/^どこ(?:に|へ|で|を|が)?$/, { w:"Where" }], [/^どこから$/, { w:"Where", end:" from" }], [/^何(?:を|が|は)?$/, { w:"What", obj:1 }], [/^何で$/, { w:"How" }], [/^(?:誰|だれ)と$/, { w:"Who", end:" with" }], [/^(?:誰|だれ)(?:に|を)$/, { w:"Who", obj:1 }], [/^(?:誰|だれ)が$/, { w:"Who", who:1 }],
   [/^(?:どれ|どっち|どちら)(?:を|が|に)?$/, { w:"Which one", obj:1 }], [/^(?:どうやって|どう|どのように)$/, { w:"How", how:1 }], [/^(?:なぜ|どうして|なんで)$/, { w:"Why" }], [/^(?:いくつ|何個)$/, { w:"How many", obj:1 }], [/^何(?:回|度)$/, { w:"How many times" }], [/^(?:どのくらい|どれくらい|どのぐらい|どれぐらい)$/, { w:"How long" }],
 ];
-Object.assign(ADVERB, { どこにも:["anywhere"], どこへも:["anywhere"], 誰とも:["with anyone"], だれとも:["with anyone"], 今度:["sometime"], 次こそ:["next time"], 次こそは:["next time"], 次回:["next time"], 次回は:["next time"] });
+Object.assign(ADVERB, { 人前で:["in front of people"], みんなの前で:["in front of everyone"], 出張で:["on business"], 観光で:["for sightseeing"], 仕事で:["for work"], 旅行で:["on a trip"], 家族旅行で:["on a family trip"], 修学旅行で:["on a school trip"], 新婚旅行で:["on our honeymoon"], 全然:["at all"], ぜんぜん:["at all"], まったく:["at all"], 全く:["at all"], ついでに:["while you're at it"], どこにも:["anywhere"], どこへも:["anywhere"], 誰とも:["with anyone"], だれとも:["with anyone"], 今度:["sometime"], 次こそ:["next time"], 次こそは:["next time"], 次回:["next time"], 次回は:["next time"], そのうち:["sometime"], そのうちに:["sometime"], いつか:["someday"] });
 const isPast = T => T.t==="past" || /^(?:this|in the) morning$|when I was/.test(T.en);
 const sinceEn = T => / ago$/.test(T.en) ? "for "+T.en.replace(/ ago$/,"") : /^when I/.test(T.en) ? "since I"+T.en.slice(6) : T.en==="in the morning" ? "since this morning" : "since "+T.noun;
 const TAIL_P = ["について","から","まで","を","が","は","も","に","へ","で","と","って"];
@@ -4931,10 +5037,11 @@ const ENDS = [
   ["te","は(?:いけない|いけません|だめ|ダメ|駄目)"+N_DA+"$","mustnot"], ["te","(?:おいて|おいてほしい)?(?:ください(?:ませんか)?|くれる|くれますか|くれませんか|くれない|くれないか|くれないかな|もらえる|もらえますか|もらえませんか|もらえない|もらえないか|もらえないでしょうか|もらってもいい(?:ですか)?|いただけますか|いただけませんか|いただけないでしょうか|ほしい|ちょうだい|くれ)"+N_DA+"$","please"], ["te","おいて$","please"],
   ["te","くれて(?:本当に)?ありがとう(?:ございます|ございました)?$","thanks"], ["te","(?:くれて|いただき)ありがとうございます$","thanks"], ["te","(?:ごめん|ごめんなさい|すみません|申し訳ありません|しまってごめん|しまってごめんなさい|しまってすみません)$","sorry"], ["te","(?:よかった|本当によかった)"+N_DA+"$","glad"],
   ["te","い?(?:る|ます)(?:ところ)?"+N_DA+Q+"$","ing"], ["te","い?(?:ない|ません|ないです)"+N_DA+Q+"$","ingnot"], ["te","い?(?:た|ました)"+N_DA+Q+"$","wasing"], ["te","い?(?:なかった|ませんでした)"+N_DA+"$","haven"], ["te","しまい?(?:た|ました)"+N_DA+"$","did"], ["te","しまった"+N_DA+"$","did"],
-  ["te","あげ(?:る|ます|ましょうか|ようか)$","offer"], ["te","(?:き|い)ます$","will"], ["te","(?:くる|いく|行く|来る|くるね|いくね)(?:んですか|ですか|の|か|かな)?$","will"], ["te","(?:きました|きた|いきました)$","did"], ["te","おき(?:ます|ました)$","will"], ["te","$","please"],
+  ["te","(?:くれると|もらえると|いただけると|くださると|くれたら|もらえたら|いただけたら)(?:とても|すごく|本当に|大変)?(?:助かる|助かります|うれしい|嬉しい|ありがたい)"+N_DA+"$","wouldhelp"],
+  ["te","あげ(?:る|ます|ましょうか|ようか)$","offer"], ["te","(?:き|い)ます$","will"], ["te","(?:くる|いく|行く|来る|くるね|いくね)(?:んですか|ですか|の|か|かな)?$","will"], ["te","(?:きました|きた|いきました)$","did"], ["te","お(?:きます|く|こう)$","will"], ["te","お(?:きました|いた)$","did"], ["te","$","please"],
   ["ta","こと(?:が|は|も)?(?:ある|あります)"+N_DA+Q+"$","ever"], ["ta","こと(?:が|は|も)?(?:ない|ありません)"+N_DA+"$","never"], ["ta","(?:ほう|方)がいい"+N_DA+"(?:か|の|かな|と思う|と思います)?$","should"], ["ta","(?:ばかり|ばっかり|ところ)"+N_DA+"$","just"], ["ta","ら(?:いい|よい)"+N_DA+Q+"$","shall1"], ["ta",N_DA+Q+"$","did"],
   ["a","ないで(?:ください|くれますか|もらえますか|ほしい|ほしいです)?$","dont"], ["a","(?:なければ|なくては|なきゃ|なくちゃ|ないと)(?:なりません|ならない|いけない|いけません|だめ|ダメ|駄目)?"+N_DA+Q+"$","must"], ["a","なくても(?:いい|大丈夫|よい)"+N_DA+Q+"$","neednot"], ["a","ない(?:ほう|方)がいい"+N_DA+"(?:か)?$","shouldnot"], ["a","なくて(?:ごめん|ごめんなさい|すみません)$","sorrynot"], ["a","(?:なかった|ませんでした)"+N_DA+Q+"$","didnot"], ["a","ない"+N_DA+Q+"$","dontdo"],
-  ["i","すぎ(?:た|ました|てしまいました|ちゃった|ちゃいました)$","toomuch"], ["i","(?:方|かた)(?:を|が)?(?:教えて|教えてください|教えてもらえますか|教えてくれますか|教えてくれる|教えてほしい|教えてほしいです|知りたい|知りたいです|わからない|わかりません|見せて|見せてください)$","howto"], ["i","なさい$","order"],
+  ["i","すぎ(?:た|ました|てしまいました|ちゃった|ちゃいました)$","toomuch"], ["i","(?:方|かた)(?:が|を|は)?(?:よく|まだ|全然)?(?:わからない|わかりません|分からない|分かりません|知らない|知りません)"+N_DA+"$","knowhow"], ["i","(?:方|かた)(?:を|が)?(?:教えて|教えてください|教えてもらえますか|教えてくれますか|教えてくれる|教えてほしい|教えてほしいです|知りたい|知りたいです|わからない|わかりません|見せて|見せてください)$","howto"], ["i","なさい$","order"],
   ["i","(?:になって)?ください(?:ませ)?$","please","お"], ["i","ましょうか$","shall"], ["i","ましょう$","lets"], ["i","ませんか$","invite"], ["i","ませんでした(?:か)?$","didnot"], ["i","ません"+N_DA+"$","dontdo"], ["i","ました(?:か)?$","did"], ["i","ます(?:か|が|けど)?$","will"],
   ["e","るようになりたい"+N_DA+"$","wantable"], ["e","ばいい"+N_DA+Q+"$","shall1"], ["i","に(?:なって|なり)(?:ます|ました)か$","will","お"], ["ba","(?:いい|よい)"+N_DA+Q+"$","shall1"], ["e","(?:ない|ません)"+N_DA+"$","cannot"], ["e","(?:なかった|ませんでした)"+N_DA+"$","couldnot"], ["e","なくて(?:ごめん|ごめんなさい|すみません)$","sorrycant"], ["e","(?:た|ました)"+N_DA+Q+"$","could"], ["e","(?:る|ます)"+N_DA+Q+"$","can"], ["e","(?:て)(?:よかった|うれしい|嬉しい)"+N_DA+"$","gladcan"],
   ["u","時間(?:だよ|だ|です|ですよ|になった|になりました)?$","timeto"], ["te","(?:きなさい|来なさい|おいで)$","goand"], ["te","(?:きて|来て)(?:ください|くれる|くれますか|くれない|くれませんか|もらえる|もらえますか|ほしい|ね)?$","goandp"],
@@ -4973,7 +5080,7 @@ const WHY = {
   myname:"名字と名前の両方を言うときは、名前 → 名字の順がふつうです。会話では My name is ~. より I'm ~. がよく使われます。",
   name:"「~」に自分の名前を入れて言いましょう。会話では My name is より I'm ~. がよく使われます。",
 };
-const sentence = (s, end) => cap(s.replace(/\bgoing to go (?=home|out|shopping|to|back|skiing|fishing|camping|for|on|abroad|here|there|see|eat|buy|get|swimming|hiking|snowboarding|skating|surfing|bowling|if|when|with|by|tomorrow|today|tonight|this|next)/g,"going ").replace(/\bgoing to go$/,"going").replace(/\s+/g," ").replace(/ ,/g,",").trim())+end;
+const sentence = (s, end) => (cap(s.replace(/\bgoing to go (?=home|out|shopping|to|back|skiing|fishing|camping|for|on|abroad|here|there|see|eat|buy|get|swimming|hiking|snowboarding|skating|surfing|bowling|if|when|with|by|tomorrow|today|tonight|this|next)/g,"going ").replace(/\bgoing to go$/,"going").replace(/\s+/g," ").replace(/ ,/g,",").trim())+end).replace(/\.\.$/,".");
 const made = (en, natural, why) => { const nat = natural || short(en); return { en, natural:nat, note: why ? WHY[why] || why : en!==nat && short(en)===nat ? WHY.short : "" }; };
 const WEARABLE = /^(?:coat|jacket|sweater|shirt|T-shirt|pants|skirt|dress|socks|shoes|sneakers|sandals|hat|gloves|scarf|swimsuit|kimono|yukata|clothes|bag|backpack|watch|necklace|ring|suitcase|sunglasses|pajamas|seat|earrings?)$/;
 const PARTED = /^(turn|take|throw|try|pick|put|heat|clean) (on|off|away|up|in|out)$/;
@@ -5023,7 +5130,8 @@ function buildVerb(v, mood, args, m, ask, form){
     if(a.k==="time"){ if(a.since && !/^(?:ing|ingnot|wasing)$/.test(mood)) a = Object.assign({}, a, { en:a.en0 }); time = time ? { en:time.en+" "+a.en, t:time.t||a.t } : a; if(a.t==="hab") hint = "hab"; continue; }
     if(a.k==="num"){ num = a.num; continue; }
     if(a.k==="adv"){
-      if(/^(?:anywhere|with anyone)$/.test(a.en) && !/^(?:dontdo|didnot|cannot|couldnot|wantnot|ingnot|haven|dont)$/.test(mood)) return null;
+      if(/^(?:anywhere|with anyone|at all)$/.test(a.en) && !/^(?:dontdo|didnot|cannot|couldnot|wantnot|ingnot|haven|dont)$/.test(mood)) return null;
+      if(a.en==="while you're at it" && !/^(?:please|goandp|goand)$/.test(mood)) return null;
       if(a.hint) hint = hint || a.hint;
       if(a.mid){ mids.push(a.en); continue; }
       let en = a.en;
@@ -5043,6 +5151,7 @@ function buildVerb(v, mood, args, m, ask, form){
     if((p==="は" || p==="も" || p==="が" || p==="") && who && !subj && !(v.to==="-" && p==="") ){
       if(who.n.k==="anim" && !intrans && !obj && p!=="が"){ const x = objOf(xs); if(x){ obj = x; continue; } }
       subj = who; if(p==="も") too = true; continue; }
+    if(p==="が" && v.en==="go in" && xs[0].n.k==="event") return null;                      // 予定が入った（別の型で答える）
     if(p==="が" && who && wantish) { obj = obj || who; continue; }
     if(p==="は" || p==="も" || p==="が"){
       if(p==="も") too = true;
@@ -5054,6 +5163,8 @@ function buildVerb(v, mood, args, m, ask, form){
       if(p==="へ" && !moves) return null;
       if(v.by){ const x = who || xs[0]; if(!x || !/^(?:who|fam|per|anim|it)$/.test(x.n.k)) return null; rest.push("by "+nounEn(x, x.n.k==="anim" ? "bare" : "my")); continue; }
       if(v.en.includes("@") && who){ whom = who; continue; }
+      if(v.en.includes("@") && v.to==="-" && (spot(xs) || /police/.test(xs[0].n.en))){ const x = spot(xs) || xs[0]; if(v.en==="contact @") v = Object.assign({}, v, { nat:undefined }); const e = { work:"my office", school:"my school", home:"my family" }[x.n.en] || nounEn(x, /^(?:area)$/.test(x.n.k) ? "bare" : "the"); whom = { n:{ en:e, pl:e, g:"n", k:"who" } }; continue; }      // 警察に電話する・会社に連絡する
+      if(v.en==="send @" && spot(xs) && spot(xs).n.k!=="home0"){ dest = toEn(spot(xs)); v = Object.assign({}, v, { en:"send", nat:undefined }); continue; }      // 日本に送る
       if(v.to==="-"){ const x = v.en==="go in" ? spot(xs) || objOf(xs) : who || objOf(xs) || spot(xs); if(!x || obj) return null; obj = x; continue; }
       if(moves){ const x = xs.find(x=>PLACES(x.n) || x.n.k==="event" || x.n.k==="act" && /ing$|^karaoke$/.test(x.n.en)) || (who && /^(?:come|go back|talk|walk|move)$/.test(v.en) ? who : null); if(!x || dest) return null; dest = toEn(x); at.dest = x; continue; }
       if(/^(?:at|in|on)$/.test(v.to||"")){ const x = spot(xs) || xs.find(x=>/^(?:home|own|event|veh)$/.test(x.n.k)); if(!x) return null; place = x.n.k==="home" || x.n.en==="seat" ? (x.n.en==="seat" ? "in " : "on ")+nounEn(x,"the") : whereEn(x); if(v.en==="stay" && x.n.k==="home0") place = "home"; if(v.en==="arrive" && x.n.k==="home0") at.dest0 = 1; continue; }
@@ -5069,6 +5180,7 @@ function buildVerb(v, mood, args, m, ask, form){
       const x = spot(xs);
       if(x){ if(place) return null; place = whereEn(x); continue; }
       const y = xs[0];
+      if(/^(?:bicycle|bike|motorcycle|motorbike)$/.test(y.n.en) && /^(?:go|come|leave|get|arrive|commute|travel)/.test(v.en)){ rest.push("by "+y.n.en); continue; }
       if(y.n.k==="veh"){ rest.push(y.det ? "in "+nounEn(y,"the") : "by "+y.n.en); continue; }
       if(y.n.k==="lang"){ rest.push("in "+y.n.en); continue; }
       if(y.n.k==="event"){ rest.push("at "+nounEn(y,"the")); continue; }
@@ -5099,6 +5211,8 @@ function buildVerb(v, mood, args, m, ask, form){
   if(v.en==="make" && obj && /^(?:vegetables?|tomato|potato|rice|flower|fruit|cucumber|eggplant)$/.test(obj.n.en) && place) v = Object.assign({}, v, { en:"grow", nat:undefined });
   if(v.en==="work" && place==="at work") place = "for a company";
   if(v.en==="remember" && obj && /^(?:word|kanji|number|name|song|lyrics|sentence|dialogue|phone number)$/.test(obj.n.en) && !/^(?:ing|ingnot|cannot|could|couldnot|can)$/.test(mood)) v = Object.assign({}, v, { en:"memorize" });
+  if(/^(?:teach @|tell @)$/.test(v.en) && obj && /^(?:studying|homework|math|science|English|history)$/.test(obj.n.en) && v.ja==="教える" && obj.n.en==="studying") return mood==="please" ? made("Please help me study.", "Can you help me study?") : null;
+  if(v.en==="show @" && obj && obj.n.en==="notebook" && !obj.det) obj = Object.assign({}, obj, { n:Object.assign({}, obj.n, { en:"notes", pl:"notes", g:"p", k:"own" }) });
   if(v.en==="tell @" && obj && /^(?:cooking|dancing|singing|origami|calligraphy|flower arrangement)$/.test(obj.n.en)) v = Object.assign({}, v, { en:"teach @" });
   if(v.en==="arrive" && at.dest0){ v = Object.assign({}, v, { en:"arrive home", nat:"get home" }); place = ""; }
   if(mood==="just" && v.en==="go home" && !dest) v = Object.assign({}, v, { en:"get home", nat:"get home" });
@@ -5137,14 +5251,20 @@ function buildVerb(v, mood, args, m, ask, form){
   if(v.ja==="持つ" && v.en==="carry" && !obj && !wh && /^(?:ing|ingnot)$/.test(mood)) v = Object.assign({}, v, { en:"have", st:true, o:undefined });
   if(v.en==="introduce" && !obj && mood==="please") v = Object.assign({}, v, { en:"introduce me", x:true });
   if(v.en==="get" && v.ja==="もらう" && !obj && !wh && mood==="may") v = Object.assign({}, v, { en:"have" });
+  if(/^(?:eat|drink)$/.test(v.en) && obj && obj.n.en==="sweets" && !obj.det && !obj.adj && /^(?:want|want2|lets|will)$/.test(mood)) obj = { n:{ en:"something sweet", pl:"something sweet", g:"n", k:"it" } };
+  if(v.en==="exchange" && obj && obj.n.g==="c" && !obj.det && !obj.num) obj = Object.assign({}, obj, { n:Object.assign({}, obj.n, { en:obj.n.pl, g:"n", k:"thing" }) });
+  if(/^(?:check|confirm)$/.test(v.en) && obj && obj.n.en==="plans" && !obj.det) obj = Object.assign({}, obj, { n:Object.assign({}, obj.n, { en:"schedule", pl:"schedules", g:"c", k:"own" }) });
   // 質問か、だれの動作か
   if(v.en==="use" && obj && /^(?:chopsticks|knife|fork|computer)$/.test(obj.n.en) && !obj.det && mood==="can") v = Object.assign({}, v, { svc:false });      // お箸を使えますか → Can you use chopsticks?
   const casual = !/ます|です|でしょう|ません|ました/.test(tail);
   const q = ask || !!wh || /(?:か|かな)$/.test(tail) || (/の$/.test(tail) && /^(?:will|did|ing|dontdo|want|want2|can)$/.test(mood));
   if(mood==="may" && !q && /(?:です|よ)$/.test(tail)) mood = "allow";
   if(mood==="dontdo" && q && !wh && (v.we || mids.length===0 && casual && v.we)) mood = "invite";
+  if(at.dest && at.dest.n.k==="home0" && v.en==="come over"){ dest = ""; at.dest = null; }
+  if(/^come(?: over)?$/.test(v.en) && q && !wh && ends.includes("together")) ends[ends.indexOf("together")] = "with me";
+  if(/^come(?: over)?$/.test(v.en) && mood==="dontdo" && q && !wh && casual) mood = "invite";      // 来ない？ は、さそう言い方
   if(mood==="lets" && wh) mood = "shall";
-  const youAct = /^(?:please|dont|order|allow|shouldnot|thanks|invite|goand|goandp|try|dontforget)$/.test(mood) || (mood==="cond" && condWho==="you") || (mood==="should" && !q) || (mood==="neednot" && !q) || (q && /^(?:want|want2|wantnot|will|did|didnot|ing|ingnot|wasing|ever|plan|dontdo|like|could)$/.test(mood)) || (q && mood==="can" && !v.svc);
+  const youAct = /^(?:please|dont|order|allow|shouldnot|thanks|invite|goand|goandp|try|dontforget|wouldhelp)$/.test(mood) || (mood==="cond" && condWho==="you") || (mood==="should" && !q) || (mood==="neednot" && !q) || (q && /^(?:want|want2|wantnot|will|did|didnot|ing|ingnot|wasing|ever|plan|dontdo|like|could)$/.test(mood)) || (q && mood==="can" && !v.svc);
   // 主語
   let S = { en: youAct ? "you" : "I", be: youAct ? "are" : "am", was: youAct ? "were" : "was", have:"have", do:"do", mine: youAct ? "your" : mood==="lets" || (mood==="shall" && (wh || v.we)) ? "our" : "my", other: youAct ? "my" : "your", to: youAct ? "me" : "you", s:"base" };
   if(at.we) S = Object.assign({}, S, { en:"we", be:"are", was:"were", mine:"our" });
@@ -5173,9 +5293,15 @@ function buildVerb(v, mood, args, m, ask, form){
   if(v.ja==="買う" && obj && obj.n.k==="act") return null;
   if(/^break$/.test(v.en) && obj && obj.n.k==="body") return null;
   if(/^(?:see|watch)$/.test(v.en) && !obj && /^(?:dont|mustnot)$/.test(mood)) en = nb = "look";
+  if(v.en==="go to bed" && ends.some(x=>/^(?:alone|by myself|together|well)$/.test(x))) en = nb = "sleep";
   if(v.en==="take a picture" && /^(?:dont|mustnot|cannot|dontdo|like)$/.test(mood)) en = nb = "take pictures";
   if(v.en==="make" && obj && obj.n.k==="fam"){ if(obj.n.en!=="friend" || obj.det) return null; en = nb = "make "+(obj.adj ? obj.adj+" " : "")+"friends"; obj = null; }
   if(v.en==="be in time" && rest.length) nb = en;
+  if(v.en==="fail the test") rest = rest.filter(x=>x!=="at the test");
+  if(v.en==="come" && at.dest && at.dest.n.k==="home0" && (S.en==="you" || S.third)){ en = nb = "come over"; dest = ""; }      // うちに来る？
+  if(v.en==="change" && obj && /^(?:room|seat)$/.test(obj.n.en) && !obj.det && !obj.adj){ if(mood==="please"){ en = nb = "change my "+obj.n.en; } else { en = "change "+obj.n.pl; nb = "switch "+obj.n.pl; } obj = null; v = Object.assign({}, v, { x:true }); }
+  if(/^(?:break up)$/.test(v.en)) rest = rest.map(x=>x.replace(/^with her$/,"with my girlfriend").replace(/^with him$/,"with my boyfriend"));
+  if(v.en==="talk" && !obj && !rest.length && !q0 && ends.includes("later") && /^(?:will|want|lets)$/.test(mood)) en = nb = mood==="lets" ? "talk" : "talk to you";
   if(v.en==="play" && v.nat==="hang out" && mood==="may") nb = en;
   if(v.en==="put" && !place && !wh && !/^(?:cannot|couldnot)$/.test(mood)) place = /^(?:did|just|wasing)$/.test(mood) ? "there" : "here";
   if(!obj && v.nat==="have" && !(wh && wh.obj) && mood!=="may") nb = en;                 // 「食べる前に」は before eating
@@ -5187,7 +5313,7 @@ function buildVerb(v, mood, args, m, ask, form){
     if(n.k==="inst") return v.en==="buy" ? "a" : "the";
     if(v.en==="use" && n.en==="chopsticks") return "all";
     if(v.en==="use" && n.k==="own") return /card/.test(n.en) ? "bare" : S.other;
-    if(v.en==="send @" && /^(?:email|message|letter|postcard|text)$/.test(n.en)) return "bare";
+    if(/^send(?: @)?$/.test(v.en) && /^(?:email|message|letter|postcard|text)$/.test(n.en)) return "bare";
     if(v.o==="my") return own || ALWAYS_MINE.test(v.en) ? poss("my") : /^(?:write|draw)$/.test(v.en) ? "bare" : n.g==="u" && /^(?:Japanese|American|traditional|foreign)$/.test(x.adj||"") ? "bare" : "the";
     if(v.o==="your") return own || n.k==="anim" || ALWAYS_MINE.test(v.en) ? poss("your") : "the";
     if(v.o==="the") return own ? S.mine : n.k==="placeA" ? "a" : "the";
@@ -5309,11 +5435,11 @@ function buildVerb(v, mood, args, m, ask, form){
     case "ing": {
       if(v.i && v.en==="start" && !wh && !at.since) return q ? Q(`${S.have} ${I} started yet`) : P(`${I} ${S.have} already started`, `${I} already started`);
       if(v.st){ const st = v.st===true ? enV : v.st, be = /^be /.test(st);
-        const bs = be ? add(st.slice(3)) : b();
+        const own = v.st!==true && !be, bs = be ? add(st.slice(3)) : own ? add(st) : b();
         if(wh) return Q(be ? `${W} ${S.third ? "is "+I : "are you"} ${bs}` : `${W} ${S.do} ${I} ${bs}`);
         if(q) return Q(be ? `${S.be} ${I} ${bs}` : `${S.do} ${I} ${bs}`);
         if(at.since) return P(be ? `${I} ${S.have} been ${bs}` : /^(?:have|live|work|know|like)\b/.test(enV) ? `${I} ${S.have} ${b("pp")}` : `${I} ${S.have} been ${b("ing")}`, "", "since");
-        return P(be ? `${I} ${S.be} ${done && v.i ? "already " : midOk}${bs}` : `${I} ${midOk}${b(S.s)}`); }
+        return P(be ? `${I} ${S.be} ${done && v.i ? "already " : midOk}${bs}` : `${I} ${midOk}${own ? add(conj(st, S.s)) : b(S.s)}`); }
       if(/^(?:go|come|go back|go home|come over|go out)$/.test(v.en) && !hab) return null;
       if(v.en==="arrive"){ return q ? null : P(`${I} ${S.have} ${mid}${b("pp")}`, `${I} ${S.be} ${mid}here`); }
       if(at.since && !wh && !q) return P(`${I} ${S.have} been ${midOk.replace("still ","")}${b("ing")}`, "", "since");
@@ -5324,12 +5450,14 @@ function buildVerb(v, mood, args, m, ask, form){
       if(q || wh) return null;
       if(v.i && v.en==="start") return P(`${I} ${S.have} not started yet`);
       if(lately) return P(`${I} ${S.have} not ${b("pp")}`);
-      if(v.st){ const be = /^be /.test(v.st===true ? "" : v.st); return P(be ? `${I} ${S.be} not ${add(v.st.slice(3))}` : `${I} ${S.do} not ${b()}`); }
+      if(v.st){ const be = /^be /.test(v.st===true ? "" : v.st); return P(be ? `${I} ${S.be} not ${add(v.st.slice(3))}` : `${I} ${S.do} not ${v.st===true ? b() : add(v.st)}`); }
       if(/^(?:order|reserve)$/.test(v.en) && !yet) return P(`${I} did not ${b()}`);
       if(/^(?:go to bed|watch|listen to|use|wear|play|work|wait)$/.test(v.en) && !yet) return P(`${I} ${S.be} not ${b("ing")}`);
+      if(time && time.t==="past") return P(`${I} did not ${b()}`);
       return P(`${I} ${S.have} not ${b("pp")}${yet ? " yet" : ""}`);
     case "wasing":
       if(v.st) return wh ? Q(`${W} did ${I} ${b()}`) : q ? Q(`did ${I} ${b()}`) : /^be /.test(v.st===true ? "" : v.st) ? P(`${I} ${S.was} ${add(v.st.slice(3))}`) : P(`${I} ${b("past")}`);
+      if(!wh && !q && /\bwhen (?:I|he|she|we) (?:was|were) (?:young|a child|little|a student)|\ba long time ago|\bwhen I was in /.test(time ? time.en : endStr)) return P(`${I} ${b("past")}`, `${I} used to ${n()}`, "昔の習慣は used to ~（昔は〜していた）で言えます。");
       return wh ? Q(`${W} ${S.was} ${I} ${b("ing")}`) : q ? Q(`${S.was} ${I} ${b("ing")}`) : P(`${I} ${S.was} ${b("ing")}`);
     case "haven": return v.st && !q ? P(`${I} did not ${b()}`) : null;
     case "ever": case "never": {
@@ -5365,8 +5493,11 @@ function buildVerb(v, mood, args, m, ask, form){
     case "glad": return made(sentence(`I am glad that I ${b("past")}`,"."), sentence(`I'm so glad I ${n("past")}`,"!"));
     case "gladcan": return made(sentence(`I am happy that I could ${b()}`,"."), sentence(`I'm so glad I got to ${n()}`,"!"));
     case "toomuch": return obj && obj.n.g==="c" && !obj.det ? null : P(`${I} ${conj(enV,"past")} too much${endStr ? " "+endStr : ""}`);
+    case "knowhow": return q || wh || subj ? null : P(`I do not know how to ${b()}`, `I'm not sure how to ${getTo(n())} / could you show me how to ${getTo(n())}?`, "知りたいときは Could you show me how to ~? と続けると、教えてもらえます。");
+    case "wouldhelp": return q || wh || S.third ? null : P(`it would help if you could ${b()}`, `it would be great if you could ${n()}`, "「〜してくれると助かります」は、It would be great if you could ~. と言うと、とてもていねいなお願いになります。");
     case "howto": return made(sentence(`please tell me how to ${b()}`,"."), sentence(`could you show me how to ${getTo(n())}`,"?"), at.dest ? "howto" : "please");
-    case "order": return P(b(), `you should ${n()}`);
+    case "order": if(ends.some(x=>/^(?:early|quickly)$/.test(x)) && !/^(?:get up|wake|go home|come|go to bed|leave)/.test(v.en)){ const y = x => x.replace(/ (?:early|quickly)\b/,""); return P(y(b())+" now", `hurry up and ${y(n())}`); }
+      return P(b(), `you should ${n()}`);
     case "cannot": if(at.since && !q && !wh) return P(`${I} ${S.have} not been able to ${b()}`, "", "since"); return q ? null : wh ? null : P(`${I} cannot ${b()}${done ? " anymore" : ""}`);
     case "couldnot": return q ? null : P(`${I} could not ${b()}`);
     case "could": return wh ? null : q ? Q(`were you able to ${b()}`) : P(`${I} ${S.was} able to ${b()}`);
@@ -5401,14 +5532,15 @@ function buildVerb(v, mood, args, m, ask, form){
         if(/^go\b/.test(v.en) && W==="Where") return Q(`${W} ${S.be==="am" ? "are you" : "are you"} ${b("ing")}`);
         if(/^(?:come back|come home|go home|go back)/.test(v.en)) return Q(`${W} will you ${b()}`, `${W} are you ${n("ing")}`, "「何時に帰る？」のように予定を聞くときは are you ~ing? がよく使われます。");
         if(at.we) return Q(`${W} will we ${b()}`, `${W} are we ${n("ing")}`);
-        if(v.day || v.st || hab) return Q(`${W} do you ${mid}${b()}`);
+        if((v.day && !fut) || (v.st && !(v.day && fut)) || hab) return Q(`${W} do you ${mid}${b()}`);
         return Q(`${W} will you ${b()}`, `${W} are you going to ${n()}`);
       }
       if(q && ends.includes("together") && !wh && (v.we || v.en==="go")){ const me = x => x.replace(/\btogether\b/,"with me"); return Q(`will you ${me(b())}`, `do you want to ${me(n()).replace(/^go\b/,"come")}`, "「一緒に〜しますか」とさそうときは Do you want to come with me? のように言います。"); }
       if(q){
-        if(v.st || hab || (v.day && !fut)) return Q(`do you ${midOk}${b()}`);
+        if((v.st && !(v.day && fut)) || hab || (v.day && !fut)) return Q(`do you ${midOk}${b()}`);
         if(fut) return Q(`will you ${b()}`, `are you going to ${n()}`, "will");
         if(EATING(obj ? obj.n : {}) && v.nat==="have") return made(sentence(`do you want to ${b()}`,"?"), `Would you like ${nounEn(obj,"a")}${endStr ? " "+endStr : ""}?`, "食べ物や飲み物をすすめるときは Would you like ~? が感じのよい言い方です。");
+        if(en==="come over" && mood==="will" && !S.third) return Q(`do you want to ${b()}`, `want to ${n()}`);
         if(casual && v.we) return Q(`do you want to ${b()}`, `want to ${n()}`, "親しい相手には、Do you を省いて Want to ~? と気軽に聞けます。");
         return time ? Q(`will you ${b()}`, `are you going to ${n()}`, "will") : Q(`do you ${midOk}${b()}`);
       }
@@ -5447,12 +5579,27 @@ const beSentence = (subj, isAre, r, deg0, q) => {
   const w = r.past ? { is:"was", are:"were", am:"was" }[isAre] : isAre, not = r.not ? " not" : "";
   return q ? `${w} ${subj}${not} ${deg}` : `${subj} ${w}${not} ${deg}`;
 };
+const more = a => { const w = a.en; if(a.more) return a.more; if(!w) return ""; if(w==="good") return "better"; if(w==="bad") return "worse"; if(/^(?:the |a )/.test(w)) return ""; if(/[^aeiou]y$/.test(w)) return w.replace(/y$/,"ier"); const beat = (w.replace(/e$/,"").match(/[aeiouy]+/g)||[]).length; return beat===1 && w.length<8 ? (/e$/.test(w) ? w+"r" : /^(?:big|hot|thin|wet|sad|fat)$/.test(w) ? w+w.slice(-1)+"er" : w+"er") : /^(?:quiet|narrow|simple|gentle|clever)$/.test(w) ? w.replace(/e$/,"")+"er" : "more "+w; };
+const most = a => { const c = more(a); return !c ? "" : { better:"best", worse:"worst", farther:"farthest" }[c] || (/^more /.test(c) ? c.replace("more","most") : c.replace(/er$/,"est")); };
+/* 比べるときの主語・相手 */
+function topic(s){
+  if(/^(?:私|わたし|僕|ぼく|俺)$/.test(s)) return { en:"I", obj:"me", be:"am", was:"was" };
+  const p = { あなた:["you","you","are","were"], 君:["you","you","are","were"], 彼:["he","him","is","was"], 彼女:["she","her","is","was"], こっち:["this one","this one","is","was"], そっち:["that one","that one","is","was"], あっち:["that one","that one","is","was"], これ:["this one","this one","is","was"], それ:["that one","that one","is","was"], あれ:["that one","that one","is","was"], こちら:["this one","this one","is","was"], そちら:["that one","that one","is","was"], あちら:["that one","that one","is","was"] }[s]; if(p) return { en:p[0], obj:p[1], be:p[2], was:p[3] };
+  const x = readNP(s, n=>!/^(?:it|who|spot|home0|act)$/.test(n.k)) || readNP(s, kinds("act")) || readNP(s, n=>n.name); if(!x) return null;
+  const n = x.n, all = !x.det && !x.num && n.g==="c" && /^(?:anim|food|drink|thing|own|sport)$/.test(n.k), en = nounEn(x, all ? "all" : /^(?:fam|body)$/.test(n.k) ? "my" : n.k==="event" && n.g==="c" || /^(?:place|placeA|veh|home|per)$/.test(n.k) ? "the" : "bare"), many = all || isMany(x);
+  return { en, obj:en, be:many ? "are" : "is", was:many ? "were" : "was", x };
+}
+const GROUPS = { クラス:" in my class", 学校:" in my school", 家族:" in my family", 日本:" in Japan", 世界:" in the world", アメリカ:" in America", 三人:" of the three", "3人":" of the three", この中:" of these", 町:" in town", チーム:" on my team", 会社:" in my company", ここ:" here", この町:" in this town", このクラス:" in this class", この店:" at this store" };
+/* 山・建物の「高い」は high・tall */
+const heightWord = (s, a) => a.ja!=="高い" ? a.en : s.x && /mountain|^Mt\./.test(s.x.n.en) ? "high" : s.x && /building|tower|tree|castle/.test(s.x.n.en) ? "tall" : a.en;
 const YOU_ARE = { 優しい:"kind", やさしい:"kind", 親切:"kind", 上手:"good at it", お上手:"good at it", 器用:"good with your hands", 真面目:"hardworking", まじめ:"hardworking", 背が高い:"tall" };
 const PRAISE = /^(?:かわいい|かっこいい|きれい|すごい|素敵|すてき|面白い|高い|安い|便利|変|簡単|大きい|小さい|怖い)$/;
 const PERSONAL = /^(?:優しい|やさしい|親切|若い|真面目|まじめ|背が高い|背が低い|独身|頑固|わがまま)$/;
 const S2All = en => { const x = en.split(" / ").map(cap).join(" / "); return made(x, short(x)); };
 const S2Q = en => { const x = en.split(" / ").map(y=>cap(y)).join(" / "); return made(x, x); };
 function adjSentence(t, q){
+  const none = /^(?:全然|ぜんぜん|まったく|全く)(?=.{3})/.exec(t);
+  if(none){ const x = adjSentence(t.slice(none[0].length), q); return x && !q && / not /.test(x.en) ? made(x.en.replace(/\.$/," at all."), (x.natural && x.natural!==x.en ? x.natural : short(x.en)).replace(/[.!]$/," at all."), "「全然〜ない」は、not と at all をいっしょに使います。") : null; }
   const d = degree(t), r = readAdj(d.rest);
   if(!r) return null;
   const a = r.a, word = a.en;
@@ -5482,13 +5629,13 @@ function subject(s){
   if(s==="私たち") return { en:"we", be:"are" };
   if(s==="彼") return { en:"he", be:"is" };
   if(s==="彼女") return { en:"she", be:"is" };
-  if(s==="仕事") return { en:"my job", be:"is" };
+  if(s==="仕事") return { en:toYou ? "your job" : "my job", be:"is" };
   const x = readNP(s, n=>n.k!=="act" && n.k!=="home0") || readNP(s, kinds("act"));
   if(!x || (x.n.k==="spot" && x.n.en!=="here")) return null;
   if(x.n.k==="act") return x.det || x.adj ? null : { en:x.n.en, be:be(x), x, act:1 };
   if(x.n.en==="here") return { en:"this place", be:"is", x };
   if(x.n.k==="body" && !x.det && !x.adj && /^(?:eye|ear|hand|foot|leg|arm|shoulder|knee|finger)$/.test(x.n.en)) return { en:"my "+(x.n.en==="leg" || x.n.en==="foot" ? "feet" : x.n.pl), be:"are", x };
-  return { en: nounEn(x, /^(?:own)$/.test(x.n.k) || x.n.en==="room" ? "my" : x.n.k==="sky" || x.n.g==="n" ? (x.n.g==="n" ? "the" : "the") : "the"), be:be(x), x };
+  return { en: nounEn(x, /^(?:own)$/.test(x.n.k) || /^(?:room|boss|coworker|manager|roommate|classmate|neighbor|landlord)$/.test(x.n.en) ? "my" : x.n.k==="sky" || x.n.g==="n" ? (x.n.g==="n" ? "the" : "the") : "the"), be:be(x), x };
 }
 const WEATHER = { 雨:["rain","rainy"], 雪:["snow","snowy"], 晴れ:["be sunny","sunny"], はれ:["be sunny","sunny"], 曇り:["be cloudy","cloudy"], くもり:["be cloudy","cloudy"], 台風:["be stormy","stormy"] };
 const HOBBY_TEAM = n => n.k==="sport" || n.k==="martial" || /^(?:swimming|dancing|hiking|skiing|table tennis)$/.test(n.en) ? "team" : "club";
@@ -5547,6 +5694,97 @@ const FRAMES = [
   [/^(.+?)(?:は|が|には)?(?:全部で)?(?:何人|なんにん|何名)(?:いますか|いる|いるの|ですか|なの|います)?(?:か)?$/, (m,q)=>{ if(/^(?:子供|お子さん)$/.test(m[1])) return Q2("how many children do you have","how many kids do you have"); if(/^(?:クラス|学校|部活|会社|チーム)$/.test(m[1])){ const w = { クラス:["students","class"], 学校:["students","school"], 部活:["people","club"], 会社:["people","company"], チーム:["people","team"] }[m[1]]; return Q2(`how many ${w[0]} are there in your ${w[1]}`, `how many ${w[0]} are in your ${w[1]}`); } const x = readNP(m[1], kinds("per")); return x && !x.det ? Q2(`how many ${x.n.pl} are there`) : null; }],
   // 明日から出張です
   [/^(.+?)から(?:の)?(出張|休み|お休み|夏休み|冬休み|春休み|テスト|期末テスト|中間テスト|学校|仕事|旅行|新学期|ホームステイ|留学|入院)(?:です|だ|だよ|なんです|が始まります|が始まる|に行きます|に行く|します|する)?$/, (m,q)=>{ const x = q ? null : readTime(m[1]); if(!x || x.t==="past" || x.long) return null; const e = x.en, w = m[2]; const y = { 出張:["I will be on a business trip from "+x.noun, "I'm leaving on a business trip "+e], 休み:["my days off start "+e, "I'm off starting "+x.noun], お休み:["my days off start "+e, "I'm off starting "+x.noun], 旅行:["I will go on a trip "+e, "I'm leaving on a trip "+e], ホームステイ:["I will start my homestay "+e, "my homestay starts "+e], 留学:["I will go to study abroad "+e, "I'm leaving to study abroad "+e], 入院:["I will be in the hospital from "+x.noun, "I'm going into the hospital "+e], 仕事:["I will start work "+e, "I start work "+e] }[w]; if(y) return S2(y[0], y[1]); const z = { 夏休み:"summer vacation starts", 冬休み:"winter vacation starts", 春休み:"spring vacation starts", テスト:"exams start", 期末テスト:"final exams start", 中間テスト:"midterm exams start", 学校:"school starts", 新学期:"the new term starts" }[w]; return S2(`${z} ${e}`, "", "始まる日が決まっている予定は、これからのことでも will を使わずに言えます。"); }],
+  [/^(昨日|昨夜|ゆうべ|昨日の夜|昨晩)?は?(全然|ぜんぜん|まったく|ほとんど|あまり|あんまり|よく)(?:寝(?:てない|ていません|てません|れなかった|られなかった|れませんでした|られませんでした|なかった|ませんでした)|眠れなかった|眠れませんでした|眠れてない|眠れていません)(?:です|んです|んだ|の)?$/, (m,q)=>{ if(q) return null; const T = m[1] ? (m[1]==="昨日" || m[1]==="昨日の夜" || m[1]==="昨夜" || m[1]==="昨晩" || m[1]==="ゆうべ" ? " last night" : "") : "", w = m[2]; return /全然|ぜんぜん|まったく/.test(w) ? S2(`I did not sleep at all${T}`) : /ほとんど/.test(w) ? S2(`I hardly slept${T}`, `I barely slept${T}`) : S2(`I did not sleep well${T}`); }],
+  // 電車はバスより速い・こっちの方が安い・これが一番安い・どっちが速い？
+  [/^(?:今日|今年|今朝|今週)?(?:は)?(昨日|去年|先週|いつも|前|前回|思ったより|思った)(?:より|よりも)?(もっと|ずっと|少し|ちょっと|だいぶ)?(.+?)$/, (m,q)=>{ if(q || !/より/.test(m[0])) return null; const T = /^(今日|今年|今朝|今週)/.exec(m[0]), a = readAdj(m[3]), w = a && a.a, c = w && !a.too && !a.turn && !a.not && more(w.f && w.it!==w.en && !/^(?:busy|tired|happy|sleepy)$/.test(w.en) ? { en:w.it } : w); if(!c) return null; const d = { もっと:"", ずっと:"much ", 少し:"a little ", ちょっと:"a little ", だいぶ:"much " }[m[2]] || "", than = { 昨日:"yesterday", 去年:"last year", 先週:"last week", いつも:"usual", 前:"before", 前回:"last time", 思ったより:"I expected", 思った:"I expected" }[m[1]], s = w.f && !/^(?:寒い|暑い|怖い)$/.test(w.ja) ? "I am" : "it is", past = a.past, b = past ? s.replace("am","was").replace("is","was") : s; return S2(`${b} ${d}${c}${T ? " "+{ 今日:"today", 今年:"this year", 今朝:"this morning", 今週:"this week" }[T[1]] : ""} than ${than}`, `${short(b)} ${d}${c}${T ? " "+{ 今日:"today", 今年:"this year", 今朝:"this morning", 今週:"this week" }[T[1]] : ""} than ${than}`, "「〜より」は than ~、比べるときは形容詞に er を付けるか、前に more を付けます。"); }],
+  [/^(.+?)(?:は|が)(.+?)と同じくらい(.+?)$/, (m,q)=>{ const A = topic(m[1]), B = topic(m[2]), a = readAdj(m[3]); if(!A || !B || !a || a.not || a.too || a.turn || a.a.f) return null; const w = heightWord(A, a.a), e = `as ${w} as ${B.obj}`, b = a.past ? A.was : A.be; return q ? Q2(`${b} ${A.en} ${e}`) : S2(`${A.en} ${b} ${e}`); }],
+  [/^(.+?)は(.+?)ほど(.+?)$/, (m,q)=>{ const A = topic(m[1]), B = topic(m[2]), a = readAdj(m[3]); return !q && A && B && a && a.not && !a.a.f ? S2(`${A.en} ${a.past ? A.was : A.be} not as ${heightWord(A, a.a)} as ${B.obj}`) : null; }],
+  [/^(?:(.+?)よりも?)?(.+?)の(?:方|ほう)(?:が|は)(もっと|ずっと|少し|ちょっと|だいぶ)?(.+?)$/, (m,q)=>{ if(/^(?:いい|よい|良い|好き|よさそう)/.test(m[4])) return null; const B = topic(m[2]), A = m[1] ? topic(m[1]) : null, a = readAdj(m[4]); if(!B || (m[1] && !A) || !a || a.not || a.too || a.turn) return null; if(a.a.f && !(B.x && PEOPLE(B.x.n) || B.en==="I")) return null; const d = { ずっと:"much ", だいぶ:"much ", 少し:"a little ", ちょっと:"a little " }[m[3]] || "", w = more({ en:heightWord(B, a.a), more:heightWord(B, a.a)===a.a.en ? a.a.more : "" }), e = `${d}${w}${A ? " than "+A.obj : ""}`, b = a.past ? B.was : B.be; return q ? Q2(`${b} ${B.en} ${e}`) : S2(`${B.en} ${b} ${e}`, "", "「〜の方が…」は、形容詞に er を付けるか、長い言葉なら前に more を付けます。"); }],
+  [/^(.+?)(?:は|が)(.+?)よりも?(もっと|ずっと|少し|ちょっと|だいぶ)?(.+?)$/, (m,q)=>{ const A = topic(m[1]), B = topic(m[2]), a = readAdj(m[4]); if(!A || !B || !a || a.not || a.too || a.turn || (a.a.f && !(A.x && PEOPLE(A.x.n) || A.en==="I"))) return null; const d = { ずっと:"much ", だいぶ:"much ", 少し:"a little ", ちょっと:"a little " }[m[3]] || "", w = more({ en:heightWord(A, a.a), more:heightWord(A, a.a)===a.a.en ? a.a.more : "" }), b = a.past ? A.was : A.be; return q ? Q2(`${b} ${A.en} ${d}${w} than ${B.obj}`) : S2(`${A.en} ${b} ${d}${w} than ${B.obj}`, "", "「〜より」は than ~、比べるときは形容詞に er を付けるか、前に more を付けます。"); }],
+  [/^(?:(.+?)と(.+?)(?:では|だと|は|で)?)?(どっち|どちら)(?:の(?:方|ほう))?が(?:もっと)?(.+?)$/, m=>{ if(/^(?:いい|よい|良い|好き)/.test(m[4])) return null; const a = readAdj(m[4].replace(/(?:ですか|なの|の|か|と思う|と思いますか)$/,"")), A = m[1] ? topic(m[1]) : null, B = m[2] ? topic(m[2]) : null; if(!a || a.not || a.too || a.turn || a.a.f || (m[1] && (!A || !B))) return null; return Q2(`which is ${more(a.a)}${A ? ", "+A.obj+" or "+B.obj : ""}`, A ? "" : `which one is ${more(a.a)}`); }],
+  [/^(?:([^はが]+?)(?:の中)?で)?(?:一番|いちばん|1番)(.+?[いな])([^いは]+?)は(.+?)(?:です|だ|だよ)$/, (m,q)=>{ const g = GROUPS[m[1]], a = readAdj(m[2].replace(/な$/,"")), x = readNP(m[3], n=>!/^(?:it|who|spot|home0)$/.test(n.k)), y = topic(m[4]); if(q || (m[1] && !g) || !a || !x || x.det || !y) return null; const w = most({ en:heightWord({ x }, a.a), more:heightWord({ x }, a.a)===a.a.en ? a.a.more : "" }); return S2(`the ${w} ${x.n.en.replace(/^mountains$/,"mountain")}${g||""} is ${y.en}`); }],
+  [/^(.+?)は(?:([^はが]+?)(?:の中)?で)?(?:一番|いちばん|1番)(.+?[いな])([^いは]{1,6})(?:です|だ|だよ)$/, (m,q)=>{ const s = topic(m[1]), g = GROUPS[m[2]], a = readAdj(m[3].replace(/な$/,"")), x = readNP(m[4], n=>!/^(?:it|who|spot|home0)$/.test(n.k)); if(!s || (m[2] && !g) || !a || !x || x.det) return null; const w = most({ en:heightWord({ x }, a.a), more:heightWord({ x }, a.a)===a.a.en ? a.a.more : "" }); return q ? Q2(`${s.be} ${s.en} the ${w} ${x.n.en.replace(/^mountains$/,"mountain")}${g||""}`) : S2(`${s.en} ${s.be} the ${w} ${x.n.en.replace(/^mountains$/,"mountain")}${g||""}`); }],
+  [/^(?:([^はが]+?)で)?(?:一番|いちばん|1番)(.+?)(?:の|もの|やつ)は(どれ|どっち|何|どこ|誰)(?:です|ですか|なの|か)?$/, m=>frameSentence((m[1] ? m[1]+"で" : "")+m[3]+"が一番"+m[2], true)],
+  [/^(.+?)は(.+?)より(?:も)?(?:([0-9]+|[一二三四五六七八九十])(?:歳|才|つ|個))?(年上|年下|上|下)(?:です|だ|だよ|なの)?$/, (m,q)=>{ const A = topic(m[1]), B = topic(m[2]), k = m[3] && readNum(m[3]); if(!A || !B || (!k && /^(?:上|下)$/.test(m[4])) || (A.x && !PEOPLE(A.x.n))) return null; const w = `${k ? numEn(k)+" year"+(k>1 ? "s" : "")+" " : ""}${/上/.test(m[4]) ? "older" : "younger"} than ${B.obj}`; return q ? Q2(`${A.be} ${A.en} ${w}`) : S2(`${A.en} ${A.be} ${w}`); }],
+  [/^(?:([^はが]+?)(?:の中)?で(?:は)?)?(?:([^で]+?)(?:が|は))?(?:([^はが]+?)(?:の中)?で(?:は)?)?(?:一番|いちばん|1番)(?!好き|大好き|近|最)(.+?)$/, (m,q)=>{ const who = /^(?:誰|だれ|どれ|何|なに|どこ)$/.test(m[2]||"") ? m[2] : "", a = readAdj(m[4].replace(who ? /(?:ですか|なの|の|か)$/ : /$^/,"")); if(!a || a.not || a.too || a.turn) return null; const s = who ? { en:{ 誰:"who", だれ:"who", どれ:"which one", 何:"what", なに:"what", どこ:"which place" }[who], be:"is", was:"was" } : m[2] ? topic(m[2]) : /^背が/.test(a.a.ja) ? { en:"I", be:"am", was:"was" } : { en:"it", be:"is", was:"was" }; if(!s || a.a.f && !(s.x && PEOPLE(s.x.n) || s.en==="I" || who)) return null; const g = m[1] || m[3], G = !g ? "" : GROUPS[g]; if(g && !G) return null; const w = most({ en:heightWord(s, a.a), more:heightWord(s, a.a)===a.a.en ? a.a.more : "" }), b = a.past ? s.was : s.be; return q && !who ? Q2(`${b} ${s.en} the ${w}${G}`) : who ? Q2(`${s.en} ${b} the ${w}${G}`) : S2(`${s.en} ${b} the ${w}${G}`, "", "「一番〜」は the と、形容詞に est を付けた形（長い言葉は most ~）で言います。"); }],
+  [/^(?:これ|それ|もう少し|もっと|もうちょっと)(?:より)?(?:もう少し|もっと)?(.+?)(?:の|もの|やつ)(?:は|が)?(?:ありますか|ある|ないですか|ありませんか|ないかな)$/, m=>{ const a = readAdj(m[1]); return a && !a.not && !a.past ? Q2(`do you have a ${more(a.a)} one`.replace(/ a (?=[aeiou])/," an "), `do you have anything ${more(a.a)}`) : null; }],
+  // 〜するのは難しい・楽しい・いやだ／〜するのが楽しみ・日課・夢
+  [/^(.+?)(?:の|こと)(?:は|が|って)(?:とても|すごく|本当に|ちょっと|少し|かなり)?(?!好き|大好き|得意|苦手|上手|下手|嫌い|きらい|楽しみ)(.+?)$/, (m,q)=>{ const a = readAdj(m[2]); if(!a || a.too || a.turn) return null; const g = vIng(m[1],"u"), v = vBase(m[1],"u"); if(!g || !v) return null;
+    const w = a.a.f ? a.a.it : a.a.en, past = a.past ? "was" : "is", not = a.not ? " not" : ""; if(!w || a.a.f && w===a.a.en) return null;
+    if(/^(?:fun|interesting|boring|scary|embarrassing|exciting|dangerous|important|delicious)$/.test(w)){ const s = noIt(g.en), y = noIt(g.natural); return q ? Q2(`${past} ${s} ${w}`) : S2(`${s} ${past}${not} ${w}`, `${y} ${past}${a.not ? "n't" : ""} ${w}`, "「〜すること」は、動詞に ing を付けて文の最初に置きます。"); }
+    const h = w==="tough" ? "hard" : w; return q ? Q2(`${past} it ${h} to ${noIt(v.en)}`) : S2(`it ${past}${not} ${h} to ${noIt(v.en)}`, `it${past==="was" ? " was" : "'s"}${not} ${h} to ${noIt(v.natural)}`, "「〜するのは…だ」は It is … to ~. の形で言います。"); }],
+  [/^(.+?)(?:の|こと)(?:は|が)(?:とても|すごく|本当に|ちょっと|少し)?(?:嫌だ|いやだ|やだ|嫌|いや|嫌い|きらい|嫌いだ)(?:です|なんです|な|なあ|よ)?$/, (m,q)=>{ const g = vIng(m[1],"u"); return !g ? null : q ? Q2(`do you dislike ${noIt(g.en)}`) : S2(`I do not like ${noIt(g.en)}`, `I hate ${noIt(g.natural)}`); }],
+  [/^(.+?)(?:の|こと)(?:が|を)(?:とても|すごく|今から|本当に)?(?:楽しみ|待ち遠しい|待ちきれない)(?:です|だ|だよ|だな|だね|なんです|にしています|にしてます|にしてる|にしているよ)?$/, (m,q)=>{ if(q) return null; const g = vIng(m[1],"u"), v = vBase(m[1],"u"); return g && v ? S2(`I am looking forward to ${g.natural}`, `I can't wait to ${v.natural}!`, "look forward to のあとは、動詞に ing を付けます。") : null; }],
+  [/^(.+?)(?:の|こと)(?:が|は)(?:私の|僕の)?(日課|習慣|夢|目標|趣味|仕事)(?:です|だ|だよ|なんです|になっています)?$/, (m,q)=>{ if(q) return null; const g = vIng(m[1],"u"), v = vBase(m[1],"u"); if(!g || !v) return null; return m[2]==="趣味" ? S2(`my hobby is ${g.en}`, `I like ${g.natural} in my free time`) : m[2]==="仕事" ? S2(`my job is to ${v.en}`) : /夢|目標/.test(m[2]) ? S2(`my ${m[2]==="夢" ? "dream" : "goal"} is to ${v.en}`) : S2(`I ${v.en} every day`, `${g.natural} is part of my daily routine`); }],
+  [/^(.+?)(?:る|られる)ようになる(?:の|こと)が(?:私の|僕の|今の|今年の)?(夢|目標)(?:です|だ|だよ|なんです)?$/, (m,q)=>{ const v = q ? null : vBase(m[1],"e"); return v ? S2(`my ${m[2]==="夢" ? "dream" : "goal"} is to be able to ${v.en}`) : null; }],
+  [/^(.+?)が(?:私の|僕の)?趣味(?:です|だ|だよ|なんです)?$/, (m,q)=>q ? null : frameSentence("趣味は"+m[1]+"です", false)],
+  [/^(.+?)(?:が|は)(?:とても|すごく|今から)?(?:待ち遠しい|待ちきれない|待ちきれません)(?:です|な|なあ|ね)?$/, (m,q)=>q ? null : frameSentence(m[1]+"が楽しみです", false)],
+  // この本は読みやすい・分かりやすかったです
+  [/^(?:(.+?)(?:は|って|が))?(とても|すごく|ちょっと|少し)?(.+?)(やすい|やすかった|やすくない|にくい|にくかった|づらい|づらかった)(?:です|んです|よ|ね|な)?$/, (m,q)=>{ const v = vBase(m[3],"i"), x = m[1] ? readNP(m[1], THINGS) || readNP(m[1], n=>/^(?:place|placeA|place0|lang|subj|fam|who|it)$/.test(n.k)) : null; if(!v || (m[1] && !x) || /\b(?:I|me|my)\b/.test(v.en)) return null; const easy = /^やす/.test(m[4]), past = /かった$/.test(m[4]), many = x && isMany(x), s = x ? (x.n.en==="it" ? "it" : nounEn(x, /^(?:own|fam)$/.test(x.n.k) ? "my" : x.n.g==="n" ? "bare" : "the")) : "it", be_ = past ? (many ? "were" : "was") : many ? "are" : "is", d = { とても:"very ", すごく:"really ", ちょっと:"a little ", 少し:"a little " }[m[2]] || "", w = `${/くない$/.test(m[4]) ? "not " : ""}${d}${easy ? "easy" : "hard"} to ${noIt(v.en)}${v.en==="walk" && x && /shoes|boots|sandals/.test(x.n.en) ? " in" : ""}`; return q ? Q2(`${be_} ${s} ${w}`) : S2(`${s} ${be_} ${w}`, "", "「〜しやすい」は easy to ~、「〜しにくい」は hard to ~ です。"); }],
+  // 英語を勉強し始めました・孫が歩き始めました
+  [/^(雨|雪)が?降り始め(?:ました|た)$/, (m,q)=>q ? null : S2(`it started ${m[1]==="雨" ? "raining" : "snowing"}`)],
+  [/^(?:(.+?)が)?(.+?)始め(?:ました|た|たところです|たばかりです)(?:よ|んです)?$/, (m,q)=>{ const g = vIng(m[2],"i"); if(!g) return null; if(/^(?:雨|雪)$/.test(m[1]||"") && !q) return S2(`it started ${m[1]==="雨" ? "raining" : "snowing"}`); const s = m[1] ? subject(m[1]) : { en:"I" }; if(!s || (s.x && !PEOPLE(s.x.n))) return null; return q ? Q2(`did ${m[1] ? s.en : "you"} start ${noIt(g.en)}`) : S2(`${s.en} started ${noIt(g.en)}`, `${s.en} just started ${noIt(g.natural)}`); }],
+  // テレビばかり見ています
+  [/^(?:(.+?)は)?(?:いつも|毎日)?(.+?)ばかり(.+?て)(?:います|いる|る|ます)(?:ね|よ|んです)?$/, (m,q)=>{ const g = vIng(m[2]+"を"+m[3],"te"), s = m[1] ? subject(m[1]) : { en:"I", be:"am" }; return !g || !s || q ? null : S2(`${s.en} ${s.be} always ${g.en}`, `${s.en} ${s.be} always ${g.natural}`); }],
+  // 妻は料理が上手です
+  [/^(.+?)は(.+?)(?:が|を)?(?:とても|すごく|本当に)?(お上手|上手|得意|うまい|苦手|下手)(?:です|だ|だよ|なんです|ですね|だね)?$/, (m,q)=>{ const s = subject(m[1]), x = readNP(m[2], kinds("act sport martial inst lang subj thing")); if(!s || !x || x.det || (s.x ? !PEOPLE(s.x.n) : !/^(?:he|she|we)$/.test(s.en))) return null; const o = x.n.k==="inst" ? "playing the "+x.n.en : nounEn(x,"bare"), bad = /苦手|下手/.test(m[3]); return q ? Q2(`${s.be} ${s.en} good at ${o}`) : S2(`${s.en} ${s.be}${bad ? " not" : ""} good at ${o}`, bad ? "" : `${s.en} ${s.be} really good at ${o}`); }],
+  // 昔は教師でした
+  [/^(昔は?|以前は?|前は|若いころは?|若い頃は?|若い時は?)(.+?)(?:でした|だった|だったんです|をしていました|をしてました)$/, (m,q)=>{ const x = q ? null : readNP(m[2], n=>n.k==="per" || /teacher|homemaker/.test(n.en)); return x && !x.det ? S2(`I was ${an(x.n.en)} ${/若い/.test(m[1]) ? "when I was young" : "a long time ago"}`, `I used to be ${an(x.n.en)}`, "「昔は〜だった」は I used to be ~. が、いちばん簡単です。") : null; }],
+  // 初めての海外旅行です
+  [/^(?:これが|今回が)?(?:私の|僕の)?(?:初めて|はじめて)の(.+?)(?:です|だ|だよ|なんです)$/, (m,q)=>{ const x = q ? null : readNP(m[1], n=>/^(?:event|act|sport|place|place0|food|thing)$/.test(n.k)); return x && !x.det ? S2(/^(?:act|sport)$/.test(x.n.k) || x.n.g==="n" ? `it is my first time ${x.n.k==="sport" ? "playing "+x.n.en : x.n.en}` : `this is my first ${x.n.en}`) : null; }],
+  // 孫がもうすぐ3歳になります・もう80歳です
+  [new RegExp("^(?:(.+?)(?:は|が))?(もうすぐ|もう|来月|来年|今年|明日|今日|来週)?(?:で|は)?"+NUMBER_+"(?:歳|才|さい)(?:に(?:なります|なる|なるんです)|です|だよ|だ|なんです)$"), (m,q)=>{ if(q || (!m[2] && !m[1])) return null; const s = m[1] ? subject(m[1]) : { en:"I", be:"am" }, k = readNum(m[3]); if(!s || (s.x && !PEOPLE(s.x.n))) return null; const T = { もうすぐ:"soon", 来月:"next month", 来年:"next year", 今年:"this year", 明日:"tomorrow", 今日:"today", 来週:"next week" }[m[2]]; if(!T) return m[2]==="もう" ? S2(`${s.en} ${s.be} already ${k} years old`, `${short(s.en+" "+s.be)} already ${k}`) : null; return S2(`${s.en} will be ${k} years old ${T}`, `${short(s.en+" "+s.be)} turning ${k} ${T}`); }],
+  // 病院に通っています
+  [/^(?:(.+?)は)?(?:今|ずっと)?(毎日|毎週|週に[0-9一二三四五六]回)?(.+?)に(毎日|毎週|週に[0-9一二三四五六]回)?通って(います|いる|ます|る|いました|いた|ました|た)(?:よ|んです)?$/, (m,q)=>{ const s = m[1] ? subject(m[1]) : { en:"I", be:"am" }; if(!s) return null; const p = /教室$|スクール$|レッスン$/.test(m[3]) ? null : readNP(m[3], n=>PLACES(n) && n.k!=="home0"), past = /た$/.test(m[5]), third = s.be==="is"; const L = /^(ピアノ|英会話|英語|料理|ダンス|書道|水泳|スイミング|ヨガ|テニス|ギター|バレエ|絵|習字)(?:の)?(?:教室|スクール|レッスン)$/.exec(m[3]); const n = L && { 英会話:"English conversation", 料理:"cooking", 書道:"calligraphy", 習字:"calligraphy", 水泳:"swimming", スイミング:"swimming", 絵:"art", ピアノ:"piano", 英語:"English", ダンス:"dance", ヨガ:"yoga", テニス:"tennis", ギター:"guitar", バレエ:"ballet" }[L[1]]; if(!p && !n) return null; const w = m[2]||m[4], k = w && /[0-9一二三四五六]/.exec(w), often = !w ? (p && !/^(?:place0)$/.test(p.n.k) ? " regularly" : "") : k ? ` ${{1:"once",2:"twice"}[readNum(k[0])] || numEn(readNum(k[0]))+" times"} a week` : w==="毎日" ? " every day" : " every week"; const v = past ? (n ? "took" : "went") : (n ? "take" : "go")+(third ? (n ? "s" : "es") : ""), o = n ? n+" lessons" : toEn(p); return q ? Q2(`do${third ? "es" : ""} ${m[1] ? s.en : "you"} ${n ? "take" : "go"} ${o}${often}`) : S2(`${s.en} ${v} ${o}${often}`, past ? `${s.en} used to ${n ? "take" : "go"} ${o}` : ""); }],
+  // お店の人：〜はご入用ですか・お会計は1500円です・開店は10時です
+  [/^(.+?)(?:は|を)?(?:お付けしますか|おつけしますか|ご入用ですか|ご利用ですか|ご利用になりますか|お使いになりますか|入れますか|お入れしますか|付けますか|つけますか)$/, m=>{ if(/^(?:砂糖|ミルク|レモン|氷)/.test(m[1])){ const y = readNP(m[1], EATING); return y ? Q2(`would you like ${nounEn(y,"bare")}`) : null; } const x = readNP(m[1], n=>/^(?:thing|own|home|food|drink)$/.test(n.k)); return x && !x.det ? Q2(`do you need ${nounEn(x,"any").replace(/^any /,"")}`, `would you like ${nounEn(x,"any").replace(/^any /,"")}`) : null; }],
+  [new RegExp("^(?:お会計|会計|合計|全部で|お代|代金|お支払い)(?:は|が|で)?(?:全部で|合計で?)?([0-9]+)(円|ドル)(?:です|になります|でございます|だよ|だ)?$"), (m,q)=>{ const k = m[1].replace(/\B(?=(\d{3})+(?!\d))/g,","), u = m[2]==="円" ? "yen" : m[1]==="1" ? "dollar" : "dollars"; return q ? null : S2(`your total is ${k} ${u}`, `that'll be ${k} ${u}`); }],
+  [/^(?:本日の)?(開店|閉店|オープン|開館|閉館|ラストオーダー|チェックイン|チェックアウト|開演|開場)(?:時間)?(?:は|が)(.+?)(?:です|だよ|だ|になります|でございます|からです|までです)$/, (m,q)=>{ const T = q ? null : readTime(m[2]); if(!T || !T.clock) return null; const e = { 開店:"we open", オープン:"we open", 開館:"we open", 閉店:"we close", 閉館:"we close", ラストオーダー:"last orders are", チェックイン:"check-in is", チェックアウト:"check-out is", 開演:"the show starts", 開場:"the doors open" }[m[1]]; return S2(`${e} ${T.en}`); }],
+  [/^(?:(.+?)(?:は|が)?)?(何時|いつ)から(仕事|学校|授業|バイト|アルバイト|部活|塾|会議|夏休み|冬休み|春休み|休み)(?:が始まりますか|が始まるの|が始まる|ですか|なの|か)?$/, m=>{ const T = m[1] ? readTime(m[1]) : null; if(m[1] && !T) return null; const W = m[2]==="何時" ? "what time" : "when", o = { 学校:"school", 授業:"class", 部活:"club practice", 塾:"cram school", 会議:"the meeting", 夏休み:"your summer vacation", 冬休み:"your winter vacation", 春休み:"your spring vacation", 休み:"your vacation" }[m[3]], e = T ? " "+T.en : ""; return Q2(o ? `${W} does ${o} start${e}` : `${W} do you start work${e}`); }],
+  [/^(.+?)は(.+?)(から|まで)(?:です|だよ|だ|になります|となっています)$/, (m,q)=>{ const T = q ? null : readTime(m[2]), x = T && readNP(m[1], n=>/^(?:event|subj|place|placeA)$/.test(n.k)); if(!T || !x || x.adj || T.long) return null; const s = x.n.k==="subj" ? x.n.en+" class" : /^(?:class|lunch|dinner|breakfast)$/.test(x.n.en) ? x.n.en : nounEn(x, "the"), many = isMany(x), at = T.clock ? "at "+T.en.replace(/^at /,"") : T.en; return PLACES(x.n) ? S2(`${s} ${m[3]==="から" ? "opens" : "is open until"} ${m[3]==="から" ? at : T.en.replace(/^(?:at|on) /,"")}`) : m[3]==="から" ? S2(`${s} start${many ? "" : "s"} ${at}`) : S2(`${s} end${many ? "" : "s"} ${at}`); }],
+  // ランチ一緒にどうですか
+  [/^(?:今日|明日|今度|今から|これから)?(?:一緒に)?(ランチ|昼ごはん|晩ごはん|朝ごはん|お茶|コーヒー|食事|ごはん|映画|カラオケ|買い物|散歩|お酒|ビール|飲み|一杯)(?:を|でも|は|に)?(?:一緒に)?(?:どう|いかが)(?:ですか|かな|でしょうか)?$/, (m,q,t)=>{ if(!/一緒/.test(t)) return null; const w = { ランチ:"have lunch", 昼ごはん:"have lunch", 晩ごはん:"have dinner", 朝ごはん:"have breakfast", お茶:"have some tea", コーヒー:"have some coffee", 食事:"have a meal", ごはん:"have a meal", 映画:"see a movie", カラオケ:"go to karaoke", 買い物:"go shopping", 散歩:"take a walk", お酒:"have a drink", ビール:"have a beer", 飲み:"have a drink", 一杯:"have a drink" }[m[1]], T = /^(今日|明日|今度)/.exec(t), e = T ? { 今日:" today", 明日:" tomorrow", 今度:" sometime" }[T[1]] : ""; return Q2(`would you like to ${w} together${e}`, `do you want to ${w} with me${e}`); }],
+  // 担当の田中です
+  [/^(?:私が)?担当(?:させていただきます|します)?の(.+?)(?:です|と申します|でございます)$/, m=>{ const n = readName(m[1], NOUN.has(m[1]) ? "" : "sure"); return n ? S2(`my name is ${n.en}, and I will be helping you today`, `I'm ${n.en}. I'll be helping you today`) : null; }],
+  // 資料はできましたか・準備ができました・うまくいきました・町が変わりました
+  [/^(.+?)(?:は|が)?(?:もう)?(?:でき(?:ました|た|てる|ています|てます|上がりました|あがりました)|出来(?:ました|た|てる|ています))(?:よ|か|の)?$/, (m,q)=>{ const x = readNP(m[1], n=>/^(?:food|drink)$/.test(n.k) || /^(?:documents|room|table|bath|car)$/.test(n.en)); if(!x || x.adj) return null; const s = /^(?:breakfast|lunch|dinner)$/.test(x.n.en) ? x.n.en : nounEn(x, "the"); return q ? Q2(`${be(x)} ${s} ready`) : S2(`${s} ${be(x)} ready`); }],
+  [/^(.+?)(?:は|が)?(?:とても|すごく)?(?:うまく|上手く)(いきました|いった|いきましたか|いったよ|いきませんでした|いかなかった|いっています|いってます|いってる|いきそうです|いきそう|いくといい|いくといいです|いくといいね|いくといいですね|いきますように)(?:です|の)?$/, (m,q)=>{ const x = readNP(m[1], n=>/^(?:event|subj|own|thing|act)$/.test(n.k)) || (m[1]==="仕事" ? { n:{ en:"work", g:"n", k:"event" } } : null); if(!x) return null; const my = q || /といい|ように/.test(m[2]) ? "your" : "my", s = x.n.en==="work" ? "work" : nounEn(x, my), e = m[2]; return /ませんでした|なかった/.test(e) ? S2(`${s} did not go well`) : /といい|ように/.test(e) ? S2(`I hope ${s} goes well`) : /そう/.test(e) ? S2(`I think ${s} will go well`) : /てる|てます|ています/.test(e) ? (q ? Q2(`is ${s} going well`) : S2(`${s} is going well`)) : q ? Q2(`did ${s} go well`) : S2(`${s} went well`); }],
+  [/^(髪型|髪|電話番号|住所|メールアドレス|予定|時間|場所|名前)(も|は|が)?(?:だいぶ|すごく|ずいぶん)?変わ(?:りました|った|っちゃった)(?:か)?$/, (m,q)=>{ const s = { 髪型:"hairstyle", 髪:"hairstyle", 電話番号:"phone number", 住所:"address", メールアドレス:"email address", 予定:"schedule", 時間:"time", 場所:"place", 名前:"name" }[m[1]], w = /^(?:time|place|schedule)$/.test(s) ? "the" : q ? "your" : "my"; return s==="hairstyle" && q ? Q2("did you change your hairstyle", "did you do something with your hair") : q ? Q2(`has ${w} ${s} changed`) : S2(`${w} ${s} has changed`); }],
+  [/^(.+?)(も|は|が)(?:だいぶ|すごく|ずいぶん|とても|すっかり)?変わ(?:りました|った|っちゃった|りましたね|ったね|ったよ)(?:か)?$/, (m,q)=>{ const x = readNP(m[1], n=>/^(?:place|placeA|place0|area|home|thing|own|event|fam|who|sky)$/.test(n.k)); if(!x) return null; const s = { you:"you", me:"I" }[x.n.en] || nounEn(x, /^(?:own|fam)$/.test(x.n.k) ? (q ? "your" : "my") : "the"), h = isMany(x) || /^(?:you|I)$/.test(s) ? "have" : "has"; return q ? Q2(`${h} ${s} changed`) : S2(`${s} ${h} changed${/だいぶ|すごく|ずいぶん|とても|すっかり|も/.test(m[0].slice(m[1].length)) ? " a lot" : ""}`); }],
+  [/^(新しい)?(仕事|学校|会社|クラス|生活|先生|アパート|家|ホストファミリー|日本|アメリカ|旅行|ホームステイ|留学生活|部活|大学|お仕事)(?:の調子)?(?:は|って)(?:どう|いかが)(?:ですか|なの|だい)?$/, m=>{ const s = { 仕事:"job", お仕事:"job", 学校:"school", 会社:"company", クラス:"class", 生活:"life", 先生:"teacher", アパート:"apartment", 家:"home", ホストファミリー:"host family", 旅行:"trip", ホームステイ:"homestay", 留学生活:"life abroad", 部活:"club", 大学:"college" }[m[2]]; if(!m[1] && !s) return Q2(`how do you like ${m[2]==="日本" ? "Japan" : "America"}`); if(!s) return null; if(!m[1] && /^(?:job|school|company|college)$/.test(s)) return Q2(`how is ${s==="job" || s==="company" ? "work" : s}`, `how's ${s==="job" || s==="company" ? "work" : s} going`); return Q2(`how is your ${m[1] ? "new " : ""}${s}`, `how do you like your ${m[1] ? "new " : ""}${s} / how's your ${m[1] ? "new " : ""}${s}`.replace(/^how do you like your (?=trip|life|homestay)/,"how's your ").split(" / ")[0]); }],
+  [/^(.+?)(?:は|が)(?:とても|すごく|本当に)?(?:嫌だ|いやだ|やだ|嫌|いや)(?:です|なんです|な|なあ|よ)?$/, (m,q)=>{ if(q) return null; if(/^残業$/.test(m[1])) return S2("I do not want to work overtime", "I hate working overtime"); const x = readNP(m[1], LIKABLE); return x && x.n.k!=="who" && x.n.k!=="fam" ? S2(`I do not like ${nounEn(x,"all")}`, `I don't want ${nounEn(x,"any")}`.replace(/^I don't want (?=(?:the )?(?:rain|snow|wind|summer|winter|spring|fall|test|exam|homework|math))/,"I hate ").replace("I hate any ","I hate ").replace(/^I don't want any (?=rain|snow|wind)/,"I hate ")) : null; }],
+  // 次は体育だよ・90点だったよ・志望校に受かった・チケット取れた
+  [/^次(?:の授業)?は(.+?)(?:です|だよ|だ|だね)$/, (m,q)=>{ const x = q ? null : readNP(m[1], kinds("subj lang event")); return x && !x.det ? S2(`${nounEn(x, x.n.g==="n" ? "bare" : "the")} is next`) : null; }],
+  [new RegExp("^(?:(.+?)(?:は|で))?"+NUMBER_+"点(?:だった|でした|を?取った|を?取りました|だよ|です)(?:よ)?$"), (m,q)=>{ if(q || (m[1] && !readNP(m[1], kinds("event subj lang")))) return null; const k = readNum(m[2]); return S2(`I got ${k} points`, k===100 ? "I got a perfect score!" : `I got ${/^(?:8|11|18|8.)$/.test(String(k)) ? "an" : "a"} ${k}`); }],
+  [/^(.+?)に(?:受かった|受かりました|合格した|合格しました)(?:よ)?$/, (m,q)=>{ if(q) return null; if(/^(?:第一志望|志望校|第一志望校)$/.test(m[1])) return S2("I passed the entrance exam for my first-choice school", "I got into my first-choice school!"); const x = readNP(m[1], kinds("place0 event")); return !x ? null : x.n.k==="event" ? S2(`I passed ${nounEn(x, "the")}`) : S2(`I passed the entrance exam for ${x.n.en}`, `I got into ${x.n.en}!`); }],
+  [/^(?:(.+?)の)?チケット(?:が|を)?(取れた|取れました|当たった|当たりました|外れた|外れました|取れなかった|取れませんでした)(?:よ)?$/, (m,q)=>{ const x = m[1] ? readNP(m[1], n=>n.k==="event" || n.name || n.k==="own") : null; if(q || (m[1] && !x)) return null; const e = x ? ` for ${nounEn(x, x.n.k==="own" ? "my" : "the")}` : ""; return /外れ|なかった|ません/.test(m[2]) ? S2(`I could not get a ticket${e}`, `I didn't get a ticket${e}`) : S2(`I got a ticket${e}`, `I got a ticket${e}!`); }],
+  // 修学旅行はどこに行くの？・どのくらい待ちますか・両替はどこでできますか
+  [/^(修学旅行|家族旅行|新婚旅行|旅行|遠足|卒業旅行|夏休み|冬休み|春休み|連休|休み|週末)(?:は|で|に)?どこ(?:に|へ|か)?(行くの|行くんですか|行きますか|行く|行く予定ですか|行ったの|行きましたか|行った|行きたい|行きたいですか)$/, m=>{ const e = { 修学旅行:"on your school trip", 家族旅行:"on your family trip", 新婚旅行:"on your honeymoon", 旅行:"on your trip", 遠足:"on your field trip", 卒業旅行:"on your graduation trip", 夏休み:"for your summer vacation", 冬休み:"for your winter vacation", 春休み:"for your spring break", 連休:"over the holidays", 休み:"for your vacation", 週末:"this weekend" }[m[1]]; return /たい/.test(m[2]) ? Q2(`where do you want to go ${e}`) : /った|ました/.test(m[2]) ? Q2(`where did you go ${e}`.replace("this weekend","over the weekend")) : Q2(`where are you going ${e}`); }],
+  [/^(?:あと)?(?:どのくらい|どれくらい|どのぐらい|どれぐらい|何分|何分くらい|何分ぐらい)(?:待ちますか|待ち(?:です)?か?|待つ|待つの|待てばいいですか|待ちそうですか|待ち時間がありますか|待ちますかね)$/, ()=>Q2("how long do I have to wait", "how long is the wait")],
+  [/^(?:待ち時間)(?:は)?(?:どのくらい|どれくらい|何分|何分くらい)(?:ですか|なの)?$/, ()=>Q2("how long do I have to wait", "how long is the wait")],
+  [/^(.+?)(?:は|を)?どこで(?:できますか|できる|出来ますか|できるの)$/, m=>{ const v = vBase(m[1]+"する","u") || vBase(m[1]+"をする","u"); return v ? Q2(`where can I ${noIt(v.en)}`) : null; }],
+  [/^(.+?)(?:は|が)(?:どこで)(?:買えますか|買える|買えるの|売ってますか|売っていますか|売ってる)$/, m=>{ const x = readNP(m[1], THINGS); return x ? Q2(`where can I buy ${nounEn(x,"a")}`) : null; }],
+  [/^(.+?)(?:は|が)(?:どこで)(?:食べられますか|食べれますか|食べられる|飲めますか)$/, m=>{ const x = readNP(m[1], EATING); return x ? Q2(`where can I ${/飲/.test(m[0]) ? "drink" : "eat"} ${nounEn(x,"bare")}`) : null; }],
+  [/^(?:([0-9,]+|[一二三四五六七八九十百千万]+)(円|ドル|ユーロ|ポンド|ウォン|元)?(?:札)?を?)?(ドル|円|日本円|ユーロ|ポンド|ウォン|元|小銭|細かいお金|米ドル)に(?:替え|両替し|換え|変え|かえ|くずし)(?:て(?:ください|もらえますか|いただけますか|くれますか|ほしいです)|たいです|たい|たいのですが|たいんですが)$/, m=>{ const U = { 円:"yen", 日本円:"yen", ドル:"dollars", 米ドル:"dollars", ユーロ:"euros", ポンド:"pounds", ウォン:"won", 元:"yuan", 小銭:"small change", 細かいお金:"small change" }; const n = m[1] && moneyNum(m[1]); if(m[1] && !n) return null; const o = n ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")+" "+(U[m[2]||"円"]) : m[3]==="ドル" || m[3]==="米ドル" ? "yen" : "some money"; return S2(`please change ${o} into ${U[m[3]]}`, `could I change ${o} into ${U[m[3]]}?`); }],
+  // もう一泊したい・辛くないものはありますか・チップは必要ですか・おすすめの〜はありますか
+  [/^もう(?:1|一)泊(したい(?:です)?(?:んですが|のですが)?|できますか|お願いします|してもいいですか|延長したいです)$/, ()=>S2("I would like to stay one more night", "can I stay one more night?")],
+  [/^(?:何か)?(.+?)(?:食べ物|もの|料理|やつ|の)(?:は|って)?(?:ありますか|ある|ないですか|ありませんか)$/, m=>{ const a = readAdj(m[1].replace(/な$/,"")); if(!a || a.past || a.too || a.turn || a.a.f || /^(?:赤|青|白|黒|黄|茶)/.test(a.a.ja)) return null; return Q2(`do you have anything ${a.not ? "that is not " : ""}${a.a.en}`, a.not ? `do you have anything that's not ${a.a.en}` : `do you have anything ${a.a.en}`); }],
+  [/^(.+?)(?:は|が)(?:必要ですか|必要なの|必要|いりますか|要りますか|いる)$/, (m,q)=>{ if(!q) return null; if(/^チップ$/.test(m[1])) return Q2("do I need to leave a tip", "should I leave a tip"); const x = readNP(m[1], n=>/^(?:thing|own|event|food|drink|home|veh)$/.test(n.k)); return x && !x.det ? Q2(`do I need ${nounEn(x,"a").replace(/^some /,"")}`) : null; }],
+  [/^(?:(?:この)?(?:近く|辺|辺り|近所|へん)(?:に|で)?)(?:何か|どこか)?(?:おすすめの|おすすめな|いい|おいしい|良い)(.+?)(?:は|が)?(?:ありますか|ある|知りませんか|知ってますか|知っていますか|ないですか|ありませんか)$/, m=>{ const x = readNP(m[1], kinds("place placeA")); return x && !x.det ? Q2(`is there a good ${x.n.en} near here`, `can you recommend a good ${x.n.en} near here`) : null; }],
+  [/^(窓際|窓側|通路側|奥|禁煙|テラス|カウンター|個室)の?席?(?:は|って)?(?:空いて(?:いますか|ますか|る)|ありますか|ある)$/, m=>{ const w = { 窓際:"a window seat", 窓側:"a window seat", 通路側:"an aisle seat", 奥:"a table in the back", 禁煙:"a non-smoking seat", テラス:"a table outside", カウンター:"a seat at the counter", 個室:"a private room" }[m[1]]; return Q2(`is there ${w} available`, `do you have ${w} available`); }],
+  [/^(.+?)(?:が|は)(?:まちがって|間違って)(?:いる|る|います|ます|いるようです|るみたい|いるみたいです|いると思います|ると思います|ませんか|いませんか)$/, (m,q)=>{ const x = /^(?:お会計|会計|お釣り|おつり|計算)$/.test(m[1]) ? { en:/つり|釣り/.test(m[1]) ? "change" : "bill" } : (y=>y && { en:y.n.en })(readNP(m[1], n=>/^(?:thing|own|food|drink|event)$/.test(n.k))); return x ? S2(`the ${x.en} is wrong`, `I think there's a mistake with the ${x.en}`) : null; }],
+  // 今日は学校休み・雨だから部活休み
+  [/^(?:(今日|明日|昨日)(?:は)?)?(学校|部活|塾|授業|練習|バイト)(?:は|が)?(?:お)?(?:休み|ない|なし|なくなった|中止)(?:です|だ|だよ|になった|になりました)?$/, (m,q)=>{ const w = { 学校:"school", 部活:"club practice", 塾:"cram school", 授業:"class", 練習:"practice", バイト:"work" }[m[2]], T = m[1] ? " "+{ 今日:"today", 明日:"tomorrow", 昨日:"yesterday" }[m[1]] : "", b = m[1]==="昨日" ? "was" : "is"; return q ? Q2(`${b} there no ${w}${T}`) : S2(`there ${b} no ${w}${T}`); }],
+  // 予定が入った・卵がなくなりそう・冷蔵庫に何もない・会議は明日です・目が疲れた
+  [/^(?:急に|急な)?(予定|用事|急用|用|.+?)(?:が|は)(?:入った|入りました|入っちゃった|入ってしまいました|入ってる|入っています|できた|できました|できちゃった)(?:んです|の|よ)?$/, (m,q)=>{ if(q) return null; if(/^(?:予定|用事|急用|用)$/.test(m[1])) return S2("I have something to do", "something came up"); if(/で/.test(m[0].slice(m[1].length))) return null; const x = readNP(m[1], kinds("event")); return x && !x.det ? S2(`I have ${nounEn(x,"a")} now`, `I've got ${nounEn(x,"a")} now`) : /^(?:残業)$/.test(m[1]) ? S2("I have to work late") : null; }],
+  [/^残業(?:に(?:なった|なりました|なりそう|なっちゃった)|です|だ|だよ|しなきゃ|しないと|しなければなりません|がある|があります)?$/, (m,q)=>q ? null : S2("I have to work late", "I have to stay late at work")],
+  [/^(?:もうすぐ|そろそろ|もう)?(.+?)(?:が|は)(?:もうすぐ|そろそろ|もう)?(?:なくなりそう|切れそう|なくなってきた|少なくなってきた|足りなくなりそう|なくなる|なくなります)(?:です|だよ|だ|よ|ました)?$/, (m,q)=>{ const x = q ? null : readNP(m[1], kinds("food drink home thing own")); if(!x || x.det) return null; const o = (x.adj ? x.adj+" " : "")+(x.n.g==="c" ? x.n.pl : x.n.en); return S2(`we are running out of ${o}`, `we're almost out of ${o}`); }],
+  [/^(.+?)(?:が|は|を)?(?:切らし(?:てる|ています|てます|ちゃった)|なくなっちゃった|もうない(?:です|よ)?|もうありません)$/, (m,q)=>{ const x = q ? null : readNP(m[1], kinds("food drink home")); if(!x || x.det) return null; const o = (x.adj ? x.adj+" " : "")+(x.n.g==="c" ? x.n.pl : x.n.en); return S2(`we are out of ${o}`, `we ran out of ${o}`); }],
+  [/^(.+?)(?:に|には|の中に)は?何も(?:ない|ありません|ないです|入ってない|入っていません)(?:よ|ね)?$/, (m,q)=>{ const x = q ? null : readNP(m[1], n=>PLACES(n) || n.k==="home" || n.k==="own" || n.k==="veh"); return x ? S2(`there is nothing ${PLACES(x.n) ? whereEn(x) : "in "+nounEn(x, x.n.k==="own" ? "my" : "the")}`) : null; }],
+  [/^(.+?)は(?!いつ|何|どこ)(.+?)(です|だ|だよ|だね|でした|だった|ですか|なの|だっけ)?$/, (m,q)=>{ const T = readTime(m[2]); if(!T || T.long || !m[3] && !q) return null; const x = readNP(m[1], n=>n.k==="event" || /^(?:birthday|deadline|homework|train|bus|flight)$/.test(n.en)); if(!x || x.adj) return null; const past = /た$/.test(m[3]||"") || T.t==="past", many = isMany(x), n = nounEn(x, /^(?:birthday|homework|appointment)$/.test(x.n.en) ? (q ? "your" : "my") : x.n.en==="garbage day" ? "bare" : "the").replace(/^a (?=garbage day)/,""), b = past ? (many ? "were" : "was") : many ? "are" : "is"; return q ? Q2(`${b} ${n} ${T.en}`) : S2(`${n} ${b} ${T.en}`); }],
+  [/^(?:私の)?(目|足|腕|手|肩|腰|首|頭|体|背中)(?:が|は)?(?:とても|すごく|かなり)?疲れ(?:た|ました|てる|ています|てます)(?:よ|な|なあ)?$/, (m,q)=>{ if(q) return null; const w = { 目:"my eyes are", 足:"my legs are", 腕:"my arms are", 手:"my hands are", 肩:"my shoulders are", 腰:"my back is", 首:"my neck is", 頭:"my brain is", 体:"my body is", 背中:"my back is" }[m[1]]; return S2(`${w} tired`, `${w} so tired`); }],
+  [/^(?:この辺(?:り)?(?:で|に)|近くで|近くに)?(?:どこか)?(おいしい|いい|安い|安くておいしい|おすすめの)(お店|店|レストラン|ラーメン屋|カフェ|居酒屋|パン屋|お寿司屋さん|寿司屋|焼肉屋)(?:を|って)?(?:どこか)?(?:知って(?:る|ます|いますか|ますか|いる|るかな)|知りませんか|知らない|ありますか|ある|ないですか|ありませんか|ないかな)(?:か)?$/, (m,q)=>{ if(!q && !/ますか|ませんか|知らない/.test(m[0])) return null; const w = { ラーメン屋:"ramen shops", カフェ:"cafes", 居酒屋:"Japanese pubs", パン屋:"bakeries", お寿司屋さん:"sushi restaurants", 寿司屋:"sushi restaurants", 焼肉屋:"barbecue restaurants" }[m[2]] || (m[1]==="安い" ? "cheap restaurants" : "good restaurants"), a = m[1]==="安い" && !/^cheap/.test(w) ? "cheap " : /^(?:good|cheap)/.test(w) ? "" : "good "; return Q2(`do you know any ${a}${w}${/この辺|近く/.test(m[0]) ? " around here" : ""}`); }],
+  [/^(.+?)(?:の|こと)(?:は|が|って)?(?:ちょっと|すごく|とても|本当に|もう)?(?:面倒くさい|めんどくさい|面倒|めんどう|だるい)(?:です|だ|な|なあ|よ|んです)?$/, (m,q)=>{ if(q) return null; const g = verbPart(m[1], "u", "ger"), k = g && verbPart(m[1], "u", "cond"); return k && /^I /.test(k.en) ? S2(`it is a lot of trouble to ${k.en.slice(2).replace(/ it$/,"")}`, `I don't feel like ${g.natural.replace(/ it$/,"")}`, "「面倒くさい」は I don't feel like ~ing.（〜する気になれない）と言うと自然です。") : null; }],
   // 宿題がたくさんあります・私の町には海があります・東京から電車で1時間です
   [/^(?:私は|僕は)?(.+?)(?:が|は)?(?:たくさん|いっぱい|山ほど)(?:あります|ある|あるんです|ありました|あった|います|いる)$/, (m,q)=>{ if(q) return null; const w = /^(?:やること|すること|しなければならないこと|やらなきゃいけないこと)$/.test(m[1]) ? "things to do" : ""; const x = w ? null : readNP(m[1], n=>/^(?:own|event|thing|food|drink|fam|act|home|subj)$/.test(n.k)); if(!w && (!x || x.det)) return null; const o = w || (x.adj ? x.adj+" " : "")+(x.n.g==="c" ? x.n.pl : x.n.en), had = /た$/.test(m[0]); return S2(`I ${had ? "had" : "have"} a lot of ${m[1]==="仕事" ? "work" : o}`); }],
   [/^(.+?)(?:に|には)海があります$/, (m,q)=>{ const x = q ? null : readNP(m[1], n=>PLACES(n) && n.k!=="spot"); return x ? S2(`${nounEn(x, x.n.k==="area" || x.n.k==="home0" ? "bare" : "my")} is by the sea`, `${nounEn(x, x.n.k==="area" || x.n.k==="home0" ? "bare" : "my")} is right by the ocean`) : null; }],
@@ -5685,6 +5923,9 @@ const FRAMES = [
   [/^(?:これに?は?|この料理に?は?)?(.+?)(?:は|が)?入って(?:い)?(?:ますか|る)$/, m=>{ const x = readNP(m[1], EATING); return x ? Q2(`does this contain ${nounEn(x,"all")}`, `does this have ${nounEn(x,"all")} in it`, "アレルギーや苦手な食べ物を確かめるときに、そのまま使えます。") : null; }],
   // 〜アレルギー
   [/^(.+?)(?:の)?(?:に|に対して)?アレルギー(?:が|は)?(?:あります|ある|です|なんです|があるんです|があります)?$/, (m,q)=>{ const xs = readList(m[1].replace(/^私は/,"").replace(/[のに]$/,""), n=>EATING(n) || n.k==="anim" || /pollen|medicine/.test(n.en)), o = xs && andJoin(xs.map(x=>nounEn(x,"all"))); return xs && !q ? S2(`I have an allergy to ${o}`, `I'm allergic to ${o}`, "命にかかわることなので、食事の前にはっきり伝えましょう。") : null; }],
+  // 仕事で疲れた・友達がほしい
+  [/^(仕事|勉強|家事|旅行|育児|子育て|運動|部活|練習|残業|通勤|テスト|試験|学校|買い物|掃除|引っ越し|長旅|遊び|一日中歩いて)(?:で|のせいで)(?:とても|すごく|めっちゃ|本当に|かなり)?疲れ(?:た|ました|ています|ている|てる|てます|ちゃった|てしまいました)(?:よ|なあ|な|ね|んです)?$/, (m,q)=>{ if(q) return null; const w = { 仕事:"work", 勉強:"studying", 家事:"housework", 旅行:"the trip", 育児:"taking care of my kids", 子育て:"taking care of my kids", 運動:"exercising", 部活:"club practice", 練習:"practice", 残業:"working late", 通勤:"my commute", テスト:"the test", 試験:"the exam", 学校:"school", 買い物:"shopping", 掃除:"cleaning", 引っ越し:"moving", 長旅:"the long trip", 遊び:"playing", 一日中歩いて:"walking all day" }[m[1]]; return S2(`I am tired from ${w}`, `I'm so tired from ${w}`); }],
+  [/^(?:私は|僕は)?(友達|友だち|彼氏|恋人|子供|兄弟|妹|弟|お兄ちゃん|お姉ちゃん|兄|姉|ペット|犬|猫)(?:が|を)?ほしい(?:です|な|なあ|なー|んです)?$/, (m,q)=>{ if(q) return null; const w = { 友達:["friends","make some friends"], 友だち:["friends","make some friends"], 彼氏:["a boyfriend"], 恋人:["a partner"], 子供:["children","have kids"], 兄弟:["a brother or sister"], 妹:["a younger sister","have a little sister"], 弟:["a younger brother","have a little brother"], 兄:["an older brother","have a big brother"], お兄ちゃん:["an older brother","have a big brother"], 姉:["an older sister","have a big sister"], お姉ちゃん:["an older sister","have a big sister"], ペット:["a pet","have a pet"], 犬:["a dog","get a dog"], 猫:["a cat","get a cat"] }[m[1]]; return S2(`I want ${w[0]}`, w[1] ? `I'd like to ${w[1]}` : "", "want"); }],
   // 〜がほしい
   [/^(.+?)(?:が|は|を)?ほしく(?:ない|ありません)(?:です)?$/, m=>{ const x = readNP(m[1], THINGS); return x ? S2(`I do not want ${nounEn(x,"any")}`) : null; }],
   [/^(?:私は)?(.+?)(?:が|は|を)?ほしい(?:です|んですが|んですけど|のですが|な|なあ|んです|の)?(?:か)?$/, (m,q)=>{ const x = readNP(m[1], THINGS); if(!x) return null; const o = nounEn(x,"a"); return q ? Q2(`do you want ${o}`, `would you like ${o}`, "askwant") : S2(`I want ${o}`, `I'd like ${o}`, "want"); }],
@@ -5702,7 +5943,7 @@ const FRAMES = [
     const to = /^(.+?)(?:まで|行き)$/.exec(m[1]), x = to ? readNP(to[1], PLACES) : readNP(m[1], n=>/^(?:food|drink|thing|own|home|veh|event)$/.test(n.k)), n = !x && /^全部で$/.test(m[1]);
     if(n) return Q2("how much is it in total", "how much is that all together");
     if(!x) return null;
-    return to ? Q2(`how much is it ${toEn(x)}`, `how much does it cost to get ${toEn(x)}`) : Q2(`how much ${be(x)} ${nounEn(x,"the")}`); }],
+    return to ? Q2(`how much is it ${toEn(x)}`, `how much does it cost to get ${toEn(x)}`) : Q2(`how much ${be(x)} ${nounEn(x, /^(?:allowance|rent|salary|budget)$/.test(x.n.en) ? "your" : "the")}`); }],
   // 〜はありますか・いますか
   [/^(.+?)(?:は|って|が|を)?(?:ありますか|ある|あるの|あるかな|置いてますか|置いていますか|ありませんか|ないですか|売ってますか|売っていますか)$/, (m,q,t)=>{
     if(!q && !/か$/.test(t)) return null;
@@ -5744,6 +5985,7 @@ const FRAMES = [
   [/^(.+?)まで(?:お願いします|行ってください|行きたいです|行きたいのですが|行ってもらえますか)?$/, m=>{ const x = readNP(m[1], PLACES); return x && x.n.k!=="spot" ? S2(`please go ${toEn(x)}`, `${toEn(x)}, please`.replace("home, please","take me home, please"), "タクシーでは To ~, please. だけで伝わります。") : null; }],
   [/^(.+?)(?:まで|へ|に|へは|には|までは)?は?(?:どうやって|どう|どのように)(?:行けばいいですか|行けばいい|行けばよいですか|行ったらいいですか|行ったらいい|行きますか|行くの|行くんですか|行くのですか|行けますか|行けますか|行ける|行けば)(?:いいですか|いい)?$/, m=>{ const x = readNP(m[1], PLACES); return x ? Q2(`how can I go ${toEn(x)}`, `how do I get ${toEn(x)}`, "howto") : null; }],
   [/^(.+?)(?:への|までの|の)(?:行き方|道|道順)(?:を)?(?:教えて(?:ください|もらえますか|くれますか|いただけますか|ほしい)?|知りたい(?:です)?|がわからない|がわかりません)?$/, m=>{ const x = readNP(m[1], PLACES); return x ? S2(`please tell me the way ${toEn(x)}`, `could you tell me how to get ${toEn(x)}?`, "howto") : null; }],
+  [/^(.+?)(?:の)(?:使い方|つかいかた)(?:が|を|は)?(?:よく|まだ|全然)?(?:わからない|わかりません|わからないです|分からない|分かりません|知らない|知りません)(?:です|んです|んですが|のですが)?$/, (m,q)=>{ const x = q ? null : readNP(m[1], n=>THINGS(n) || n.k==="place" || n.k==="it"); return x ? S2(`I do not know how to use ${nounEn(x,"the")}`, `I'm not sure how to use ${nounEn(x,"the")}. / Could you show me how to use ${nounEn(x,"the")}?`) : null; }],
   [/^(.+?)(?:の)(?:使い方|つかいかた)(?:が|を)?(?:教えて(?:ください|もらえますか|くれますか|くれる|いただけますか|ほしい)?|知りたい(?:です)?|わからない|わかりません|わからないです)?$/, m=>{ const x = readNP(m[1], n=>THINGS(n) || n.k==="place" || n.k==="it"); return x ? S2(`please tell me how to use ${nounEn(x,"the")}`, `could you show me how to use ${nounEn(x,"the")}?`, "人にたのむときは Could you show me ~? と聞くと、実際にやって見せてもらえます。") : null; }],
   [/^(.+?)(?:の)(?:作り方|食べ方|読み方|書き方|開け方|飲み方)(?:が|を)?(?:教えて(?:ください|もらえますか|くれますか|くれる|いただけますか|ほしい)?|知りたい(?:です)?|わからない|わかりません)?$/, (m,q,t)=>{ const x = readNP(m[1], n=>THINGS(n) || n.k==="it"); const v = { 作:"make", 食:"eat", 読:"read", 書:"write", 開:"open", 飲:"take" }[/の(作|食|読|書|開|飲)/.exec(t)[1]]; if(!x) return null; const o = x.n.k==="it" || x.det ? nounEn(x,"the") : EATING(x.n) ? nounEn(x,"bare") : nounEn(x,"the"); return S2(`please tell me how to ${v} ${o}`, `could you show me how to ${v} ${o}?`, "please"); }],
   [/^(?:歩いて|車で|電車で|バスで|タクシーで|ここから)*(.+?)?まで(?:は)?(?:歩いて|車で|電車で|バスで|タクシーで)?(?:どのくらい|どれくらい|どのぐらい|どれぐらい|何分|何時間)(?:ですか|かかりますか|かかる|くらいですか|ぐらいかかりますか|くらいかかりますか|かな|か)?$/, (m,q,t)=>{ const by = /(歩いて|車で|電車で|バスで|タクシーで)/.exec(t), x = m[1] ? readNP(m[1], PLACES) : null; if(!x) return null; const w = by ? { 歩いて:" on foot", 車で:" by car", 電車で:" by train", バスで:" by bus", タクシーで:" by taxi" }[by[1]] : ""; return Q2(`how long does it take to go ${toEn(x)}${w}`, `how long does it take to get ${toEn(x)}${w}`); }],
@@ -5787,6 +6029,7 @@ const FRAMES = [
     const mine = /^(?:trip|day off|summer vacation|winter vacation|spring break|interview|business trip|test|exam|class|presentation|job|move|work|birthday)$/.test(x.n.en) || x.n.k==="place0"; return Q2(`how ${isMany(x) ? "were" : "was"} ${x.n.k==="place0" || x.n.g==="n" ? (x.n.k==="area" ? x.n.en : x.n.en) : nounEn(x, mine ? "your" : "the")}`); }],
   [/^(週末|今日|昨日|きのう|今日一日|夏休み|冬休み|お正月|クリスマス|旅行)(?:は|って)?(?:どうだった|どうでしたか|どうだったの|楽しかったですか|楽しかった)$/, (m,q,t)=>{ const w = { 週末:"your weekend", 今日:"your day", 今日一日:"your day", 昨日:"your day yesterday", きのう:"your day yesterday", 夏休み:"your summer vacation", 冬休み:"your winter vacation", お正月:"your New Year's", クリスマス:"your Christmas", 旅行:"your trip" }[m[1]]; return /楽し/.test(t) ? (q ? Q2(`did you have fun ${{ 週末:"on the weekend", 今日:"today", 昨日:"yesterday", きのう:"yesterday" }[m[1]] || "on "+w}`) : null) : Q2(`how was ${w}`); }],
   // 予定・ひま・空いてる
+  [/^(?:今日の|明日の)?(お昼|昼|昼間|夜|夕方|午後|午前中)(?:は|って)?(?:空いて(?:る|ます|います)|あいてる|あいてますか|暇|ひま|ヒマ|時間ある|時間ありますか)(?:ですか|か|かな|なの)?$/, (m,q)=>{ const w = { お昼:"at lunchtime", 昼:"at lunchtime", 昼間:"during the day", 夜:"in the evening", 夕方:"in the evening", 午後:"in the afternoon", 午前中:"in the morning" }[m[1]], d = /^今日の/.test(m[0]) ? { "in the evening":"tonight" }[w] || w.replace(/^in the /,"this ") : /^明日の/.test(m[0]) ? w.replace(/^in the /,"tomorrow ").replace(/^at lunchtime/,"at lunchtime tomorrow").replace(/^during the day/,"during the day tomorrow") : w; return q ? Q2(`are you free ${d}`) : S2(`I am free ${d}`); }],
   [/^(.+?)(?:は|って|に)?(?:空いて(?:る|ます|います)|あいてる|あいてますか|暇|ひま|ヒマ|時間ある|時間ありますか|時間はありますか|時間あります)(?:ですか|か|かな|なの)?$/, (m,q)=>{ const T = readTime(m[1]); return T ? (q ? Q2(`are you free ${T.en}`, `are you free ${T.en}`) : S2(`I am free ${T.en}`)) : null; }],
   [/^(.+?)(?:の|は|に|って)?(?:何か)?(?:予定)(?:は|が)?(?:ありますか|ある|あるの|何ですか|何|どうなってる|は|ですか|どうですか|どう)?$/, (m,q)=>{ const T = readTime(m[1]); return T && !T.clock ? (q || /^(?:.+予定は|.+予定)$/.test(m[0]) ? Q2(`do you have any plans for ${T.noun}`, `got any plans for ${T.noun}`) : S2(`I have plans ${T.en}`)) : null; }],
   [/^(.+?)(?:は|って)?(忙しい|用事がある|用事があります|予定があります|予定がある|予定が入ってる|予定が入っています|無理|都合が悪い|だめ|ダメ|行けない|行けません)(?:です|んです|んだ|んですが|んだけど|かも)?$/, (m,q)=>{ const T = readTime(m[1]); if(!T || T.en==="lately") return null; return q ? (m[2]==="忙しい" ? Q2(`are you busy ${T.en}`) : null) : m[2]==="忙しい" ? S2(`I am busy ${T.en}`) : /用事|予定/.test(m[2]) ? S2(`I have something to do ${T.en}`, `I already have plans ${T.en}`) : S2(`${T.noun} is not good for me`, `${T.noun} doesn't work for me`); }],
@@ -5809,7 +6052,7 @@ const FRAMES = [
       if(s.x && s.x.n.k==="anim" && !s.x.det && !r.past) return q ? Q2(beSentence(s.x.n.pl,"are",r,w,true)) : S2(beSentence(s.x.n.pl,"are",r,w,false)); if(person && !a.f && /^(?:I|you)$/.test(s.en) && !/^(?:kind|young|strong|tall|short|cute|cool)$/.test(a.en)) return s.en==="I" ? S2(beSentence("I","am",r,w,false)) : null; if(a.en==="late" && !person) return null; if(s.x && s.x.n.k==="body" && !/^(?:hot|cold|big|small|long|short|red|dry|beautiful|heavy)$/.test(a.en)) return null; return q ? Q2(beSentence(s.en,s.be,r,w,true)) : S2(beSentence(s.en,s.be,r,w,false)); }
     const x = readNP(m[2].replace(/(?:です|だ|だよ|なんです|でした|ですか|なの|か)$/,"").replace(/(?:です)$/,""), kinds("per fam")); if(!x || (s.x && !PEOPLE(s.x.n))) return null; const o = x.n.g==="p" ? x.n.en : an(x.n.en); return q ? Q2(`${s.be} ${s.en} ${o}`) : S2(`${s.en} ${/でした$/.test(m[2]) ? (s.be==="are" ? "were" : "was") : s.be} ${o}`); }],
   // 〜です（自己紹介・これは何？の答え）
-  [/^(.+?)(?:です|だよ|だ|なんです|をしています|をしてます)$/, (m,q)=>{ if(q) return null; const x = readNP(m[1], n=>/^(?:per)$/.test(n.k)) || (/teacher|homemaker/.test((readNP(m[1])||{n:{}}).n.en) ? readNP(m[1]) : null); return x && !x.det ? S2(`I am ${an(x.n.en)}`) : null; }],
+  [/^(.+?)(?:です|だよ|だ|なんです|をしています|をしてます)$/, (m,q)=>{ if(q) return null; const x = readNP(m[1], n=>/^(?:per)$/.test(n.k)) || (/teacher|homemaker|school student/.test((readNP(m[1])||{n:{}}).n.en) ? readNP(m[1]) : null); return x && !x.det ? S2(`I am ${an(x.n.en)}`) : null; }],
   [/^(.+?)(?:です|だよ|だ|なんです)$/, (m,q)=>{ if(q) return null; const x = readNP(m[1], n=>/^(?:food|drink|thing|own|anim|home|veh)$/.test(n.k)); if(!x || !(x.adj || x.det || x.post) || x.num) return null; const o = x.det ? nounEn(x,"the") : nounEn(x,"a").replace(/^some /,""); return S2(`${isMany(x) ? "these are" : "this is"} ${o}`); }],
   [/^(?:あなたの|君の)?(.+?)は$/, (m,q)=>{
     if(!q) return null;
@@ -5848,9 +6091,15 @@ function timeSentence(t, ask){
     const rest = t.slice(i).replace(/^(?:は|に|も)(?=.{2})/,""), wx = /^(雨|雪|晴れ|はれ|曇り|くもり|台風)(?:です|だ|だよ|だね|でしょう|みたい|みたいです|らしい|らしいです|かな|ですか|か|になりそう|になりそうです)?$/.exec(rest);
     if(rest.length<2 && !wx) continue;
     if(wx && T.t==="fut") return ask ? Q2(`will it ${WEATHER[wx[1]][0]} ${T.en}`, `is it going to ${WEATHER[wx[1]][0]} ${T.en}`) : S2(`it will ${WEATHER[wx[1]][0]} ${T.en}`, `it's going to ${WEATHER[wx[1]][0]} ${T.en}`);
-    const life = /^(仕事|学校|休み|お休み|バイト|テスト|試験|日曜日|祝日|休日|部活|授業|誕生日|私の誕生日|結婚式|残業|会議|ミーティング|出張|デート|塾|面接|歯医者|病院|飲み会|試合|発表|健康診断|手術|引っ越し|卒業式|入学式|運動会|文化祭|遠足|修学旅行|給料日)(?:です|だ|だよ|なんです|があります|がある|があるんです)?(?:か)?$/.exec(rest);
+    const life = /^(仕事|学校|休み|お休み|バイト|テスト|試験|日曜日|祝日|休日|部活|授業|誕生日|私の誕生日|結婚式|残業|会議|ミーティング|出張|デート|塾|面接|歯医者|病院|飲み会|試合|発表|健康診断|手術|引っ越し|卒業式|入学式|運動会|文化祭|遠足|修学旅行|給料日)(?:(?:です|だ|だよ|なんです|(?:が|は)?(?:あります|ある|あるんです|あるの|あるよ|ありそう))?(?:か)?|(でした|だった|(?:が|は)?(?:あった|ありました|あったよ)|だったんです)|((?:が|は)?(?:ない|ありません|ないです|ないよ|ないんです|なし|なしです))|((?:が|は)?(?:なかった|ありませんでした|なかったです|なかったよ)))$/.exec(rest);
     if(life){ const w = { 仕事:["have to work","have to work"], バイト:["have to work","have to work"], 学校:["have school","have school"], 休み:["have the day off","be off"], お休み:["have the day off","be off"], 休日:["have the day off","be off"], テスト:["have a test","have a test"], 試験:["have an exam","have an exam"], 部活:["have club practice","have practice"], 授業:["have class","have class"], 結婚式:["have a wedding","have a wedding"], 残業:["have to work late","have to work late"], 会議:["have a meeting","have a meeting"], ミーティング:["have a meeting","have a meeting"], 出張:["have a business trip","have a business trip"], デート:["have a date","have a date"], 塾:["have cram school","have cram school"], 面接:["have an interview","have an interview"], 歯医者:["have a dentist appointment","have a dentist appointment"], 病院:["have a doctor's appointment","have a doctor's appointment"], 飲み会:["have a drinking party","have a drinking party"], 試合:["have a game","have a game"], 発表:["have a presentation","have a presentation"], 健康診断:["have a medical checkup","have a checkup"], 手術:["have surgery","have surgery"], 引っ越し:["am moving","am moving"], 卒業式:["have a graduation ceremony","have a graduation ceremony"], 入学式:["have an entrance ceremony","have an entrance ceremony"], 運動会:["have a sports day","have a sports day"], 文化祭:["have a school festival","have a school festival"], 遠足:["have a school trip","have a field trip"], 修学旅行:["have a school trip","have a school trip"] }[life[1]];
       if(!w) return /誕生日/.test(life[1]) ? (ask ? Q2(`is ${T.noun} your birthday`) : S2(`${T.noun} is my birthday`)) : ask ? Q2(`is ${T.noun} a holiday`) : null;
+      const have = w[0].replace(/^am /,"be ").replace(/^have (?:a|an) /,"have any ");
+      if(life[2] || life[3] || life[4]){                 // 昨日はテストでした・明日は学校がありません
+        if(ask || (life[3] ? T.t==="past" : T.t==="fut") || /^am /.test(w[0]) && !life[2]) return null;
+        return life[2] ? S2(`I ${w[0].replace(/^have/,"had").replace(/^am moving/,"moved")} ${T.en}`) : S2(`I ${life[3] ? "do" : "did"} not ${/work/.test(w[0]) ? w[0] : have} ${T.en}`);
+      }
+      if(/^am /.test(w[0]) && ask) return T.t==="past" ? null : Q2(`are you moving ${T.en}`);
       return T.t==="past" ? null : ask ? Q2(`do you ${w[0]} ${T.en}`, w[1]==="be off" ? `are you off ${T.en}` : "") : S2(`I ${w[0]} ${T.en}`, w[1]==="be off" ? `I'm off ${T.en}` : ""); }
     const r = frameSentence(rest, ask) || adjSentence(rest, ask) || bareAdj(rest, ask);
     if(!r || !TIME_OK.test(r.en) || r.en.includes("~")) continue;
@@ -5898,6 +6147,8 @@ const COND = [
   ["(?:また)?機会が(?:あったら|あれば)","if % get the chance"], ["(?:晩ごはん|ごはん|夕食|夕飯)が?できたら","when dinner is ready"], ["(?:時間|都合)が(?:合えば|あえば|合ったら)","if % are available"], ["子供の(?:時|とき|頃)に?は?","when % was a child"], ["若い(?:時|とき)に?は?","when % was young"],
 ].map(([re,en])=>[new RegExp("^(?:もし(?:も)?)?(?:"+re+")$"), en]);
 /* 動詞で終わる言い方を、文の部品として読む（寝る → going to bed） */
+const vBase = (s, f) => { const k = verbPart(s, f, "cond"); return k && /^I /.test(k.en) ? { en:k.en.slice(2), natural:(k.natural || k.en).replace(/^I /,"") } : null; };      // 「英語を話す」→ speak English
+const vIng = (s, f) => verbPart(s, f, "ger"), noIt = x => x.replace(/ it$/,"");
 function verbPart(s, f, mood){
   for(let len=Math.min(s.length,12); len>=1; len--){
     const vs = SURFACE.get(f+":"+s.slice(-len)), args = vs && readArgs(s.slice(0,-len)); if(!args) continue;
@@ -5938,7 +6189,7 @@ function withClause(t, ask){
   }
   // スーパーに行って牛乳を買います → I will go to the supermarket and buy milk.
   for(let i=t.length-2; i>=2; i--){
-    const m = /[てで]$/.test(t.slice(0,i)) && t.slice(0,i).replace(/^(?:私は|僕は)/,""); if(!m || /^(?:ください|もらえ|いただ|くれ|ほし|も|は|い|る|ます|き|み|お|あげ|しま|よ|から|ご)/.test(t.slice(i))) continue;
+    const m = /[てで]$/.test(t.slice(0,i)) && t.slice(0,i).replace(/^(?:私は|僕は)/,""); if(!m || /(?:が|も)?あって$/.test(m) || /^(?:ください|もらえ|いただ|くれ|ほし|も|は|い|る|ます|き|み|お|あげ|しま|よ|から|ご)/.test(t.slice(i))) continue;
     const B = oneSentence(t.slice(i), ask); if(!B || /[.!?] \S/.test(B.en) || /\b(?:today|now), too/.test(B.en)) continue;
     if(/なさい$/.test(t)){ const A = verbPart(m, "te", "order"); if(A) return made(A.en.replace(/\.$/,"")+" and "+B.en.charAt(0).toLowerCase()+B.en.slice(1), A.natural.replace(/\.$/,"")+" and "+B.natural.replace(/^You should /,""), "続けてすることは、and でつなぎます。"); continue; }
     const did = /^I (?!am |will |want |have to |must |need |can|could |have |do |did )[a-z]+ ?/.test(B.en), h = HEAD_VERB.exec(B.en);
@@ -5955,6 +6206,14 @@ function twoClauses(t, ask){
     const A0 = A && B && /^I am (?!not )(.+)\.$/.exec(A.en), able = A0 && /^I (cannot|could not|[a-z]+) ?(.*)\.$/.exec(B.en);
     if(A0 && able && !/^(?:am|will|want|have|do|must|need|can|like|love)$/.test(able[1]) && !/^(?:sick|from|a |an )/.test(A0[1])){ const past = able[1]!=="cannot", am = past ? "was" : "am", x = A0[1].replace(/^(?:very|really) /,""); return made(`I ${am} so ${x} that I ${able[1]} ${able[2]}.`.replace(" .","."), /not/.test(able[1]) ? `${past ? "I was" : "I'm"} too ${x} to ${able[2]}.` : "", /not/.test(able[1]) ? "「…すぎて〜できない」は、学校では so … that I can't ~、会話では短く too … to ~ と言います。" : "「とても…なので〜した」は so … that ~ で言います。"); }
     if(B && /\b(?:cannot|could not)\b/.test(B.en)){ const lo = x => /^I\b/.test(x) ? x : x.charAt(0).toLowerCase()+x.slice(1), tense = x => /could/.test(B.en) ? x.replace(/\b(?:is|am)\b/,"was").replace(/\bhurts\b/,"hurt") : x, en = tense(A.en).replace(/\.$/,"")+", so "+lo(B.en); return { en, natural:short(en), note:"「〜くて…できない」は、so（だから）でつなぐと簡単に言えます。" }; }
+  }
+  for(let i=t.length-3; i>=2 && !ask; i--){                              // 疲れて動けない・道に迷って行けませんでした
+    if(!/[てで]$/.test(t.slice(0,i)) || /くて$/.test(t.slice(0,i)) || !/(?:ない|ません|なかった|ませんでした)(?:です)?$/.test(t)) continue;
+    const B = oneSentence(t.slice(i), false); if(!B || !/^I (?:cannot|could not) /.test(B.en)) continue;
+    const ta = t.slice(0,i-1)+(t[i-1]==="て" ? "た" : "だ"), A = /^(?:.+[がは])?あって$/.test(t.slice(0,i)) ? oneSentence(t.slice(0,i-2)+"る", false) : known(ta) || oneSentence(ta, false); if(!A || !/^(?:I|My|The|It) /.test(A.en) || /[.!?] \S/.test(A.en)) continue;
+    const past = /could/.test(B.en), k = /^I am (tired|hurt|lost|sick)\.$/.exec(A.en), verb = B.en.replace(/^I (?:cannot|could not) /,"").replace(/\.$/,"");
+    if(k && k[1]==="tired") return made(`I ${past ? "was" : "am"} so tired that I ${past ? "could not" : "cannot"} ${verb}.`, `${past ? "I was" : "I'm"} too tired to ${verb}.`, "「〜すぎて…できない」は too ~ to … で、短く言えます。");
+    const a = past ? A.en.replace(/^I am /,"I was ").replace(/^I have /,"I had ") : A.en; return made(`${a.replace(/\.$/,"")}, so ${B.en}`, `${short(a).replace(/\.$/,"")}, so ${short(B.en)}`, "「〜して…できない」は、so（だから）でつなぐと簡単に言えます。");
   }
   if((m = /^(.+?)(くて|で)、?(.{2,})$/.exec(t)) && !ask){                    // 安くておいしい・静かできれい・喉が痛くて熱がある
     const isNa = m[2]==="で", A = isNa && !/^(?:.+[はが])?(?:.+)$/.test(m[1]) ? null : isNa ? ([...m[1]].length<9 && ADJ.has(m[1].replace(/^.+[はが]/,"")) && ADJ.get(m[1].replace(/^.+[はが]/,"")).na ? oneSentence(m[1]+"です", false) : null) : oneSentence(m[1]+"い", false), B = A && !/\?$/.test(A.en) && (known(m[3]) || oneSentence(m[3], false));
@@ -6009,11 +6268,18 @@ function compose(query){
   if(!HAS_JA.test(f)) return null;
   let t = stripJa(f.replace(/^(?:すみません|すいません|あのう?|あの[ーー]|えっと|ねえ|ねぇ|ごめん(?:なさい)?|じゃあ|じゃ|では|はい|いいえ|うん|いや|ところで|あ|お母さん|お父さん)[、,!。\s]+/,""));
   t = t.replace(/^(?:先生|ママ|パパ|みんな|皆さん|みなさん|店員さん|運転手さん|看護師さん|[^、,\s]{1,6}(?:さん|ちゃん|くん|君|先生))[、,\s]+(?=.{3})/,"");      // 呼びかけ
+  t = t.replace(/^(?:それじゃあ?|じゃあ?)(?=.{3})/,"");
   if(t.length>=7) t = t.replace(/^(?:すみませんが?|すいませんが?|ごめんなさい)/,"");
+  t = t.replace(/^(お茶|コーヒー|ご飯|ごはん|食事|ビール|お酒|ランチ|ケーキ|映画|散歩|カラオケ|ゲーム|買い物)でも(?=.{2})/, (a,k)=>/^(?:散歩|買い物|カラオケ|食事)$/.test(k) ? k+"に" : k+"を").replace(/^(散歩|買い物|食事)に(?=し(?:よう|ません|ない))/,"$1を");
   t = t.replace(/^どうぞ、?(?=.{3})/,"").replace(/([^んは何])なん(?:だ|です)(?:けど|が|よね|よ|ね)?$/,"$1です");
   t = t.replace(/(^|[にでとはもてうだく日夜方])(?:ご飯|ごはん)を?(?=食べ|たべ)/, "$1");               // 「ご飯を食べる」は「食事をする」の意味で eat だけにする
-  const mark = /[?]\s*$/.test(f), ask = mark || /(?:か|かな)$/.test(t) || ASK_WORD.test(t.replace(/(?:どこ|何|なに|いつ|誰|だれ|どれ|どっち|どちら|いくつ|いくら)か(?!ら|$)|どうしても|(?:何|なに|誰|だれ|どこ|どれ|いつ|どこに|どこへ|どちら|どっち|誰に|誰と|誰から|だれに|だれと)も|(?:何|なん|誰|だれ|どこ|どこに|いつ|どれ|どっち)でも/g,""));
+  const mark = /[?]\s*$/.test(f), ask = mark || /(?:[うくぐすつぬぶむる]|ます)よね$/.test(t) || /(?:か|かな)$/.test(t) || ASK_WORD.test(t.replace(/(?:どこ|何|なに|いつ|誰|だれ|どれ|どっち|どちら|いくつ|いくら)か(?!ら|$)|どうしても|(?:何|なに|誰|だれ|どこ|どれ|いつ|どこに|どこへ|どちら|どっち|誰に|誰と|誰から|だれに|だれと)も|(?:何|なん|誰|だれ|どこ|どこに|いつ|どれ|どっち)でも/g,""));
   t = t.replace(/([おこごそとのぼもろよ]う)(?:よね|よ|ね|ぜ)$/,"$1").replace(/([^るうくぐすつぬぶむ])なよ$/,"$1なさい").replace(/([るうくぐすつぬぶむ])なよ$/,"$1な");      // 行こうよ・早く寝なよ・行くなよ
+  t = t.replace(/^(.{1,8}?)の(?!(?:使い|つかい|行き|いき|読み)(?:方|かた))(?=[^のはがを]{1,4}(?:方|かた)(?:が|を|は)?(?:よく|まだ)?(?:教え|わか|分か|知|見せ))/,"$1を");
+  t = t.replace(/(?:お)?花見(?:に|へ)(?=行)/,"桜を見に");
+  if(!/どうぞ$/.test(t)) t = t.replace(/([うくぐすつぬぶむ])(?:よね|からね|よ|わよ|わ|ぞ|ぜ|ね)$/,"$1");                      // 明日行くよ・手伝うね
+  t = t.replace(/んど(?=いて|く$|きます$|いた$)/,"んでお").replace(/([^んほひ])と(?=いて(?:ください|くれる|くれますか|ね|もらえますか)?$|きます$|いた$)/,"$1てお").replace(/([いしきちりめべけせてっえ])とく$/,"$1ておく");      // 出しといて・やっとく
+  t = t.replace(/^(今日|昨日|明日|今夜)の(?=(?:お?昼|朝ごはん|昼ごはん|晩ごはん)(?:は|に)?(?:何|なに|どこ)[^でだ])/,"$1").replace(/(^|今日|昨日|明日)(?:お昼|昼)(?:は|に)?(?=(?:何|なに)(?:を)?(?:食|た))/,"$1昼ごはんは").replace(/(朝ごはん|昼ごはん|晩ごはん)に(?=(?:何|なに)(?:を)?(?:食|た))/,"$1は");
   t = t.replace(/(?:ご飯|ごはん)を?(?=(?:食べ|たべ)に(?:行|い|来|き))/,"");
   t = t.replace(/(映画|えいが)(?:に|を|へ)?(?=行[こきくかっ])/,"$1を見に").replace(/(?:ご飯|ごはん|食事)(?:に|へ|を)?(?=行[こきくかっ])/,"食事に");
   t = t.replace(/(です|ます|ました|ません|でした|だ|い|る|た)(?:よね|よ|ね|わ|なあ|なー|ねえ|けど|が)$/,"$1").replace(/(です|ます|ました|ません|でした|だ|い|た)な$/,"$1").replace(/(て|で|ます|です)ー$/,"$1");
@@ -6024,10 +6290,18 @@ function compose(query){
   toYou = ask; tagNe = /(?:ね|なあ|なー)[。!\s]*$/.test(f);
   const r = oneSentence(past, ask) || twoClauses(past, ask) || withClause(past, ask);
   toYou = tagNe = false;
-  if(r && /\bto the hospital\b/.test(r.natural)) r.natural = r.natural.replace(/\bgoing to the hospital\b/g,"going to see a doctor").replace(/\bwent to the hospital\b/g,"went to see a doctor").replace(/\bgo to the hospital\b/g,"see a doctor");
+  if(!r && !ask) return namedThing(t);
+  if(r && /\bto the hospital\b/.test(r.natural) && !/\b(?:train|bus|taxi|car|road|street|way|get to|line)\b/i.test(r.natural)) r.natural = r.natural.replace(/\bgoing to the hospital\b/g,"going to see a doctor").replace(/\bwent to the hospital\b/g,"went to see a doctor").replace(/\bgo to the hospital\b/g,"see a doctor");
   if(r && /\bMr\. /.test(r.en)) r.note = "「〜さん」は、男性なら Mr.、女性なら Ms. を名字の前に付けます。親しい人は、名前だけで呼びます。";
   return r;
 }
+/* 「赤い傘」「母の誕生日」のような、文になっていない言葉 */
+function namedThing(t){
+  if(!/^(?:.*[いなの])[^いのは]/.test(t)) return null;
+  const x = readNP(t, n=>!/^(?:who|it|spot|act)$/.test(n.k)); if(!x || !(x.adj || x.det || /の/.test(t) && !NOUN.has(jaKey(t))) || /^(?:この|その|あの)/.test(t) && !x.adj) return null;
+  const en = x.n.k==="fam" && !x.det ? an(x.adj+" "+x.n.en) : nounEn(x, "bare"); return { en, natural:en, note:"" };
+}
+const moneyNum = s => { if(/^[0-9,]+$/.test(s)) return +s.replace(/,/g,""); const D = { 一:1, 二:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9 }; let n = 0, k = 0, u = 0; for(const c of s){ if(D[c]) k = D[c]; else if(c==="万"){ n = (n+u+k || 1)*10000; u = k = 0; } else { u += (k || 1)*{ 千:1000, 百:100, 十:10 }[c]; k = 0; } } return n+u+k; };
 function frameSentence(t, ask){
   for(const [re, make] of FRAMES){ const m = re.exec(t); if(m){ const r = make(m, ask, t); if(r) return r; } }
   return null;
@@ -6131,6 +6405,20 @@ function replyTo(query){
   }
   return null;
 }
+
+return { findAnswer, answered, answerEnglish, breakIntoWords, findPatterns, sayWord, normalize, stripJa, enCore, YOMI, PATTERNS };
+}
+let engineNow = null;
+const engine = () => engineNow || (engineNow = buildEngine());
+const findAnswer = (...a) => engine().findAnswer(...a);
+const answered = (...a) => engine().answered(...a);
+const answerEnglish = (...a) => engine().answerEnglish(...a);
+const breakIntoWords = (...a) => engine().breakIntoWords(...a);
+const findPatterns = (...a) => engine().findPatterns(...a);
+const sayWord = (...a) => engine().sayWord(...a);
+const normalize = (...a) => engine().normalize(...a);
+const stripJa = (...a) => engine().stripJa(...a);
+const enCore = (...a) => engine().enCore(...a);
 
 /* =========================================================================
    状態・保存（この端末の中だけ）
@@ -7168,6 +7456,8 @@ function init(){
   if(validView(st)){ view = readView(st); viewSeq = Math.max(1, view.id); }
   window.history.replaceState(Object.assign({}, view), "");
   show();
+  // 画面が出て手が空いたら、検索のしくみを用意しておく
+  if(window.requestIdleCallback) window.requestIdleCallback(engine, { timeout:1200 }); else setTimeout(engine, 300);
   initAutoUpdate();
   initOffline();
 }
