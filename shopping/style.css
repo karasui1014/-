@@ -356,6 +356,7 @@ body[data-tab="list"] .app-header { padding-top: calc(4px + env(safe-area-inset-
 .plan-how { margin-left: auto; flex: 0 0 auto; font-size: 0.8rem; font-weight: 900; color: var(--pink-ink); }
 .plan-home { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 4px 4px; border-top: 1px solid var(--line); }
 .plan-home-label, .ing-more-label { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); }
+.plan-home-fold { min-height: 40px; padding: 0 4px; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); background: none; border: none; text-align: left; flex: 1 0 100%; }
 .home-chip {
   min-height: 36px; padding: 4px 12px;
   font-size: 0.8rem; font-weight: 700; color: var(--ink);
@@ -717,6 +718,7 @@ body[data-tab="list"] .app-header { padding-top: calc(4px + env(safe-area-inset-
 .field-yen input { width: 104px; height: 42px; padding: 0 10px; font-size: 16px; font-weight: 700; text-align: right; background: var(--cream); border: 2px solid var(--pink); border-radius: 12px; }
 .settings-actions { display: grid; gap: 8px; }
 .settings-note { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); line-height: 1.7; margin: 20px 2px 0; }
+.backup-last { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); margin: 8px 2px 0; }
 .settings-ver { font-size: 0.78rem; color: var(--ink-soft); text-align: center; margin-top: 16px; }
 
 .inv-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 6px 4px 6px 12px; background: var(--white); border-radius: var(--radius-sm); }

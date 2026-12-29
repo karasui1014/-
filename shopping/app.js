@@ -133,6 +133,7 @@
       var s = isObj(v) ? v : {};
       ['sortByAisle', 'showBudget', 'showReminder'].forEach(function (k) { if (typeof s[k] !== 'boolean') s[k] = true; });
       s.servings = int(s.servings, 1, 20, 2);
+      if (s.lastBackup !== undefined) s.lastBackup = num(s.lastBackup, 0, Infinity, 0);
       if (s.titleSeen !== undefined) s.titleSeen = int(s.titleSeen, 0, 9, 0);
       return s;
     },
@@ -242,8 +243,6 @@
     }
     state.settings.seeded = true;
   }
-  migratePlans();
-  persist();
 
   /* ---------- DOM ヘルパ ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -304,6 +303,14 @@
       .forEach(function (n) { if (!seen[n]) { seen[n] = true; out.push(n); } });
     return out;
   })();
+
+  // 「しょうゆ」と「醤油」のような書き方の違いを、献立で使っている名前にそろえる。
+  var STD = map();
+  COMMON.forEach(function (n) { var k = R.key(n); if (!STD[k]) STD[k] = n; });
+  function std(name) { return STD[R.key(name)] || name; }
+
+  migratePlans();
+  persist();
 
   // 入力文字列に対するサジェスト候補（よく買う順 → よくある品名）。
   function suggestFor(query) {
@@ -414,8 +421,11 @@
       it.checkedAt = Date.now();
       // 対応端末では、カゴに入れた手応えを小さな振動で返す（Android等）。
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
-      recordPurchase(it.name);          // 在庫・購入周期を学習
+      recordPurchase(it.name, it.checkedAt);   // 在庫・購入周期を学習
       if (!isAllComplete()) reward();   // 全部完了する瞬間はコンプリート演出にまとめる
+    } else {
+      forgetPurchase(it.name, it.checkedAt);   // 押しまちがいは、買った記録にも残さない
+      state.items = mergeSame(state.items);    // 同じ品をもう書いていたら、1行にまとめる
     }
     persist();
     render();
@@ -480,13 +490,13 @@
       }
     });
   }
-  // 同じ名前の未購入品が2行になったら1行にまとめる。
+  // 同じ品（書き方の違いもふくむ）の未購入が2行になったら、1行にまとめる。
   function mergeSame(items) {
     var open = map();
     return items.filter(function (it) {
       if (it.checked) return true;
-      var first = open[it.name];
-      if (!first) { open[it.name] = it; return true; }
+      var key = R.key(it.name), first = open[key];
+      if (!first) { open[key] = it; return true; }
       if (first.fromPlan) { first.extra = (first.extra || 0) + (it.fromPlan ? 0 : it.qty); first.qty = planQty(first); }
       else if (it.fromPlan) { it.extra = (it.extra || 0) + first.qty; Object.keys(it).forEach(function (k) { if (k !== 'id') first[k] = it[k]; }); first.qty = planQty(first); }
       else first.qty = clampQty(first.qty + it.qty);
@@ -574,11 +584,22 @@
 
   // リストの「献立の材料」を、いまの献立に合わせて直す（チェック・値段・手での調整は保つ）。
   function syncPlanItems() {
-    var need = planNeeds(), linked = map();
+    var need = planNeeds(), linked = map(), best = map();
+    // 材料ごとに、対応する行を1つ決める。献立の行 → 自分で書いた行 → もうカゴにある行 の順。
+    // （「しょうゆ」と書いてあれば「醤油」の行として使い、2行に分けない）
+    function rank(it) { return (it.fromPlan ? 2 : 0) + (it.checked ? 0 : 1); }
+    state.items.forEach(function (it) {
+      var name = need[it.name] ? it.name : std(it.name);
+      if (need[name] && (!best[name] || rank(it) > rank(best[name]))) best[name] = it;
+    });
+    Object.keys(best).forEach(function (name) {
+      var it = best[name];
+      if (it.name !== name) { it.name = name; it.category = CAT.classify(name); }
+    });
     state.items = state.items.filter(function (it) {
       var n = need[it.name];
-      if (n && !linked[it.name] && (it.fromPlan || !it.checked)) {
-        if (!it.fromPlan) { it.fromPlan = true; it.own = it.qty; it.need = 0; it.extra = 0; it.adj = 0; }
+      if (n && best[it.name] === it) {
+        if (!it.fromPlan) { it.fromPlan = true; it.own = it.qty; it.need = it.checked ? it.qty : 0; it.extra = 0; it.adj = 0; }
         // もうカゴに入れた品でも、必要な数が増えたら「まだ買うもの」に戻す
         if (it.checked && n.qty > it.need && !R.isBulk(it.name)) it.checked = false;
         it.need = n.qty;
@@ -587,9 +608,10 @@
         return true;
       }
       if (!it.fromPlan) return true;
-      // 献立では要らなくなった。自分で入れた分があれば、それだけ残す。
+      // 献立では要らなくなった。自分で入れた分と、もうカゴに入れた物は残す。
       var mine = (it.own || 0) + (it.extra || 0);
       delete it.fromPlan; delete it.need; delete it.own; delete it.extra; delete it.adj;
+      if (it.checked) return true;
       it.qty = clampQty(mine);
       return mine > 0;
     });
@@ -599,6 +621,11 @@
       it.fromPlan = true; it.need = need[name].qty; it.own = 0; it.extra = 0; it.adj = 0;
       state.items.push(it);
     });
+    state.items = mergeSame(state.items);
+  }
+  // 自分の献立の「しょうゆ」も、ほかの献立の「醤油」と同じ材料として数える。
+  function stdItems(r) {
+    return ingredients(r.items.map(function (i) { return { name: std(i.name), qty: i.qty, unit: i.unit }; }));
   }
 
   function addPlan(r, servings, skip) {
@@ -606,7 +633,7 @@
     if (!p) { p = { id: 'p' + uid() }; state.plans.push(p); }
     p.rid = recipeKey(r); p.name = r.name; p.emoji = r.emoji || '🍽️';
     p.servings = int(servings, 1, 20, 2); p.base = r.base || 2;
-    p.items = ingredients(r.items);
+    p.items = stdItems(r);
     p.skip = skip || map(); p.got = map(); p.done = false; p.doneAt = 0;
     syncPlanItems();
     persist();
@@ -641,6 +668,13 @@
         if (p.items.every(function (i) { return p.got[i.name]; })) { p.done = true; p.doneAt = now; }
       }
       delete p.legacy;
+      p.items.forEach(function (i) {
+        var n = std(i.name);
+        if (n === i.name || hasIngredient(p, n)) return;
+        [p.skip, p.got].forEach(function (m) { if (m[i.name]) { m[n] = true; delete m[i.name]; } });
+        i.name = n;
+        changed = true;
+      });
     });
     // 買い物ずみの献立は2週間でおかたづけ
     state.plans = state.plans.filter(function (p) { return !p.done || now - p.doneAt < 14 * DAY; });
@@ -649,6 +683,7 @@
 
   /* ---------- 作る献立の表示（リストのいちばん上） ---------- */
   var planArea = $('#planArea');
+  var homeOpen = false;    // 「家にある」の一覧を開いているか
   function stepper(value, unit, onChange, label) {
     var box = el('div', 'stepper');
     box.setAttribute('role', 'group');
@@ -705,9 +740,16 @@
     });
     var offNames = Object.keys(off);
     if (offNames.length) {
-      var home = el('div', 'plan-home');
-      home.appendChild(el('span', 'plan-home-label', '🏠 家にある'));
-      offNames.forEach(function (n) {
+      var home = el('div', 'plan-home'), folded = offNames.length > 2 && !homeOpen;
+      if (offNames.length > 2) {      // 多いときは畳んで、買うものを上に出す
+        var fold = btn('plan-home-fold', '🏠 家にある・買わない ' + offNames.length + '品 ' + (folded ? '▾' : '▴'), function () {
+          homeOpen = !homeOpen; renderPlan();
+        });
+        fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        fold.dataset.fk = 'home';
+        home.appendChild(fold);
+      } else home.appendChild(el('span', 'plan-home-label', '🏠 家にある・買わない'));
+      if (!folded) offNames.forEach(function (n) {
         home.appendChild(btn('home-chip', n + ' ＋', function () {
           setPantry(n, false);
           activePlans().forEach(function (p) { delete p.skip[n]; });
@@ -989,32 +1031,44 @@
   var dueHidden = false;   // この起動中だけ非表示（リロードで戻る）
 
   // カゴに入れた（＝買った）ときに在庫・購入周期を記録／学習する。
-  function recordPurchase(name) {
+  function recordPurchase(name, now) {
     var inv = state.inventory.filter(function (x) { return x.name === name; })[0];
     if (!inv) {
       inv = { name: name, lastBought: 0, intervalDays: 7, history: [], manual: false };
       state.inventory.push(inv);
     }
-    var now = Date.now();
     var last = inv.history.length ? inv.history[inv.history.length - 1] : 0;
     // 直近12時間以内のチェックは同じ買い物とみなし、履歴を増やさない。
     if (now - last > DAY / 2) inv.history = inv.history.concat(now).slice(-8);
     inv.lastBought = now;
-    // 手動設定がなければ、購入間隔の平均から周期を自動推定。
-    if (!inv.manual && inv.history.length >= 2) {
-      var avg = (inv.history[inv.history.length - 1] - inv.history[0]) / (inv.history.length - 1) / DAY;
-      inv.intervalDays = Math.max(2, Math.min(90, Math.round(avg)));
-    }
+    learnCycle(inv);
   }
+  // 手動設定がなければ、購入間隔の平均から周期を自動推定。
+  function learnCycle(inv) {
+    var h = inv.history;
+    if (inv.manual || h.length < 2) return;
+    inv.intervalDays = Math.max(2, Math.min(90, Math.round((h[h.length - 1] - h[0]) / (h.length - 1) / DAY)));
+  }
+  // カゴから戻したら、いま付けた「買った」の記録を取り消す。
+  function forgetPurchase(name, at) {
+    var inv = state.inventory.filter(function (x) { return x.name === name; })[0];
+    if (!inv || inv.lastBought !== at) return;
+    if (inv.history[inv.history.length - 1] === at) inv.history.pop();
+    inv.lastBought = inv.history[inv.history.length - 1] || 0;
+    learnCycle(inv);
+    if (!inv.lastBought && !inv.manual) state.inventory.splice(state.inventory.indexOf(inv), 1);
+  }
+  // 買う周期が分かっているか。1回買っただけのもの（献立のしらたき等）を「そろそろ？」と言わない。
+  function hasCycle(inv) { return inv.manual || inv.history.length >= 2; }
 
   // 周期を過ぎていて、今リストに無いものを「そろそろ」候補に。
   function dueItems() {
     if (!state.settings.showReminder || dueHidden) return [];
     var now = Date.now(), inList = map();
-    state.items.forEach(function (it) { inList[it.name] = true; });
+    state.items.forEach(function (it) { inList[R.key(it.name)] = true; });
     function late(inv) { return (now - inv.lastBought) / (inv.intervalDays * DAY); }
     return state.inventory.filter(function (inv) {
-      return inv.lastBought > 0 && !inList[inv.name] && late(inv) >= 1;
+      return inv.lastBought > 0 && hasCycle(inv) && !inList[R.key(inv.name)] && !inPantry(inv.name) && late(inv) >= 1;
     }).sort(function (a, b) { return late(b) - late(a); }).slice(0, 8);
   }
 
@@ -1046,10 +1100,11 @@
       var meta = el('div', 'inv-meta');
       function draw() {
         var days = inv.lastBought ? Math.floor((now - inv.lastBought) / DAY) : null;
-        var due = days != null && days >= inv.intervalDays;
+        var due = days != null && hasCycle(inv) && days >= inv.intervalDays;
         meta.classList.toggle('is-due', due);
         meta.textContent = (due ? '🔔 そろそろ · ' : '') +
-          (days == null ? '' : '前回 ' + (days === 0 ? '今日' : days + '日前') + ' · ') + '約' + inv.intervalDays + '日ごと';
+          (days == null ? '' : '前回 ' + (days === 0 ? '今日' : days + '日前') + ' · ') +
+          (hasCycle(inv) ? '約' + inv.intervalDays + '日ごと' : '周期はこれから');
       }
       draw();
       body.appendChild(meta);
@@ -1167,7 +1222,12 @@
     if (s.opener && s.opener.isConnected && s.opener.focus) s.opener.focus({ preventScroll: true });
   }
   window.addEventListener('popstate', function () {
-    if (ignorePop > 0) { ignorePop--; return; }
+    if (ignorePop > 0) {
+      ignorePop--;
+      // 閉じてすぐ別のレシピを開いたときは、そのぶんの「戻る」を用意し直す
+      if (sheet) { try { history.pushState({ sheet: true }, ''); sheetInHistory = true; } catch (e) {} }
+      return;
+    }
     if (sheet) closeSheet(true);
   });
 
@@ -1390,10 +1450,11 @@
 
   function openRecipe(r, info) {
     info = info || {};
+    var ings = stdItems(r);
     var plan = activePlan(r), base = plan ? plan.base : (r.base || 2);
     var servings = plan ? plan.servings : defaultServings(r);
     var off = map();     // 今回は買わない材料
-    r.items.forEach(function (it) {
+    ings.forEach(function (it) {
       if (inPantry(it.name) || (plan && (plan.skip[it.name] || plan.got[it.name]))) off[it.name] = true;
     });
 
@@ -1434,14 +1495,14 @@
         var makeBtn = btn('big-btn', '', function () {
           if (plan) { closeSheet(); removePlan(plan.id, '「' + r.name + '」を献立から外したよ'); return; }
           var skip = map();
-          r.items.forEach(function (it) { if (off[it.name] && !inPantry(it.name)) skip[it.name] = true; });
+          ings.forEach(function (it) { if (off[it.name] && !inPantry(it.name)) skip[it.name] = true; });
           closeSheet();
           makeThis(r, servings, skip);
         });
         function drawItems() {
           var focus = keepFocus(ul), buy = 0;
           ul.textContent = '';
-          r.items.forEach(function (it, i) {
+          ings.forEach(function (it, i) {
             var on = !off[it.name], bought = plan && plan.got[it.name];
             if (on) buy++;
             var row = btn('ing' + (on ? '' : ' is-off'), null, function () { setBuy(it.name, !on); drawItems(); });
@@ -1510,7 +1571,7 @@
         // 作った記録・写真（予想の献立は、保存してから使える）
         if (r.inferred) {
           body.appendChild(btn('ghost-btn', '⭐ 自分の献立に保存する', function () {
-            openCustomForm({ name: r.name, items: r.items.filter(function (it) { return !off[it.name] || inPantry(it.name); }) });
+            openCustomForm({ name: r.name, items: ings.filter(function (it) { return !off[it.name] || inPantry(it.name); }) });
             closeSheet();
           }));
         } else {
@@ -1613,7 +1674,7 @@
     if (old) {
       old.name = name; old.items = items;
       var p = activePlan(old);
-      if (p) { p.name = name; p.items = clone(items); syncPlanItems(); }
+      if (p) { p.name = name; p.items = stdItems(old); syncPlanItems(); }
     } else {
       state.recipes.unshift({ id: 'u' + uid(), name: name, emoji: R.dishEmoji(name), custom: true, items: items });
     }
@@ -1820,13 +1881,13 @@
     return new File([u8], name, { type: (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg' });
   }
   // ファイルつきの共有ができる端末なら共有して true。
-  function shareFile(file, extra) {
+  function shareFile(file, extra, onDone) {
     if (!navigator.share || !navigator.canShare) return false;
     try {
       var data = { files: [file] };
       if (extra) data.text = extra;
       if (!navigator.canShare(data)) return false;
-      navigator.share(data).catch(function () {});
+      navigator.share(data).then(onDone || function () {}, function () {});   // やめたときは何もしない
       return true;
     } catch (e) { return false; }
   }
@@ -2143,6 +2204,7 @@
     $('#reminderToggle').checked = state.settings.showReminder;
     var box = $('#servingsBox');
     box.textContent = '';
+    drawBackup();
     box.appendChild(stepper(state.settings.servings, '人', function (v) { state.settings.servings = v; persist(); }, 'いつもの人数'));
     var theme = state.settings.theme || 'auto';
     document.querySelectorAll('.theme-btn').forEach(function (b) {
@@ -2200,16 +2262,28 @@
     data[STORES_KEY] = readRaw(STORES_KEY) || [];
     var json = JSON.stringify({ app: 'okaimono-memo', format: 2, exportedAt: new Date().toISOString(), data: data });
     var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    // 保存日は、本当に保存（共有）できたときだけ書きかえる
+    function done() {
+      state.settings.lastBackup = d.getTime();
+      persist();
+      drawBackup();
+      toast('💾 バックアップを保存したよ');
+    }
     var fname = 'okaimono-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
     // iPhone のホーム画面アプリでは「ダウンロード」が使いにくいので、共有シート（"ファイル"に保存）を出す
-    if (isIOS() && shareFile(new File([json], fname, { type: 'application/json' }))) return;
+    if (isIOS() && shareFile(new File([json], fname, { type: 'application/json' }), '', done)) return;
     var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     var a = el('a');
     a.href = url; a.download = fname;
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-    toast('💾 バックアップを保存したよ');
+    done();
+  }
+
+  function drawBackup() {
+    var at = state.settings.lastBackup;
+    $('#backupLast').textContent = at ? '前回の保存：' + new Date(at).toLocaleDateString('ja-JP') : 'まだ保存したことがありません';
   }
 
   function importData(file) {
@@ -2351,6 +2425,9 @@
     // タブに戻ってきたタイミングでも更新を確認（公開直後をすばやく反映）。
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
   }
+
+  // ホーム画面のアプリとして使っているなら、容量不足のときもデータを消さないよう端末に頼む。
+  if (isStandalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 
   /* =====================================================================
    * 起動

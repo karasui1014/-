@@ -1877,6 +1877,7 @@
     search: searchDishes,
     similarity: simJ,
     sameName: eqJ,
+    key: function (name) { return forms(name)[2]; },     // 書き方の違い（しょうゆ/醤油）をそろえた見出し
     match: indexJ,
     portion: portion,
     unitOf: unitOf,
